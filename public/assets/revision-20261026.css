@@ -1,0 +1,413 @@
+:root {
+  --gold: #c39832;
+  --navy: #092c65;
+  --primary: #142e52;
+  --secondary: #435c7c;
+}
+.login-page {
+  background: radial-gradient(ellipse at 50% 0, #edf2fa, #f7f5ee 70%);
+  color: #142134;
+}
+.login-page .shell,
+.login-page .workspace {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.login-page main {
+  width: min(760px, 100%);
+  max-width: 760px;
+  margin: auto;
+  padding: 34px 24px;
+}
+.login-page .login-brand {
+  margin: 0 auto 28px;
+  color: #142134;
+}
+.system-logo-window {
+  width: 100%;
+  aspect-ratio: 5/1;
+  overflow: hidden;
+  position: relative;
+  margin: auto;
+}
+.login-page .system-logo-window img {
+  position: absolute;
+  width: 110%;
+  max-width: none;
+  height: auto;
+  left: -5%;
+  top: -65%;
+  padding: 0;
+  background: none;
+  border: 0;
+  margin: 0;
+  object-fit: initial;
+}
+.login-page .login-card {
+  box-shadow: 0 14px 45px #0b2d6018;
+  border-top: 4px solid var(--gold);
+}
+.login-page footer {
+  color: #425774;
+  max-width: 1200px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  justify-content: center;
+  gap: 20px;
+}
+.login-page .login-card button {
+  background: var(--navy);
+}
+.sidebar .brand {
+  gap: 10px;
+}
+.sidebar nav > a > i {
+  min-width: 23px;
+  margin-right: 12px;
+  color: #b5c9e4;
+}
+.sidebar nav > a.active > i {
+  color: #f0cf75;
+}
+.field-help {
+  display: block;
+  color: #65748a;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.field-help i {
+  color: #96701a;
+  margin-right: 3px;
+}
+.wide-dialog {
+  width: min(1500px, 96vw);
+  max-width: 1500px;
+  max-height: 92vh;
+  border: 0;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 24px 100px #092c6540;
+  overflow: auto;
+}
+.wide-dialog::backdrop {
+  background: #101e33b8;
+}
+.wide-dialog > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  position: sticky;
+  top: -24px;
+  z-index: 5;
+  background: white;
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e7ef;
+  margin-bottom: 18px;
+}
+.wide-dialog > header h2 {
+  margin: 0;
+}
+.wide-dialog .form-actions {
+  position: sticky;
+  bottom: -24px;
+  background: white;
+  padding: 14px 0;
+  margin-top: 10px;
+  z-index: 4;
+  border-top: 1px solid #e1e7ef;
+}
+.member-dialog form.form-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.member-dialog label {
+  font-size: 12px;
+  gap: 4px;
+}
+.member-dialog input,
+.member-dialog select {
+  padding: 8px 10px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.member-dialog h3 {
+  font-size: 15px;
+  margin: 12px 0 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #dce5ee;
+  color: #123c70;
+}
+.member-dialog .field-help {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.member-dialog .form-actions button {
+  min-width: 180px;
+}
+.member-dialog textarea {
+  min-height: 62px;
+  resize: vertical;
+}
+.member-dialog [name="observaciones"] {
+  min-height: 55px;
+}
+.registration-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.filter-line {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: nowrap;
+  gap: 10px;
+  flex: 1;
+}
+.filter-line label {
+  min-width: 100px;
+  flex: 1;
+  font-size: 12px;
+}
+.filter-line label.check {
+  flex: 0 0 auto;
+  min-width: auto;
+  max-width: 150px;
+  padding-bottom: 10px;
+}
+.filter-line label .field-help {
+  display: none;
+}
+.filter-line button {
+  flex: 0 0 auto;
+  min-height: 41px;
+}
+.filter-line input,
+.filter-line select {
+  min-width: 0;
+  width: 100%;
+  height: 41px;
+  font-size: 13px;
+}
+.registration-toolbar > button {
+  white-space: nowrap;
+  min-height: 41px;
+}
+.seat-link {
+  white-space: nowrap;
+  font-size: 12px !important;
+}
+.enrollment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.enrollment-preview {
+  border: 1px solid #d5e0ed;
+  background: #f4f7fb;
+  padding: 18px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.enrollment-preview .portrait {
+  width: 85px;
+  height: 100px;
+  margin: 0;
+}
+.camera-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.enrollment-grid .button {
+  display: inline-flex;
+  width: auto;
+  gap: 8px;
+  cursor: pointer;
+}
+.enrollment-grid .full {
+  grid-column: 1/-1;
+}
+.staff-record {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  align-items: center;
+}
+.staff-record > div {
+  flex: 1;
+}
+.staff-record > div:last-child {
+  text-align: center;
+}
+.quorum-signal {
+  border-radius: 18px;
+  padding: 35px;
+  text-align: center;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 8px 30px #1421341a;
+}
+.quorum-signal strong {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.quorum-signal span {
+  font-size: 24px;
+  font-weight: 600;
+}
+.quorum-signal.rojo {
+  background: #a72832;
+}
+.quorum-signal.amarillo {
+  background: #f1c84c;
+  color: #3c3008;
+}
+.quorum-signal.verde {
+  background: #147747;
+}
+.quorum-signal.sin_configurar {
+  background: #576579;
+}
+.auditorium-seat i {
+  font-size: 14px;
+  line-height: 14px;
+}
+.auditorium-seat button {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.auditorium-seat small {
+  font-size: 7px;
+  line-height: 7px;
+}
+.auditorium-seat.grade-ministro {
+  color: var(--seat-ministro, #164b88);
+}
+.auditorium-seat.grade-diacono {
+  color: var(--seat-diacono, #c09329);
+}
+.auditorium-seat.grade-obrero {
+  color: var(--seat-obrero, #20886a);
+}
+.auditorium-seat.taken {
+  color: #bdc2c7;
+}
+.auditorium-seat.mine {
+  background: #ecfdf5;
+  border-radius: 4px;
+  outline: 1px solid #147747;
+  color: #147747;
+}
+.auditorium-seat[draggable="true"],
+.auditorium-table[draggable="true"] {
+  cursor: grab;
+}
+.auditorium-seat[data-config-seat] {
+  cursor: pointer;
+}
+.grade-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.grade-key .ministro {
+  color: var(--seat-ministro, #164b88);
+}
+.grade-key .diacono {
+  color: var(--seat-diacono, #c09329);
+}
+.grade-key .obrero {
+  color: var(--seat-obrero, #20886a);
+}
+.custom-background .auditorium-grid {
+  inset: 0;
+}
+.custom-background .auditorium-title {
+  display: none;
+}
+.auditorium-table {
+  overflow: hidden;
+}
+.wide-dialog .seat-dialog {
+  max-width: 100%;
+}
+.member-selected {
+  color: #164b88;
+}
+@media (max-width: 1100px) {
+  .registration-toolbar {
+    flex-wrap: wrap;
+  }
+  .filter-line {
+    flex-wrap: wrap;
+  }
+  .filter-line label {
+    min-width: 150px;
+  }
+  .member-dialog form.form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .enrollment-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .member-dialog form.form-grid,
+  .enrollment-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wide-dialog {
+    width: 98vw;
+    padding: 16px;
+  }
+  .wide-dialog > header {
+    top: -16px;
+  }
+  .wide-dialog .form-actions {
+    bottom: -16px;
+  }
+  .staff-record {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .quorum-signal strong {
+    font-size: 48px;
+  }
+  .login-page main {
+    padding: 32px 18px;
+  }
+  .registration-toolbar > button {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .member-dialog form.form-grid,
+  .enrollment-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-line label {
+    min-width: 120px;
+  }
+  .login-page .login-card {
+    padding: 24px 20px;
+  }
+}

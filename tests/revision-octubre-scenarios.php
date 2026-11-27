@@ -1,0 +1,133 @@
+<?php
+
+use Concilio\{Revisions,Layout};
+
+$revisions = new Revisions($k);
+check(Revisions::quorumSignal(74, 100) === 'rojo', 'Quórum inferior a 75%: rojo');
+check(Revisions::quorumSignal(75, 100) === 'amarillo', 'Quórum desde 75%: amarillo');
+check(Revisions::quorumSignal(100, 100) === 'verde', 'Quórum desde 100%: verde');
+check(Revisions::quorumSignal(0, 0) === 'sin_configurar', 'Sin mínimo aprobado no declara quórum');
+$mesa = $u;
+$mesa['role'] = 'admin';
+$mesa['tipo_administrador'] = 'mesa_conciliar';
+$mesa['capabilities'] = '[]';
+$secretary = $u;
+$secretary['role'] = 'admin';
+$secretary['tipo_administrador'] = 'secretaria';
+$secretary['capabilities'] = '[]';
+$treasury = $u;
+$treasury['role'] = 'admin';
+$treasury['tipo_administrador'] = 'tesoreria';
+$treasury['capabilities'] = '[]';
+check(Concilio\Auth::can($mesa, 'quorum') && !Concilio\Auth::can($mesa, 'registrations'), 'Mesa conciliar tiene acceso específico a quórum');
+rejects(fn () => $revisions->quorum($treasury, $ed, date('Y-m-d')), 'Tesorería no accede al quórum', 403);
+check(Concilio\Auth::can($secretary, 'registrations') && Concilio\Auth::can($treasury, 'registrations'), 'Secretaría y Tesorería pueden inscribir a nivel nacional');
+check(Concilio\Auth::can($secretary, 'seats') && !Concilio\Auth::can($treasury, 'seats'), 'Sólo perfiles autorizados bloquean sillas');
+$revDay = date('Y-m-d');
+$revEd = $events->save($u, ['title' => 'Revisiones octubre','kind' => 'ordinario','starts_on' => $revDay,'ends_on' => date('Y-m-d', time() + 86400),'registration_start' => date('Y-m-d\T00:00', time() - 86400),'registration_end' => date('Y-m-d\T23:59', time() + 86400),'registration_enabled' => 1,'cost' => '100','max_payments' => 3,'smtp_encryption' => 'tls','quorum_minimum' => 1,'election_process_name' => 'Elección de Administradores '.date('Y')]);
+$revMember = $reg->member($u, ['com' => 'REVISION-OCTUBRE','first_name' => 'Persona','last_name' => 'Revisión','country' => 'MX','district' => 1,'grade' => 'ministro','active' => 1]);
+rejects(fn () => $revisions->register($u, $revEd, ['member_id' => $revMember,'request_key' => 'rev-missing','amount' => '40','reference' => 'BANCO']), 'No inscribe sin comprobante del primer pago');
+$revFixture = $root.'/storage/revision-upload-'.bin2hex(random_bytes(10)).'.png';
+$im = imagecreatetruecolor(2, 2);
+imagepng($im, $revFixture);
+imagedestroy($im);
+$GLOBALS['sirecUploadFixture'] = $revFixture;
+$upload = ['tmp_name' => $revFixture,'size' => filesize($revFixture),'error' => UPLOAD_ERR_OK];
+$bundle = ['member_id' => $revMember,'request_key' => 'revision-bundle-1','amount' => '40','reference' => 'BANCO-1','receipt' => $upload,'solicitud' => $upload,'recomendacion' => $upload];
+try {
+    $revRegistration = $revisions->register($u, $revEd, $bundle);
+    check((int)$k->one('SELECT COUNT(*) n FROM payments WHERE registration_id=?', [$revRegistration])['n'] === 1, 'Inscripción guarda un primer pago');
+    check((int)$k->one('SELECT COUNT(*) n FROM registration_documents WHERE registration_id=?', [$revRegistration])['n'] === 2, 'Inscripción guarda solicitud y recomendación separadas');
+    check($k->one('SELECT status FROM payments WHERE registration_id=?', [$revRegistration])['status'] === 'pending', 'El primer pago no se confirma automáticamente');
+    check($revisions->register($u, $revEd, $bundle) === $revRegistration, 'Reintento de inscripción devuelve el mismo expediente');
+    rejects(fn () => $revisions->register($u, $revEd, array_replace($bundle, ['amount' => '50'])), 'Reintento con importe distinto rechazado', 409);
+    $member2 = $reg->member($u, ['com' => 'REVISION-OCTUBRE-2','first_name' => 'Segunda','last_name' => 'Persona','country' => 'MX','district' => 1,'grade' => 'ministro','active' => 1]);
+    $oversize = $upload;
+    $oversize['size'] = 4194304;
+    rejects(fn () => $revisions->register($u, $revEd, ['member_id' => $member2,'request_key' => 'rev-large','amount' => '20','reference' => 'BANCO','receipt' => $oversize]), 'Comprobante de 4 MB o más rechazado');
+    check(!$k->one('SELECT id FROM registrations WHERE edition_id=? AND person_id=(SELECT person_id FROM members WHERE id=?)', [$revEd,$member2]), 'Error de comprobante no deja inscripción parcial');
+} finally {
+    if (isset($revRegistration)) {
+        $testFiles = array_column($k->all('SELECT receipt AS test_filename FROM payments WHERE registration_id=?', [$revRegistration]), 'test_filename');
+        array_push($testFiles, ...array_column($k->all('SELECT filename AS test_filename FROM registration_documents WHERE registration_id=?', [$revRegistration]), 'test_filename'));
+        foreach ($testFiles as $testFile) {
+            if ($testFile && is_file(Concilio\Storage::path($testFile))) {
+                unlink(Concilio\Storage::path($testFile));
+            }
+        }
+    }
+    unset($GLOBALS['sirecUploadFixture']);
+    unlink($revFixture);
+}
+$reg->status($u, $revRegistration, 'approved');
+$revToken = $reg->accessible($u, $revRegistration)['qr_token'];
+$reg->scan($u, $revEd, $revToken, null);
+$quorum = $revisions->quorum($mesa, $revEd, $revDay);
+check($quorum['expected'] === 1 && $quorum['attended'] === 1 && $quorum['signal'] === 'verde', 'Mesa conciliar calcula esperados y quórum del día');
+$area = $revisions->areas($u, ['nombre' => 'Accesos','activo' => 1]);
+$staffId = $revisions->personnel($u, $revEd, ['first_name' => 'Voluntario','last_name' => 'Prueba','area_personal_id' => $area]);
+$staffRecord = $reg->accessible($u, $staffId);
+check(str_starts_with($staffRecord['qr_token'], 'STAFF') && $staffRecord['qr_token'] === $staffRecord['com'], 'QR de personal contiene sólo su clave');
+check($staffRecord['status'] === 'approved' && $staffRecord['cost_cents'] === 0, 'Personal no depende de pagos ni validaciones');
+rejects(fn () => $reg->review($u, $staffId, ['area' => 'treasury','approved' => 1,'evidence' => 'No aplica']), 'Personal no admite validación de tesorería');
+rejects(fn () => $reg->pay($u, $staffId, ['amount' => '10','request_key' => 'staff-pay','reference' => 'No aplica']), 'Personal no admite pagos');
+$reg->qr($u, $staffId);
+check($reg->accessible($u, $staffId)['qr_token'] === $staffRecord['qr_token'] && Concilio\Badges::exists($staffRecord['qr_token']), 'Regenerar PNG de personal conserva la clave permanente');
+$reg->scan($u, $revEd, $staffRecord['qr_token'], null);
+check($revisions->quorum($mesa, $revEd, $revDay)['attended'] === 1, 'El personal no aumenta el quórum de conciliares');
+$staffOther = $revisions->personnel($u, $ed, ['person_id' => $staffRecord['person_id'],'area_personal_id' => $area]);
+check($reg->accessible($u, $staffOther)['qr_token'] === $staffRecord['qr_token'], 'Mismo voluntario conserva clave y QR entre ediciones');
+rejects(fn () => $revisions->personnel($u, $revEd, ['person_id' => $staffRecord['person_id'],'area_personal_id' => $area]), 'No duplica personal al reutilizarlo en la misma edición', 409);
+$revisions->retireStaff($u, $staffId);
+rejects(fn () => $reg->scan($u, $revEd, $staffRecord['qr_token'], null), 'Personal retirado no accede con su QR');
+$revisions->retireStaff($u, $staffId, true);
+check($reg->accessible($u, $staffId)['status'] === 'approved', 'Restaurar personal conserva el expediente');
+$revisions->qualification($u, ['member_id' => $revMember,'qualification_kind' => 'overseer']);
+check((bool)$k->one("SELECT active FROM member_qualifications WHERE member_id=? AND kind='overseer'", [$revMember])['active'], 'Responsabilidad vigente se registra con auditoría');
+$revisions->qualification($u, ['member_id' => $revMember,'qualification_kind' => '']);
+check(!(bool)$k->one("SELECT active FROM member_qualifications WHERE member_id=? AND kind='overseer'", [$revMember])['active'], 'Retirar responsabilidad conserva su historial');
+Concilio\SeatPlan::create($k, $u, $revEd, []);
+$seat300 = $k->one("SELECT * FROM seats WHERE edition_id=? AND label='300'", [$revEd]);
+$seat301 = $k->one("SELECT * FROM seats WHERE edition_id=? AND label='301'", [$revEd]);
+$seat400 = $k->one("SELECT * FROM seats WHERE edition_id=? AND label='400'", [$revEd]);
+$seat401 = $k->one("SELECT * FROM seats WHERE edition_id=? AND label='401'", [$revEd]);
+check($seat300['grado_permitido'] === 'ministro' && $seat301['grado_permitido'] === 'diacono' && $seat400['grado_permitido'] === 'obrero', 'Rangos de grado corresponden a números globales');
+check((bool)$seat401['bloqueo_fuera_rango'], 'Las sillas fuera de rangos no se ofrecen');
+$random = $revisions->randomSeat($u, $revRegistration);
+$chosen = $k->one('SELECT * FROM seats WHERE id=?', [$random]);
+check((int)$chosen['label'] >= 1 && (int)$chosen['label'] <= 300, 'Asiento aleatorio pertenece al grado correcto');
+check($revisions->randomSeat($u, $revRegistration) === $random, 'Reintento de asignación aleatoria conserva el asiento');
+rejects(fn () => $reg->seat($u, $staffId, $random), 'Personal no puede reservar asiento');
+rejects(fn () => Concilio\SeatPlan::move($k, $secretary, $revEd, ['table' => 1,'dx' => 1]), 'Secretaría no puede mover la distribución', 403);
+rejects(fn () => Layout::change($k, $treasury, $revEd, ['operation' => 'add_table','table' => 99,'row' => 50,'column' => 1]), 'Tesorería no puede agregar mesas', 403);
+Layout::change($k, $u, $revEd, ['operation' => 'add_table','table' => 99,'row' => 50,'column' => 1]);
+Layout::change($k, $u, $revEd, ['operation' => 'add_seat','table' => 99,'label' => 431,'row' => 49,'column' => 1]);
+$newSeat = $k->one("SELECT * FROM seats WHERE edition_id=? AND label='431'", [$revEd]);
+check($newSeat !== null && $newSeat['x'] === 1 && $newSeat['y'] === 49, 'Añadir silla guarda una posición visible en el mapa');
+Layout::change($k, $u, $revEd, ['operation' => 'remove_seat','seat_id' => $newSeat['id']]);
+check(!$k->one('SELECT visible FROM seats WHERE id=?', [$newSeat['id']])['visible'], 'Retirar silla conserva el registro histórico');
+Layout::change($k, $u, $revEd, ['operation' => 'restore_seat','seat_id' => $newSeat['id']]);
+check((bool)$k->one('SELECT visible FROM seats WHERE id=?', [$newSeat['id']])['visible'], 'Silla retirada puede restaurarse');
+rejects(fn () => Layout::change($k, $u, $revEd, ['operation' => 'remove_seat','seat_id' => $random]), 'No se retira una silla reservada', 409);
+$todayReport = (new Concilio\Reports($k))->data($u, $revEd, ['report' => 'attendance','period' => 'range','date' => '', 'date_from' => $revDay,'date_to' => $revDay]);
+check(count($todayReport['rows']) === 2 && $todayReport['heads'][0] === 'Fecha', 'Reporte de asistencia consulta período e incluye la fecha');
+rejects(fn () => (new Concilio\Reports($k))->data($u, $revEd, ['report' => 'attendance','period' => 'range','date_from' => '2026-12-31','date_to' => '2026-01-01']), 'Reporte rechaza período invertido');
+$directory = $revisions->directory($u, ['q' => 'REVISION-OCTUBRE','district' => 1,'grade' => 'ministro']);
+check($directory['total'] === 2, 'Directorio Ajax combina nombre/COM, distrito y grado');
+$k->run('UPDATE accounts SET active=1,must_reset=0 WHERE person_id=?', [$reg->accessible($u, $revRegistration)['person_id']]);
+$revElection = $elect->create($u, $revEd, ['title' => 'Título ignorado','position_id' => 1,'method' => 'ratification']);
+check($elect->access($u, $revElection)['title'] === 'Elección de Administradores '.date('Y'), 'Proceso electoral toma nombre común desde Ajustes');
+$elect->rules($u, $revElection, ['denominator' => 'cast','privacy' => 'identifiable','approved' => 1,'approval_reference' => 'Acuerdo de prueba','ratification_scope' => 'slate']);
+$elect->candidate($u, $revElection, ['member_id' => $revMember,'bio' => 'Candidatura de prueba']);
+$revCandidate = $k->one('SELECT id FROM candidates WHERE election_id=?', [$revElection])['id'];
+$revRound = $elect->open($u, $revElection, [$revCandidate]);
+$revFrozen = $k->one('SELECT rules_snapshot,snapshot_hash FROM rounds WHERE id=?', [$revRound]);
+check(json_decode($revFrozen['rules_snapshot'], true)['attendance_date'] === $revDay, 'Abrir ronda fija automáticamente la asistencia del día');
+$k->run('UPDATE registrations SET district=2 WHERE id=?', [$revRegistration]);
+check($k->one('SELECT snapshot_hash FROM rounds WHERE id=?', [$revRound])['snapshot_hash'] === $revFrozen['snapshot_hash'], 'Cambiar registro no modifica la fotografía de la ronda');
+rejects(fn () => $events->cancel($u, $revEd, 'Prueba'), 'Edición con ronda abierta no se cancela');
+$elect->close($u, $revRound);
+$events->cancel($u, $revEd, 'Prueba de quórum insuficiente');
+check($events->edition($revEd)['estado_evento'] === 'cancelado' && $reg->accessible($u, $revRegistration) !== null, 'Cancelar edición conserva inscripciones e historial');
+rejects(fn () => $reg->scan($u, $revEd, $revToken, null), 'Edición cancelada no admite nuevas asistencias');
+rejects(fn () => $revisions->personnel($u, $revEd, ['person_id' => $staffRecord['person_id'],'area_personal_id' => $area]), 'Edición cancelada no reutiliza personal');

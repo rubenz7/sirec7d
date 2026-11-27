@@ -1,0 +1,32 @@
+/* Vista general: diseño y alineación de la distribución por distrito. */
+.overview-hero{border-radius:18px;padding:clamp(24px,3vw,38px);background:linear-gradient(120deg,#10243d,#183c5a);box-shadow:0 12px 28px #10243d18}
+.overview-hero h2{color:#fff;font-size:clamp(23px,2.1vw,32px);letter-spacing:-.025em;margin:10px 0 6px}
+.overview-hero p{color:#dbe9f3;opacity:1;line-height:1.5;margin:0 0 16px}
+.overview-hero .eyebrow{color:#c7dded;letter-spacing:.14em}
+.overview-stats{gap:16px;margin:20px 0}
+.overview-stats .metric{border:1px solid #e1eaf1;border-radius:15px;background:#fff;box-shadow:0 6px 18px #1421340b;padding:20px;min-width:0}
+.overview-stats .metric i{border-radius:12px}
+.overview-stats .metric span{font-size:13px;color:#5d7289}
+.overview-stats .metric strong{font-size:clamp(23px,2vw,30px);letter-spacing:-.025em}
+.overview-grades,.district-card{border:1px solid #dfe9f2;border-radius:18px;background:#fff;box-shadow:0 8px 25px #1421340a;padding:clamp(20px,2.3vw,30px);margin-bottom:20px}
+.overview-grades h2,.district-card h2{margin:4px 0 5px;color:#142b46;font-size:20px;letter-spacing:-.02em}
+.overview-grades p,.district-card .section-heading p{margin:0;color:#6b8095;font-size:13px;line-height:1.5}
+.overview-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.13em;color:#7792aa}
+.overview-grades .summary-chips{display:flex;gap:10px;margin-top:18px}
+.overview-grades .summary-chips a{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1 1 140px;min-width:0;padding:12px 14px;border:1px solid #dce8f2;border-radius:10px;background:#f6f9fc;color:#395571;font-size:13px;text-decoration:none}
+.overview-grades .summary-chips a strong{font-size:17px;color:#142b46}
+.district-card .section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.district-card .district-badge{display:inline-flex;white-space:nowrap;align-items:center;padding:7px 10px;border-radius:999px;background:#eef5fa;color:#45657c;font-size:12px;font-weight:700}
+.district-card .district-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1vw,16px);align-items:stretch;max-width:none;min-width:0;height:auto;padding:0;margin:0;border:0;overflow:visible}
+.district-card .chart-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:none;padding:0;border-radius:10px;color:#425a72;text-decoration:none}
+.district-card .chart-plot{height:205px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;border-bottom:1px solid #dbe7f0;background:repeating-linear-gradient(to top,transparent 0,transparent 50px,#edf3f7 51px,#edf3f7 52px)}
+.district-card .chart-count{font-size:13px;font-weight:750;color:#31516b;line-height:1}
+.district-card .chart-bar{display:block;flex:none;width:clamp(18px,2.5vw,34px);max-width:70%;min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(#53aac5,#207b99);box-shadow:0 3px 8px #207b9920}
+.district-card .chart-column:nth-child(3n) .chart-bar{background:linear-gradient(#e8c274,#c69a42)}
+.district-card .chart-column:nth-child(3n+1) .chart-bar{background:linear-gradient(#75a9d0,#397ba8)}
+.district-card .district-caption{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;margin-top:10px;padding:8px 3px;border:1px solid #e0eaf2;border-radius:8px;background:#f6f9fc;color:#4f6b83;font-size:12px}
+.district-card .district-caption small{font-size:inherit}.district-card .district-caption strong{color:#183f5b}
+.district-card .chart-column:hover .district-caption,.district-card .chart-column:focus-visible .district-caption{border-color:#75b5c7;background:#eaf6f8;color:#126778}
+.district-card .chart-column:focus-visible{outline:2px solid #188ba0;outline-offset:4px}
+.district-card .district-note{margin:16px 0 0;color:#73889c;font-size:12px}
+@media(max-width:650px){.district-card .district-chart{gap:4px}.district-card .chart-plot{height:185px}.district-card .chart-bar{width:clamp(12px,5vw,25px)}.district-card .district-caption{gap:2px;font-size:10px}.district-card .district-caption small{font-size:0}.district-card .district-caption small::after{content:'Dto.';font-size:10px}.district-card .section-heading{align-items:center}.overview-stats .metric{padding:15px}}

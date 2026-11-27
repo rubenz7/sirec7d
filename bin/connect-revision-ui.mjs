@@ -1,0 +1,26 @@
+import fs from 'node:fs';const root=new URL('../',import.meta.url);
+let path=new URL('public/assets/admin-ux.js',root),source=fs.readFileSync(path,'utf8');
+source=source.replace('selected.textContent = button.textContent;','selected.textContent = button.textContent;\n            area.dispatchEvent(new CustomEvent("sirec-member-selected",{bubbles:true,detail:member}));');
+source=source.replace('const table = wrap.querySelector("table"),','if(wrap.hasAttribute("data-server-list"))return;\n  const table = wrap.querySelector("table"),');
+source=source.replace('.querySelectorAll("[data-drag-seat]")','.querySelectorAll("[data-old-seat-config]")');
+source=source.replace('"contact_email",','"contact_email", "quorum_minimum",');
+source=source.replace('"duration_seconds",','"duration_seconds", "election_process_name",');
+source=source.replace('const sections = {','const sections = { "Recinto y asientos":["background_image","range_ministro_from","range_ministro_to","range_ministro_color","range_diacono_from","range_diacono_to","range_diacono_color","range_obrero_from","range_obrero_to","range_obrero_color"],');
+source=source.replace('if(!window.confirm(', 'if(!window.confirm(');
+// The new delegated submit handler also works for maps loaded via Ajax.
+source=source.replaceAll('".auditorium-seat form,.auditorium-seat:is(form)"','"[data-retired-seat-confirm]"');
+fs.writeFileSync(path,source);
+path=new URL('app/ReadModel.php',root);source=fs.readFileSync(path,'utf8');
+source=source.replace("'election_list' => 'SELECT * FROM elections WHERE edition_id=? ORDER BY id DESC'", "'election_list' => 'SELECT e.*,p.title position_title FROM elections e JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? ORDER BY e.id DESC'");
+source=source.replace('SELECT id,person_id,username,role,district,active FROM accounts','SELECT id,person_id,username,role,district,active,tipo_administrador FROM accounts');
+source=source.replace("'election_origins' => 'SELECT id,title FROM elections WHERE edition_id=? AND id<>? AND status<>\\'archived\\' ORDER BY id DESC'", "'election_origins' => 'SELECT e.id,CONCAT(p.title,\\' · \\',e.title,\\' (#\\',e.id,\\')\\') title FROM elections e JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? AND e.id<>? AND e.status<>\\'archived\\' ORDER BY e.id DESC'");
+fs.writeFileSync(path,source);
+path=new URL('app/View.php',root);source=fs.readFileSync(path,'utf8');
+source=source.replace("echo '<section class=\"card\"><h2>Mesas y asientos</h2><p>Azul: disponible · Gris: ocupado o bloqueado · Verde: tu asiento. Sólo se permiten los asientos de tu grado.</p>';", "echo '<section class=\"card\" data-layout-editor=\"'.($this->u['role']==='superadmin'?'superadmin':'readonly').'\"><h2>Mesas y asientos</h2><p>Colores por grado · gris: ocupado, bloqueado o fuera de rango · borde verde: tu asiento.</p><div class=\"grade-key\"><span class=\"ministro\">'.Icons::html('chair').' Ministros</span><span class=\"diacono\">'.Icons::html('chair').' Diáconos</span><span class=\"obrero\">'.Icons::html('chair').' Obreros</span></div>';");
+source=source.replace("        echo '<div class=\"auditorium-scroll\"><div class=\"auditorium\"><header", "        echo '<div class=\"auditorium-scroll\"><div class=\"auditorium '.(!empty($this->event['settings']['background_image'])?'custom-background':'').'\"><header");
+source=source.replace("bloquearla o cambiar su grado.","bloquearla o retirarla; los grados se asignan por rangos en Ajustes.");
+source=source.replace("!$r && Auth::can($this->u, 'seats') && $this->u['district'] === null ? 'draggable=\"true\" data-drag-table=", "!$r && $this->u['role']==='superadmin' ? 'draggable=\"true\" data-drag-table=");
+source=source.replace("'open' => 'Abierta'", "'open' => 'Abierta','void'=>'Anulada','valid'=>'Válido','null'=>'Nulo','abstain'=>'Abstención','yes'=>'Sí','no'=>'No'");
+source=source.replace("self::e($v['kind'].' · candidaturas: '.$v['selections'])", "self::status($v['kind']).self::e(' · candidaturas: '.$v['selections'])");
+source=source.replace("'<span class=\"'.($v['voted_at'] ? 'green' : 'red').'\">● '","'<span class=\"'.($v['voted_at'] ? 'green' : 'red').'\">'.Icons::html('circle').' '");
+fs.writeFileSync(path,source);console.log('Ajax, filtros y plano conectados.');

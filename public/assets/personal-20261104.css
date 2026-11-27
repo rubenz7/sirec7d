@@ -1,0 +1,73 @@
+/* Personal portal: controls stay inside the available width on phones. */
+.account-security {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.account-security > button,
+.account-security > form,
+.account-security > form > button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.account-security > form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.account-profile .form-grid > button,
+.account-profile .form-grid > .form-actions {
+  grid-column: 1/-1;
+  width: 100%;
+  min-width: 0;
+}
+.account-profile button,
+.account-security button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#voter-elections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+#voter-elections > button {
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: #142f53;
+  color: #fff;
+}
+#voter-elections > button[aria-pressed="true"] {
+  background: #147c91;
+  box-shadow: inset 4px 0 #d3a433;
+}
+.web-access-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+}
+.web-access-card .access-qr {
+  width: 100%;
+  max-width: 340px;
+  background: white;
+  padding: 12px;
+}
+.web-access-card a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .web-access-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .web-access-card .access-qr {
+    justify-self: center;
+  }
+}

@@ -1,0 +1,3818 @@
+[
+  {
+    "file": "admin\\asistencia\\consultaasistencia - orig.php",
+    "bytes": 13294,
+    "sha256": "71618F0E57738144BCB74865970B529BEA6BEE0E5622962C5ED4A123CBAB8296",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\consultaasistencia.php",
+    "bytes": 15629,
+    "sha256": "DF43839AAAB603CDA3BAB88820ECEAE6AC76138CE5DC58E00592FC22D1A6EB8C",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\header.php",
+    "bytes": 1007,
+    "sha256": "A99A4C7304855D847FEB367259F5BD24D1C970F5933BB054E2B180C5FBED691B",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\index.php",
+    "bytes": 3600,
+    "sha256": "F560C9F4B36FCC93384733DD9144E085CEBBD08F663DDFF13418996F2E9D0AD2",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia\\reporte.php",
+    "bytes": 5162,
+    "sha256": "C5650CC4D256A938C705C90B03DC0C34FCB697AAF021F17BA696698FE2506498",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\consultaasistencia.php",
+    "bytes": 14175,
+    "sha256": "81FD2675D7BA57CB5574CF290173D2B7BFF2BB79FD1C6A1BEC2D0C7ACBD842B4",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\header.php",
+    "bytes": 1007,
+    "sha256": "A99A4C7304855D847FEB367259F5BD24D1C970F5933BB054E2B180C5FBED691B",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\index.php",
+    "bytes": 3616,
+    "sha256": "486E7BE89C21AE09974AD1A22AC1CF61ADEBE9C364129CC0850090BFB5108957",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asistencia-movil\\reporte.php",
+    "bytes": 5614,
+    "sha256": "ACDE805B1D2B4A85F88C0C5F839BFCEE5C741A4A3243D97C7AF67AB06D74931C",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\consultaasistencia.php",
+    "bytes": 9725,
+    "sha256": "DE47CE8302D72CBA8C86F3CB91DCA4A408544FF2B404795C06A867AAA5163E34",
+    "includes": "require \"../conexion.php\"",
+    "sql": "cenastaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\header.php",
+    "bytes": 1011,
+    "sha256": "3F7032A6D5C5DD95C6F6956DEE6A213AAD79998FCD5CAD18FE33EDD14037142F",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\index.php",
+    "bytes": 3457,
+    "sha256": "FC04EA95E10D916CD6860ED0CC640CBE4DE607962774A2370A5AC89D42FD66E8",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\cenastaff-reporte\\reporte.php",
+    "bytes": 4203,
+    "sha256": "3A83528AAA4DD93079BB281CE96FC4A827F16AEADC62DB8B895B9A25447BCDB0",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "cenastaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida\\index.php",
+    "bytes": 15562,
+    "sha256": "48A6237C0C413AB94057839D199EC2AA748694F7AE5993B3CF7BA9D591DB3B6F",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidas, conciliares, grados",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-orig\\index.php",
+    "bytes": 17473,
+    "sha256": "C8CFD2B5861CF22BCB962C2DFC853FD31AC20F2B56D19434B6F26369610D25A2",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidas, conciliares, grados",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\consultaasistencia.php",
+    "bytes": 11145,
+    "sha256": "E864CBDDF62C729986FBF6D510C8EAF453299FEE2DBF20BF1C1DE2BFE13824E8",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidas, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\header.php",
+    "bytes": 1007,
+    "sha256": "A99A4C7304855D847FEB367259F5BD24D1C970F5933BB054E2B180C5FBED691B",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\index.php",
+    "bytes": 3482,
+    "sha256": "732E16B99975D9632635A55A32019B5F86FBFACF1BB146C8C67F15CA84B605A7",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comida-reporte\\reporte.php",
+    "bytes": 4968,
+    "sha256": "E6408A7ACB196A35B82AA4D7428DEB75D3C2EC6E3C543D06053B38C10CB2C385",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "comidas, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff\\cenastaff.php",
+    "bytes": 16084,
+    "sha256": "23F429D05079717F2D534A7E0E5D989735DEE72F12E5644A2043874A83F9FB78",
+    "includes": "require \"../conexion.php\"",
+    "sql": "cenastaff, grados, staff",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff\\comidastaff.php",
+    "bytes": 16171,
+    "sha256": "C39DAE4C0F8253B06B8EAFBA0FBB5E6CC82F12745EDDFA37D1FA289DC9A90179",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidastaff, grados, staff",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff\\desayunostaff.php",
+    "bytes": 16166,
+    "sha256": "B34F1E410DF9FEFF29A71775DC4D067028E723E7C42E54570DFDFA1EC0385998",
+    "includes": "require \"../conexion.php\"",
+    "sql": "desayunostaff, grados, staff",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff\\index - copia.php",
+    "bytes": 17386,
+    "sha256": "DC2A45066CD7AECB6DE66FA1252772AB9592F0576D1F4559A3DA09EAA3617AB3",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidastaff, grados, staff",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff\\index.php",
+    "bytes": 6091,
+    "sha256": "DB66695EF11853B27AF946DFC0BBB8B17985BA9CC7259FA176D677C1D2297012",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\consultaasistencia.php",
+    "bytes": 9616,
+    "sha256": "83B1AB65819BEDB3DF717B9C2C4DC24AC87C88701F9C01472E98C1B4E5AFDCD9",
+    "includes": "require \"../conexion.php\"",
+    "sql": "comidastaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\header.php",
+    "bytes": 1009,
+    "sha256": "A9E0FA3E25F0C496D331BF8077A23E106AB503199D85B02B0EDF84F97F3B81D2",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\index.php",
+    "bytes": 3443,
+    "sha256": "A153CF2919A96E0B855CD7A05B65761FF97C91CD41BB6B1D5DC9053C179526AE",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\comidastaff-reporte\\reporte.php",
+    "bytes": 4063,
+    "sha256": "29C9942A06C85896D28880B6762D6BEAE313C658FB3DCA6796D9115AA0495388",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "comidastaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\all_icons.css",
+    "bytes": 160743,
+    "sha256": "FA890A0FDDA87F658A8C8DEB0A016BAD4D5E64CDF048B8A216D8E623C3442302",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\all_icons.min.css",
+    "bytes": 121457,
+    "sha256": "AE0FF2A74FF5EC6E5B517EFDB154397D3A44F9F8C5F06F393AEE3891BA05236D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\fontello-codes.css",
+    "bytes": 110050,
+    "sha256": "52C0658BA7F4F3ACD27BC7888E628C12C50E12B2F3B5351AE7C6831D7D22FDEF",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\icon_set_1.css",
+    "bytes": 107670,
+    "sha256": "96A4768C3AD7DD679DE08C7380BF05DE206A3DBE8508FAA71040C7C4601DD41D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\icon_set_2.css",
+    "bytes": 9737,
+    "sha256": "743890E97C3CF1A9CC5A2BCDDEBADD18411FAD3C14613741F6A0D3A159AD2928",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\icon_set_3.css",
+    "bytes": 25247,
+    "sha256": "33EEF8866D1C062358EA4D546105848B832F91287684A1E2519B80BD90C65B6A",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\icon_fonts\\css\\icon_set_4.css",
+    "bytes": 16445,
+    "sha256": "71516B71680E5D68C4AA81B87A5D1AC28601C68E24A8DF2985F22927E7098DCE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\bootstrap.css",
+    "bytes": 198134,
+    "sha256": "538FCA3B551CCE7AF15E486A0EF584BC87599B66EF44CDAFC05B0BEBD8A8B882",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\bootstrap.min.css",
+    "bytes": 160256,
+    "sha256": "9D5CCEF11C5234683E4BFE39D86B125B5BF31E76B9F83DBCDE8213A41E9D77A3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\custom.css",
+    "bytes": 383,
+    "sha256": "52FECEC9500E05F54DFE393913D15B826F6F874556E12FC88174A0C234179F7B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\fontawesome.min.css",
+    "bytes": 80307,
+    "sha256": "00FA4B16246A5542D99E98E87CFC4DA911BB4183557228DB72D2939782CD8DC3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\menu.css",
+    "bytes": 8664,
+    "sha256": "E394173D65C0F0548E6EA9076ECA636F7870369D769695592E4D0C2C59FE669B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\style.css",
+    "bytes": 32459,
+    "sha256": "D99BA45157F56BA693C356080E544903FC29F880ED163F5CA45F8F8668EDA600",
+    "includes": "required:before { | required:before { | required.fl-is-active:before { | required:before {",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\vendors.css",
+    "bytes": 178972,
+    "sha256": "7F91DED9562762EC49C10E074353041ADCA843FAD3864E5F7CE99DA12CCA0D01",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\css\\vendors.unminified.css",
+    "bytes": 239549,
+    "sha256": "043231761260D221B7C3055281147BAF33FCF4B47EDCFF303EF4560F78726F7D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\consultaasistencia.php",
+    "bytes": 9650,
+    "sha256": "B6F9B885C1022E22E41D22E45487095EB21568E56B28A304176A646EF6817F72",
+    "includes": "require \"../conexion.php\"",
+    "sql": "desayunostaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\header.php",
+    "bytes": 1152,
+    "sha256": "7A3C1559BE0722AD6E06FE37EB1D1F7E0AC01082EFF57FE5D2E83874B5EE5E70",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\index.php",
+    "bytes": 3436,
+    "sha256": "09D9E8972293956F6B45F2622318D49C696A0E9A9407E3B235209F397E6E096D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\desayunostaff-reporte\\reporte.php",
+    "bytes": 3939,
+    "sha256": "AF7F52D2624808B9C415A1E0C6FD1A943F865A98D025B3FF497082E1945ECA57",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "desayunostaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\courier.php",
+    "bytes": 432,
+    "sha256": "3EEEDF5E86A79F27186A5673D9BDCEF1182DBC8D3BC309EC2ED2AEF85B714FC8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\courierb.php",
+    "bytes": 437,
+    "sha256": "0B84AD97B245540B9410B0DF20583E965F9C7FE420CE5272825BD77BD9062EA9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\courierbi.php",
+    "bytes": 444,
+    "sha256": "CDAD324A23CECC63C867EAB0B8456E1EDD207E4D00CE29080AF2611667C85F45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\courieri.php",
+    "bytes": 440,
+    "sha256": "3786FC3787AD709BA904D497F7F24DA7F512284335178BFAFD99C5F167457CE3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\helvetica.php",
+    "bytes": 3504,
+    "sha256": "254C5044D933A939CC8582DC184A67C23F0C2BBEA6922AB1F8C210B83E20A333",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\helveticab.php",
+    "bytes": 3508,
+    "sha256": "6D5DA900F8D31E66808E6389579CFA78A8199A9A070C9641DDFA213D39EC2DB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\helveticabi.php",
+    "bytes": 3515,
+    "sha256": "3A47F8AA1C5941D10EA775E692F7397257212F7507BEAE4C6AD48BC970636C32",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\helveticai.php",
+    "bytes": 3512,
+    "sha256": "6EB7A38F96C4EE619904B3BCFC94308FF5DB2F68B0D666AC795571365EDD9C78",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\symbol.php",
+    "bytes": 4464,
+    "sha256": "34A66B876C18C9DC15845E8B78795A1CCA872E83F8A49897C23C8FBB0D968604",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\times.php",
+    "bytes": 3502,
+    "sha256": "E3319D094BC724A4C330587E5D0B11833A8E53DDAC1D636BA987B0A0B9E17C11",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\timesb.php",
+    "bytes": 3506,
+    "sha256": "7C986C85285C5F17CA6FBA75037EB3EFA78094A23C3B1986B4E2F8DD139DCF66",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\timesbi.php",
+    "bytes": 3508,
+    "sha256": "F60EABB1A4B9AC89ACF2443AE4EC595227D6188AB647F70C3CB413F9F728481E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\timesi.php",
+    "bytes": 3501,
+    "sha256": "888E20CCE6E3C80C492AB900B6D68EF719232D2894D0F135EAEF476D15244B95",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\font\\zapfdingbats.php",
+    "bytes": 3518,
+    "sha256": "81A7AD3DF518A3B358287E593750846E092BA53FB9D0BFC10E308F4E405F26EB",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\makefont\\makefont.php",
+    "bytes": 10426,
+    "sha256": "3F61CF0A07EE9DFCC0C89CFD6D9FE8A44465677515A79E61A4998D66673A3211",
+    "includes": "require('ttfparser.php')",
+    "sql": "a, reference",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\makefont\\ttfparser.php",
+    "bytes": 17237,
+    "sha256": "DBA03777A4A4CCAB2DD36C83BD9B512100DD886CA7DBBE8896374414DB931332",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\calligra.php",
+    "bytes": 3674,
+    "sha256": "38FA22B1FE7C54D1E74FF8BA5F7D135F16DD2DCC9F209EEB4A4654413119F5DE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\makefont.php",
+    "bytes": 135,
+    "sha256": "D48C470EC0BD265BE5295958F83E6D678990409ABA315EB074EA609C357BEE70",
+    "includes": "require('../makefont/makefont.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto1.php",
+    "bytes": 152,
+    "sha256": "9DE0723C617CAE9699279999B267589AA6652DA6C4CDEE7227035A2EBE8D59F6",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto2.php",
+    "bytes": 775,
+    "sha256": "13C9FDCC2E796B3C5D3D1F7F34CE82A4645DDCD72B9903C833825359D2BF19C3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto3.php",
+    "bytes": 1733,
+    "sha256": "B17BC7C0811A7C706BC1AEBE5D86C47DFB93153A840CE269CB1FBD6F76B7292F",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto4.php",
+    "bytes": 2261,
+    "sha256": "0A44BB09764B4F64EC3F3179E5A9805D60FC471816D2FA2A8E77CAB0392C84F3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto5.php",
+    "bytes": 2303,
+    "sha256": "7ABA67C816A81931B4DCEF842B65BB93D4B8C03B0934F4B543098B70B5D6A84B",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto6.php",
+    "bytes": 2428,
+    "sha256": "7776107A616DC276992D942C6AECC73812C936BB9B55A108123DA55240D5A8AA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\tutorial\\tuto7.php",
+    "bytes": 248,
+    "sha256": "011D9806BB70C2B8CCEAE7577BE12BF474FC72F8593DCDDF57AC653E25BB1AFE",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\fpdf.css",
+    "bytes": 1318,
+    "sha256": "1642BEAA51E53872480869307556A66B7372FD3955D03948D63B0CA4776D955F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\pdf\\fpdf.php",
+    "bytes": 48333,
+    "sha256": "2AAC1FF7EE7E3C5E1A0A90350F0B4C3BDD80B50635FE1E144A444D85F4813C3C",
+    "includes": "include($this->fontpath.$font) | include font definition file') | required for GIF support')",
+    "sql": "a, stream, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\gafete - 2nombres 2codigos.php",
+    "bytes": 4095,
+    "sha256": "127517E167128E3C73B5EC52B75F7125272CDD869D1F9B2861EC1D63F8C747A1",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\gafete.php",
+    "bytes": 2342,
+    "sha256": "BC506632CC55218507EC575A655CBC763C0D2CDF88FF2E3FB3B83F87A702575A",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\header.php",
+    "bytes": 1021,
+    "sha256": "BFDB3EB48ACA1C0531BD61A78CC96A29A56B4D5A4C5343F0FB0F4742011A317F",
+    "includes": "require('pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetesConc\\reportes.php",
+    "bytes": 6085,
+    "sha256": "94145A0EEB23647F79C32B64A40C882B023CAAFE1C20F283DAE2E182D6514BDA",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, grados, pagos, statusregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\courier.php",
+    "bytes": 432,
+    "sha256": "3EEEDF5E86A79F27186A5673D9BDCEF1182DBC8D3BC309EC2ED2AEF85B714FC8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\courierb.php",
+    "bytes": 437,
+    "sha256": "0B84AD97B245540B9410B0DF20583E965F9C7FE420CE5272825BD77BD9062EA9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\courierbi.php",
+    "bytes": 444,
+    "sha256": "CDAD324A23CECC63C867EAB0B8456E1EDD207E4D00CE29080AF2611667C85F45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\courieri.php",
+    "bytes": 440,
+    "sha256": "3786FC3787AD709BA904D497F7F24DA7F512284335178BFAFD99C5F167457CE3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\helvetica.php",
+    "bytes": 3504,
+    "sha256": "254C5044D933A939CC8582DC184A67C23F0C2BBEA6922AB1F8C210B83E20A333",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\helveticab.php",
+    "bytes": 3508,
+    "sha256": "6D5DA900F8D31E66808E6389579CFA78A8199A9A070C9641DDFA213D39EC2DB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\helveticabi.php",
+    "bytes": 3515,
+    "sha256": "3A47F8AA1C5941D10EA775E692F7397257212F7507BEAE4C6AD48BC970636C32",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\helveticai.php",
+    "bytes": 3512,
+    "sha256": "6EB7A38F96C4EE619904B3BCFC94308FF5DB2F68B0D666AC795571365EDD9C78",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\symbol.php",
+    "bytes": 4464,
+    "sha256": "34A66B876C18C9DC15845E8B78795A1CCA872E83F8A49897C23C8FBB0D968604",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\times.php",
+    "bytes": 3502,
+    "sha256": "E3319D094BC724A4C330587E5D0B11833A8E53DDAC1D636BA987B0A0B9E17C11",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\timesb.php",
+    "bytes": 3506,
+    "sha256": "7C986C85285C5F17CA6FBA75037EB3EFA78094A23C3B1986B4E2F8DD139DCF66",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\timesbi.php",
+    "bytes": 3508,
+    "sha256": "F60EABB1A4B9AC89ACF2443AE4EC595227D6188AB647F70C3CB413F9F728481E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\timesi.php",
+    "bytes": 3501,
+    "sha256": "888E20CCE6E3C80C492AB900B6D68EF719232D2894D0F135EAEF476D15244B95",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\font\\zapfdingbats.php",
+    "bytes": 3518,
+    "sha256": "81A7AD3DF518A3B358287E593750846E092BA53FB9D0BFC10E308F4E405F26EB",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\makefont\\makefont.php",
+    "bytes": 10426,
+    "sha256": "3F61CF0A07EE9DFCC0C89CFD6D9FE8A44465677515A79E61A4998D66673A3211",
+    "includes": "require('ttfparser.php')",
+    "sql": "a, reference",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\makefont\\ttfparser.php",
+    "bytes": 17237,
+    "sha256": "DBA03777A4A4CCAB2DD36C83BD9B512100DD886CA7DBBE8896374414DB931332",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\calligra.php",
+    "bytes": 3674,
+    "sha256": "38FA22B1FE7C54D1E74FF8BA5F7D135F16DD2DCC9F209EEB4A4654413119F5DE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\makefont.php",
+    "bytes": 135,
+    "sha256": "D48C470EC0BD265BE5295958F83E6D678990409ABA315EB074EA609C357BEE70",
+    "includes": "require('../makefont/makefont.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto1.php",
+    "bytes": 152,
+    "sha256": "9DE0723C617CAE9699279999B267589AA6652DA6C4CDEE7227035A2EBE8D59F6",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto2.php",
+    "bytes": 775,
+    "sha256": "13C9FDCC2E796B3C5D3D1F7F34CE82A4645DDCD72B9903C833825359D2BF19C3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto3.php",
+    "bytes": 1733,
+    "sha256": "B17BC7C0811A7C706BC1AEBE5D86C47DFB93153A840CE269CB1FBD6F76B7292F",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto4.php",
+    "bytes": 2261,
+    "sha256": "0A44BB09764B4F64EC3F3179E5A9805D60FC471816D2FA2A8E77CAB0392C84F3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto5.php",
+    "bytes": 2303,
+    "sha256": "7ABA67C816A81931B4DCEF842B65BB93D4B8C03B0934F4B543098B70B5D6A84B",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto6.php",
+    "bytes": 2428,
+    "sha256": "7776107A616DC276992D942C6AECC73812C936BB9B55A108123DA55240D5A8AA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\tutorial\\tuto7.php",
+    "bytes": 248,
+    "sha256": "011D9806BB70C2B8CCEAE7577BE12BF474FC72F8593DCDDF57AC653E25BB1AFE",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\fpdf.css",
+    "bytes": 1318,
+    "sha256": "1642BEAA51E53872480869307556A66B7372FD3955D03948D63B0CA4776D955F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\pdf\\fpdf.php",
+    "bytes": 48333,
+    "sha256": "2AAC1FF7EE7E3C5E1A0A90350F0B4C3BDD80B50635FE1E144A444D85F4813C3C",
+    "includes": "include($this->fontpath.$font) | include font definition file') | required for GIF support')",
+    "sql": "a, stream, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\gafete.php",
+    "bytes": 3847,
+    "sha256": "811B9B3DEEE9AC23C9DC8E6DA20457B0C78BA5DCB2AACF814BBEEB5D8E487918",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "grados, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\header.php",
+    "bytes": 871,
+    "sha256": "F23F14EB95D424ECBFBA6E8397143553C08FD6923156F56AB97596B20816D3A9",
+    "includes": "require('pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\gafetStaff\\reportes.php",
+    "bytes": 6085,
+    "sha256": "94145A0EEB23647F79C32B64A40C882B023CAAFE1C20F283DAE2E182D6514BDA",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, grados, pagos, statusregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\bindings\\tcpdf\\qrcode.php",
+    "bytes": 82952,
+    "sha256": "74A281421414FCCBFE77A1228AFAE7324C0F057140000CBF95CCEFE18B9E9C82",
+    "includes": "includes only the second and the third position of the alignment patterns. Rest of them can be calculated from the distance between them. | required",
+    "sql": "a, bytes, chunks, its, number, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\tools\\merge.php",
+    "bytes": 2535,
+    "sha256": "E25BEAB2DB2219A28D04BF1B821A9BF8E485D5A7F35D1C7C423AD650D2EC35B0",
+    "includes": "",
+    "sql": "one",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\tools\\merged_config.php",
+    "bytes": 1268,
+    "sha256": "6D2C600B9A5369DEC727099F29C763B177E73380A6D21CB1A388668BE1AED7D7",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\tools\\merged_header.php",
+    "bytes": 1366,
+    "sha256": "66DFFD8C9EBBE9CE42AF74FF35F411C9F38C7A97C2785E3E890E2D659DD90744",
+    "includes": "",
+    "sql": "full",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\index.php",
+    "bytes": 3579,
+    "sha256": "CCD0A5ECE760966402AC334CB29163330C62BD489A79E3C7E5522E2DE54A1A97",
+    "includes": "include \"qrlib.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\phpqrcode.php",
+    "bytes": 118563,
+    "sha256": "20E7231B044AC44A504316500193C9CA4A53BB12500F54C675F008E433C3270F",
+    "includes": "required | includes only the second and the third position of the ",
+    "sql": "full, its, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrbitstream.php",
+    "bytes": 5206,
+    "sha256": "7E1ECDCFC58F574DFEABDF8055C803FB24CC436FE33E40CB842ACD543A59A407",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrconfig.php",
+    "bytes": 1430,
+    "sha256": "C8E28EED3A0289279CEFAA180E553A134595721AB7203003BC2B56F7C304569B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrconst.php",
+    "bytes": 1708,
+    "sha256": "33721BCF7C1E07BD23071C2FDCFCFAAA3BCDAB57DFD044EE4B3B06D1C1ED2D13",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrencode.php",
+    "bytes": 17004,
+    "sha256": "EA8918B9B5F03A86AFA1D2611A025174F27D106976447186A7C285491CD4100A",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrimage.php",
+    "bytes": 3531,
+    "sha256": "F02BDBDCE007572177F2C37CF1885356E1615440C2FCE87228C94FE64E649FC0",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrinput.php",
+    "bytes": 24075,
+    "sha256": "1BA352F5608B98A1AECBF18B192A83A0811B493AA74DE268C6FB37F421AD0293",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrlib.php",
+    "bytes": 1559,
+    "sha256": "57126F0ABB1B98043F8B028C6EC483B8D6A9F24946B48C91860BB0D329B3BD53",
+    "includes": "includes dependencies | include $QR_BASEDIR.\"qrconst.php\" | include $QR_BASEDIR.\"qrconfig.php\" | include $QR_BASEDIR.\"qrtools.php\" | include $QR_BASEDIR.\"qrspec.php\" | include $QR_BASEDIR.\"qrimage.php\" | include $QR_BASEDIR.\"qrinput.php\" | include $QR_BASEDIR.\"qrbitstream.php\" | include $QR_BASEDIR.\"qrsplit.php\" | include $QR_BASEDIR.\"qrrscode.php\" | include $QR_BASEDIR.\"qrmask.php\" | include $QR_BASEDIR.\"qrencode.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrmask.php",
+    "bytes": 12256,
+    "sha256": "15F29740AD3BDF17FDFA742DCAE2B92BF5232BC6B6E390E6EC7D7699FEF5FBA3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrrscode.php",
+    "bytes": 8276,
+    "sha256": "21A3B82B15CACFDA2247F708D24198D81F3773594546E4C85F5BC5B6A4286FAB",
+    "includes": "",
+    "sql": "its",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrspec.php",
+    "bytes": 26021,
+    "sha256": "F8DB612B5ADCEC1FD39A215A8874DFE5985A8436FBCDEE22ACD91C09939C8C6B",
+    "includes": "required | includes only the second and the third position of the ",
+    "sql": "the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrsplit.php",
+    "bytes": 11071,
+    "sha256": "6E1ED8553DEB880BF91EF0E8AB36DC7DACDF533F4932E896D4FAE34A607A89F8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\libs\\phpqrcode\\qrtools.php",
+    "bytes": 6161,
+    "sha256": "7524BE6600862AE7F5A1B43FAAC637875BFC876CDAE16A352DB03887DF5FE37E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\links\\header.php",
+    "bytes": 1011,
+    "sha256": "3F7032A6D5C5DD95C6F6956DEE6A213AAD79998FCD5CAD18FE33EDD14037142F",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\links\\index.php",
+    "bytes": 3535,
+    "sha256": "B1902C039E58E1200D9F4B820532E4A926F6467721C80AE808E517C38AEC2750",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\links\\links.php",
+    "bytes": 2225,
+    "sha256": "00D0406931660F8AB52EDBD629322D2F4EA4625A3CF5433CBCC1A775FEB5CEF2",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\links\\reporte.php",
+    "bytes": 4288,
+    "sha256": "820D1B6B853A34A6B497D821C1D16ED4EE8C2DFD126C52CC478411B542BDE01D",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "desayunostaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lista\\index_orig.php",
+    "bytes": 21061,
+    "sha256": "4C31B4249E7DF6746C475BA925541B4C77E714726C882EC2F20EE1E8C5CDD6AB",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lista\\index.php",
+    "bytes": 20331,
+    "sha256": "3F87E21F5BB8881847858159A32B983FC98D0E177DD7E84924ABF4D0A98598F5",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, distritos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lista\\index2.php",
+    "bytes": 1921,
+    "sha256": "A089C953075CDE74D60827E199446BEBA0BA4D7EBC411DF1D8EE2A97E219D075",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lista\\paseLista.php",
+    "bytes": 10794,
+    "sha256": "1CE1EE43685A6D7E85118C63B72B985CEA4E89353991E3B346BD2AE874D1E155",
+    "includes": "require \"../conexion.php\" | required >",
+    "sql": "conciliares, miembros",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lista-movil\\index.php",
+    "bytes": 16337,
+    "sha256": "B40D368FB29AB2C60D8A004E16A857B23DCBF58313B08C461FF132244DB76751",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\PHPMailer\\Exception.php",
+    "bytes": 1240,
+    "sha256": "655E82AE2E40561A4C125115FFD49FB172A5221FA224BCDB10D41BF72EAE9A87",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\PHPMailer\\OAuth.php",
+    "bytes": 3744,
+    "sha256": "D1456EB234737D0E0AA7C7E816E0B8B01F6ACA147F29739864BB553B840F4FCE",
+    "includes": "",
+    "sql": "address, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\PHPMailer\\PHPMailer.php",
+    "bytes": 175562,
+    "sha256": "14D7F4D8802FC5553F12883D5392D70A8C98B574EC723502C6286405A6FA1C61",
+    "includes": "requires that the server's certificates are valid. | require an explicit call to smtpClose(). | include the line break | requires PCRE > 8.0 | requires the | required functions for IDN support are present | required PHP functions are not available) | required functions, CharSet, and at-sign. | include a filename property if we have one | includes folding if needed. | include images, sounds, and just about any other document type. | include images, sounds, and just about any other document type. | include [], e.g. `[::1]`, not just `::1`. | included in the DKIM signature? | included in the signature *except for* the value of the `b` tag | included. | included. | included. | included. | included.",
+    "sql": "a, address, an, and, email, embedded, functions, header, https, lines, multiple, name, plain, RFC2821, RFC6376, the, this, user, whatever",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\PHPMailer\\POP3.php",
+    "bytes": 11732,
+    "sha256": "7931A2DA9A934BF153D26BDE3EFAE9DE813F9DA561D957060DBB2350ED34F909",
+    "includes": "",
+    "sql": "server, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\PHPMailer\\SMTP.php",
+    "bytes": 47285,
+    "sha256": "02E945EB0AF9193A32D24944E495A9718819AEE254EC85CF6342694F118F99C4",
+    "includes": "",
+    "sql": "each, https, its, lines, reply, RFC, RFC2821, several, Source, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCode\\generarqr.php",
+    "bytes": 2234,
+    "sha256": "BC5FE5CBD513F3374B8C733A66E181B2A7BDB2B46A5E5228CC2FA7396C79A493",
+    "includes": "include('../conexion.php') | include QR_BarCode class  | include \"QRBarCode.php\" | include('../conexion.php') | include \"../libs/phpqrcode/qrlib.php\"",
+    "sql": "conciliares",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCode\\index.php",
+    "bytes": 2960,
+    "sha256": "383CC9CEAA96C6FF5876D9B8201B1D831E9B792AC8408CAA76027F1EE798BEC8",
+    "includes": "require \"../conexion.php\" | include \"../header.php\"",
+    "sql": "usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCode\\QRBarCode.php",
+    "bytes": 3067,
+    "sha256": "D08A3FA5D49AD5081FE7C885C3F2D501F9CA05917DB0F345D5C1B9AAEBDB5DF2",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCodeStaff\\generarqr.php",
+    "bytes": 2253,
+    "sha256": "150B231298D995F02E1228BD559762BB5F06F3DA2CA1F726DA6F855282DF015D",
+    "includes": "include('../conexion.php') | include QR_BarCode class  | include \"QRBarCode.php\" | include('../conexion.php') | include \"../libs/phpqrcode/qrlib.php\"",
+    "sql": "staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCodeStaff\\index.php",
+    "bytes": 2966,
+    "sha256": "67DE05FECC39256C876D0B3D436CA8A8F8306320DCD7C32CFE51C201A7FB0A51",
+    "includes": "require \"../conexion.php\" | include \"../header.php\"",
+    "sql": "usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\qrCodeStaff\\QRBarCode.php",
+    "bytes": 3081,
+    "sha256": "4FC200620871BC37E02CA2D8BB2FB63FBD9D6AEE0A30A5BC40F15DAE142CEB45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\consultaasistencia.php",
+    "bytes": 17687,
+    "sha256": "CB80123F66F1B783FC82165DC782CDDF4EF2FA03DCC1EA094959BE1121BB4EEB",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\detalle.php",
+    "bytes": 3511,
+    "sha256": "A1F896CF525B6535E782110E4DEE3A75D436CDA02AB6BD66E0C7DBAE8741176D",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\header.php",
+    "bytes": 1007,
+    "sha256": "A99A4C7304855D847FEB367259F5BD24D1C970F5933BB054E2B180C5FBED691B",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\index - copia.php",
+    "bytes": 9203,
+    "sha256": "1F615AF2631C266D461BC9C17ED3D8F9CEB8AC46335A3FCADB20F26112D7231C",
+    "includes": "require \"../conexion.php\" | include \"../header.php\" | required=\"required\" class=\"form-control text-light bg-dark\">",
+    "sql": "asistencia, conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\index-orig.php",
+    "bytes": 2798,
+    "sha256": "49CAA1E81E52A65AF88A052F1153795DD90BAF5EBAA583C027E1B50D76EDBEDF",
+    "includes": "include \"../header.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\index.php",
+    "bytes": 3616,
+    "sha256": "486E7BE89C21AE09974AD1A22AC1CF61ADEBE9C364129CC0850090BFB5108957",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\quorum\\reporte.php",
+    "bytes": 5614,
+    "sha256": "ACDE805B1D2B4A85F88C0C5F839BFCEE5C741A4A3243D97C7AF67AB06D74931C",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\courier.php",
+    "bytes": 432,
+    "sha256": "3EEEDF5E86A79F27186A5673D9BDCEF1182DBC8D3BC309EC2ED2AEF85B714FC8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\courierb.php",
+    "bytes": 437,
+    "sha256": "0B84AD97B245540B9410B0DF20583E965F9C7FE420CE5272825BD77BD9062EA9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\courierbi.php",
+    "bytes": 444,
+    "sha256": "CDAD324A23CECC63C867EAB0B8456E1EDD207E4D00CE29080AF2611667C85F45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\courieri.php",
+    "bytes": 440,
+    "sha256": "3786FC3787AD709BA904D497F7F24DA7F512284335178BFAFD99C5F167457CE3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\helvetica.php",
+    "bytes": 3504,
+    "sha256": "254C5044D933A939CC8582DC184A67C23F0C2BBEA6922AB1F8C210B83E20A333",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\helveticab.php",
+    "bytes": 3508,
+    "sha256": "6D5DA900F8D31E66808E6389579CFA78A8199A9A070C9641DDFA213D39EC2DB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\helveticabi.php",
+    "bytes": 3515,
+    "sha256": "3A47F8AA1C5941D10EA775E692F7397257212F7507BEAE4C6AD48BC970636C32",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\helveticai.php",
+    "bytes": 3512,
+    "sha256": "6EB7A38F96C4EE619904B3BCFC94308FF5DB2F68B0D666AC795571365EDD9C78",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\symbol.php",
+    "bytes": 4464,
+    "sha256": "34A66B876C18C9DC15845E8B78795A1CCA872E83F8A49897C23C8FBB0D968604",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\times.php",
+    "bytes": 3502,
+    "sha256": "E3319D094BC724A4C330587E5D0B11833A8E53DDAC1D636BA987B0A0B9E17C11",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\timesb.php",
+    "bytes": 3506,
+    "sha256": "7C986C85285C5F17CA6FBA75037EB3EFA78094A23C3B1986B4E2F8DD139DCF66",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\timesbi.php",
+    "bytes": 3508,
+    "sha256": "F60EABB1A4B9AC89ACF2443AE4EC595227D6188AB647F70C3CB413F9F728481E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\timesi.php",
+    "bytes": 3501,
+    "sha256": "888E20CCE6E3C80C492AB900B6D68EF719232D2894D0F135EAEF476D15244B95",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\font\\zapfdingbats.php",
+    "bytes": 3518,
+    "sha256": "81A7AD3DF518A3B358287E593750846E092BA53FB9D0BFC10E308F4E405F26EB",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\makefont\\makefont.php",
+    "bytes": 10538,
+    "sha256": "6E7F1986DC823B2D51C27CCC4FEA2CE3D36925D64DEA02BBBCEF54EDD479F741",
+    "includes": "require('ttfparser.php')",
+    "sql": "a, reference",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\makefont\\ttfparser.php",
+    "bytes": 17537,
+    "sha256": "C078050B8BA162E5DAFD6A06AAFAED4BBEA352A8A3356448F23D304408910352",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\calligra.php",
+    "bytes": 3674,
+    "sha256": "38FA22B1FE7C54D1E74FF8BA5F7D135F16DD2DCC9F209EEB4A4654413119F5DE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\makefont.php",
+    "bytes": 135,
+    "sha256": "D48C470EC0BD265BE5295958F83E6D678990409ABA315EB074EA609C357BEE70",
+    "includes": "require('../makefont/makefont.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto1.php",
+    "bytes": 152,
+    "sha256": "9DE0723C617CAE9699279999B267589AA6652DA6C4CDEE7227035A2EBE8D59F6",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto2.php",
+    "bytes": 778,
+    "sha256": "3C50C385C1B007C687C4E42A1249BAFF2E62C814538BDB44E119CDF96259BBAA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto3.php",
+    "bytes": 1733,
+    "sha256": "B17BC7C0811A7C706BC1AEBE5D86C47DFB93153A840CE269CB1FBD6F76B7292F",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto4.php",
+    "bytes": 2261,
+    "sha256": "0A44BB09764B4F64EC3F3179E5A9805D60FC471816D2FA2A8E77CAB0392C84F3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto5.php",
+    "bytes": 2303,
+    "sha256": "7ABA67C816A81931B4DCEF842B65BB93D4B8C03B0934F4B543098B70B5D6A84B",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto6.php",
+    "bytes": 2428,
+    "sha256": "7776107A616DC276992D942C6AECC73812C936BB9B55A108123DA55240D5A8AA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\tutorial\\tuto7.php",
+    "bytes": 248,
+    "sha256": "011D9806BB70C2B8CCEAE7577BE12BF474FC72F8593DCDDF57AC653E25BB1AFE",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\code128.php",
+    "bytes": 14122,
+    "sha256": "50BD60BCE8B3FFADD278453ED4AC904BBE58F8C8311098780E9647DCF5943BB0",
+    "includes": "require('fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\ex.php",
+    "bytes": 644,
+    "sha256": "F94139FDD9588E1BE3270C1DFDAD2715CA8C65185E798C69FA593EA1DC5BA536",
+    "includes": "require('code128.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\fpdf.css",
+    "bytes": 1318,
+    "sha256": "1642BEAA51E53872480869307556A66B7372FD3955D03948D63B0CA4776D955F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\fpdf\\fpdf.php",
+    "bytes": 48108,
+    "sha256": "94A2A4D43F209C3BB906058AE30F1E77D89394E8E097828346CCFC8C413747C2",
+    "includes": "include($this->fontpath.$font) | include font definition file') | required for GIF support')",
+    "sql": "a, stream, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\courier.php",
+    "bytes": 432,
+    "sha256": "3EEEDF5E86A79F27186A5673D9BDCEF1182DBC8D3BC309EC2ED2AEF85B714FC8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\courierb.php",
+    "bytes": 437,
+    "sha256": "0B84AD97B245540B9410B0DF20583E965F9C7FE420CE5272825BD77BD9062EA9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\courierbi.php",
+    "bytes": 444,
+    "sha256": "CDAD324A23CECC63C867EAB0B8456E1EDD207E4D00CE29080AF2611667C85F45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\courieri.php",
+    "bytes": 440,
+    "sha256": "3786FC3787AD709BA904D497F7F24DA7F512284335178BFAFD99C5F167457CE3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\helvetica.php",
+    "bytes": 3504,
+    "sha256": "254C5044D933A939CC8582DC184A67C23F0C2BBEA6922AB1F8C210B83E20A333",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\helveticab.php",
+    "bytes": 3508,
+    "sha256": "6D5DA900F8D31E66808E6389579CFA78A8199A9A070C9641DDFA213D39EC2DB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\helveticabi.php",
+    "bytes": 3515,
+    "sha256": "3A47F8AA1C5941D10EA775E692F7397257212F7507BEAE4C6AD48BC970636C32",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\helveticai.php",
+    "bytes": 3512,
+    "sha256": "6EB7A38F96C4EE619904B3BCFC94308FF5DB2F68B0D666AC795571365EDD9C78",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\symbol.php",
+    "bytes": 4464,
+    "sha256": "34A66B876C18C9DC15845E8B78795A1CCA872E83F8A49897C23C8FBB0D968604",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\times.php",
+    "bytes": 3502,
+    "sha256": "E3319D094BC724A4C330587E5D0B11833A8E53DDAC1D636BA987B0A0B9E17C11",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\timesb.php",
+    "bytes": 3506,
+    "sha256": "7C986C85285C5F17CA6FBA75037EB3EFA78094A23C3B1986B4E2F8DD139DCF66",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\timesbi.php",
+    "bytes": 3508,
+    "sha256": "F60EABB1A4B9AC89ACF2443AE4EC595227D6188AB647F70C3CB413F9F728481E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\timesi.php",
+    "bytes": 3501,
+    "sha256": "888E20CCE6E3C80C492AB900B6D68EF719232D2894D0F135EAEF476D15244B95",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\font\\zapfdingbats.php",
+    "bytes": 3518,
+    "sha256": "81A7AD3DF518A3B358287E593750846E092BA53FB9D0BFC10E308F4E405F26EB",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\makefont\\makefont.php",
+    "bytes": 10426,
+    "sha256": "3F61CF0A07EE9DFCC0C89CFD6D9FE8A44465677515A79E61A4998D66673A3211",
+    "includes": "require('ttfparser.php')",
+    "sql": "a, reference",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\makefont\\ttfparser.php",
+    "bytes": 17237,
+    "sha256": "DBA03777A4A4CCAB2DD36C83BD9B512100DD886CA7DBBE8896374414DB931332",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\calligra.php",
+    "bytes": 3674,
+    "sha256": "38FA22B1FE7C54D1E74FF8BA5F7D135F16DD2DCC9F209EEB4A4654413119F5DE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\makefont.php",
+    "bytes": 135,
+    "sha256": "D48C470EC0BD265BE5295958F83E6D678990409ABA315EB074EA609C357BEE70",
+    "includes": "require('../makefont/makefont.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto1.php",
+    "bytes": 152,
+    "sha256": "9DE0723C617CAE9699279999B267589AA6652DA6C4CDEE7227035A2EBE8D59F6",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto2.php",
+    "bytes": 775,
+    "sha256": "13C9FDCC2E796B3C5D3D1F7F34CE82A4645DDCD72B9903C833825359D2BF19C3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto3.php",
+    "bytes": 1733,
+    "sha256": "B17BC7C0811A7C706BC1AEBE5D86C47DFB93153A840CE269CB1FBD6F76B7292F",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto4.php",
+    "bytes": 2261,
+    "sha256": "0A44BB09764B4F64EC3F3179E5A9805D60FC471816D2FA2A8E77CAB0392C84F3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto5.php",
+    "bytes": 2303,
+    "sha256": "7ABA67C816A81931B4DCEF842B65BB93D4B8C03B0934F4B543098B70B5D6A84B",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto6.php",
+    "bytes": 2428,
+    "sha256": "7776107A616DC276992D942C6AECC73812C936BB9B55A108123DA55240D5A8AA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\tutorial\\tuto7.php",
+    "bytes": 248,
+    "sha256": "011D9806BB70C2B8CCEAE7577BE12BF474FC72F8593DCDDF57AC653E25BB1AFE",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\fpdf.css",
+    "bytes": 1318,
+    "sha256": "1642BEAA51E53872480869307556A66B7372FD3955D03948D63B0CA4776D955F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\pdf\\fpdf.php",
+    "bytes": 48333,
+    "sha256": "2AAC1FF7EE7E3C5E1A0A90350F0B4C3BDD80B50635FE1E144A444D85F4813C3C",
+    "includes": "include($this->fontpath.$font) | include font definition file') | required for GIF support')",
+    "sql": "a, stream, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\header.php",
+    "bytes": 995,
+    "sha256": "52C32D24DB2CC67FCCD50283E7725E7541ABFB18DB71572A61010324C0461129",
+    "includes": "require('pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\recibos\\recibo.php",
+    "bytes": 1775,
+    "sha256": "CABFDB443333D5F0EE3D4BD1CF49CF6EC911AE6214FD364B1D535F5741248354",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, pagos",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\courier.php",
+    "bytes": 432,
+    "sha256": "3EEEDF5E86A79F27186A5673D9BDCEF1182DBC8D3BC309EC2ED2AEF85B714FC8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\courierb.php",
+    "bytes": 437,
+    "sha256": "0B84AD97B245540B9410B0DF20583E965F9C7FE420CE5272825BD77BD9062EA9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\courierbi.php",
+    "bytes": 444,
+    "sha256": "CDAD324A23CECC63C867EAB0B8456E1EDD207E4D00CE29080AF2611667C85F45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\courieri.php",
+    "bytes": 440,
+    "sha256": "3786FC3787AD709BA904D497F7F24DA7F512284335178BFAFD99C5F167457CE3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\helvetica.php",
+    "bytes": 3504,
+    "sha256": "254C5044D933A939CC8582DC184A67C23F0C2BBEA6922AB1F8C210B83E20A333",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\helveticab.php",
+    "bytes": 3508,
+    "sha256": "6D5DA900F8D31E66808E6389579CFA78A8199A9A070C9641DDFA213D39EC2DB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\helveticabi.php",
+    "bytes": 3515,
+    "sha256": "3A47F8AA1C5941D10EA775E692F7397257212F7507BEAE4C6AD48BC970636C32",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\helveticai.php",
+    "bytes": 3512,
+    "sha256": "6EB7A38F96C4EE619904B3BCFC94308FF5DB2F68B0D666AC795571365EDD9C78",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\symbol.php",
+    "bytes": 4464,
+    "sha256": "34A66B876C18C9DC15845E8B78795A1CCA872E83F8A49897C23C8FBB0D968604",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\times.php",
+    "bytes": 3502,
+    "sha256": "E3319D094BC724A4C330587E5D0B11833A8E53DDAC1D636BA987B0A0B9E17C11",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\timesb.php",
+    "bytes": 3506,
+    "sha256": "7C986C85285C5F17CA6FBA75037EB3EFA78094A23C3B1986B4E2F8DD139DCF66",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\timesbi.php",
+    "bytes": 3508,
+    "sha256": "F60EABB1A4B9AC89ACF2443AE4EC595227D6188AB647F70C3CB413F9F728481E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\timesi.php",
+    "bytes": 3501,
+    "sha256": "888E20CCE6E3C80C492AB900B6D68EF719232D2894D0F135EAEF476D15244B95",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\font\\zapfdingbats.php",
+    "bytes": 3518,
+    "sha256": "81A7AD3DF518A3B358287E593750846E092BA53FB9D0BFC10E308F4E405F26EB",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\makefont\\makefont.php",
+    "bytes": 10426,
+    "sha256": "3F61CF0A07EE9DFCC0C89CFD6D9FE8A44465677515A79E61A4998D66673A3211",
+    "includes": "require('ttfparser.php')",
+    "sql": "a, reference",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\makefont\\ttfparser.php",
+    "bytes": 17237,
+    "sha256": "DBA03777A4A4CCAB2DD36C83BD9B512100DD886CA7DBBE8896374414DB931332",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\calligra.php",
+    "bytes": 3674,
+    "sha256": "38FA22B1FE7C54D1E74FF8BA5F7D135F16DD2DCC9F209EEB4A4654413119F5DE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\makefont.php",
+    "bytes": 135,
+    "sha256": "D48C470EC0BD265BE5295958F83E6D678990409ABA315EB074EA609C357BEE70",
+    "includes": "require('../makefont/makefont.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto1.php",
+    "bytes": 152,
+    "sha256": "9DE0723C617CAE9699279999B267589AA6652DA6C4CDEE7227035A2EBE8D59F6",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto2.php",
+    "bytes": 775,
+    "sha256": "13C9FDCC2E796B3C5D3D1F7F34CE82A4645DDCD72B9903C833825359D2BF19C3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto3.php",
+    "bytes": 1733,
+    "sha256": "B17BC7C0811A7C706BC1AEBE5D86C47DFB93153A840CE269CB1FBD6F76B7292F",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto4.php",
+    "bytes": 2261,
+    "sha256": "0A44BB09764B4F64EC3F3179E5A9805D60FC471816D2FA2A8E77CAB0392C84F3",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto5.php",
+    "bytes": 2303,
+    "sha256": "7ABA67C816A81931B4DCEF842B65BB93D4B8C03B0934F4B543098B70B5D6A84B",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto6.php",
+    "bytes": 2428,
+    "sha256": "7776107A616DC276992D942C6AECC73812C936BB9B55A108123DA55240D5A8AA",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\tutorial\\tuto7.php",
+    "bytes": 248,
+    "sha256": "011D9806BB70C2B8CCEAE7577BE12BF474FC72F8593DCDDF57AC653E25BB1AFE",
+    "includes": "require('../fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\fpdf.css",
+    "bytes": 1318,
+    "sha256": "1642BEAA51E53872480869307556A66B7372FD3955D03948D63B0CA4776D955F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\pdf\\fpdf.php",
+    "bytes": 48333,
+    "sha256": "2AAC1FF7EE7E3C5E1A0A90350F0B4C3BDD80B50635FE1E144A444D85F4813C3C",
+    "includes": "include($this->fontpath.$font) | include font definition file') | required for GIF support')",
+    "sql": "a, stream, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\header.php",
+    "bytes": 1178,
+    "sha256": "62DF2986C0DCCB9B1C9B556E2120B5CD558A26672FD33E51D9B4EB09611F17E6",
+    "includes": "require('pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\reportes\\reportes.php",
+    "bytes": 7204,
+    "sha256": "1664D00448132B8ECDDCEDCC588EDDF1A1EEAF200ACE2FA29056AE6894D8ABFC",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "conciliares, grados, pagos, statusregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\ujieres\\header.php",
+    "bytes": 1011,
+    "sha256": "3F7032A6D5C5DD95C6F6956DEE6A213AAD79998FCD5CAD18FE33EDD14037142F",
+    "includes": "require('../reportes/pdf/fpdf.php')",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\ujieres\\index.php",
+    "bytes": 3532,
+    "sha256": "2E5842C8AA1955FF5C84B12FFF418AECA3F85C0C9CFA9A5310D5CF8B10B755E9",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\ujieres\\links.php",
+    "bytes": 1904,
+    "sha256": "F03BA4BBA75399E8F37B4061F6D9359C866518EC8B3E4A268954CAD44F53A3FC",
+    "includes": "require \"../conexion.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\ujieres\\reporte.php",
+    "bytes": 4468,
+    "sha256": "BA19F22FADE6A470B91F68A866650E131074EB49BAF18CFD0049BE5BE6E51E9F",
+    "includes": "require \"header.php\" | require \"../conexion.php\"",
+    "sql": "desayunostaff, staff",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asientos.php",
+    "bytes": 3113,
+    "sha256": "2ECBE07FB24C177A91C602A5CA7C98B90B705BD3C0507C0C63BD688EA072B132",
+    "includes": "require \"conexion.php\" | include('header.php')",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\asignarasiento.php",
+    "bytes": 6620,
+    "sha256": "EF16BE009DCBF7729164A44B77113F8D0FD364F4DA92CAD76CE7D52BA5D8FF3D",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, distritos, grados, pagos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\conexion.php",
+    "bytes": 1248,
+    "sha256": "71F913627980EC7D6B8F5275EA8A4DBE4E55CB49F231B67781400EFF4D773C51",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\consultaasistencia.php",
+    "bytes": 9304,
+    "sha256": "31C6522B72C8CFBAEE50E7B60435957FFD2C307128A32BC44A7D10B5AC87CA6E",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares, grados",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\detalles - copia.php",
+    "bytes": 11941,
+    "sha256": "54EBE494DDA8F1AA35E984AD09B033A7D8FFF4335588F70A84E92B1CFCC8006E",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, grados, pagos, statusregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\detalles.php",
+    "bytes": 47848,
+    "sha256": "B2A2D66735C2BB0525FE8A0527EF600E23FD82DF14B1B26F4ECCAFA24E0F5FF9",
+    "includes": "require \"conexion.php\" | required> | required> | required> | required>",
+    "sql": "conciliares, grados, pagos, statusregistro, usuarios, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\editar.php",
+    "bytes": 14808,
+    "sha256": "63217E0445A5D6C5355082E01AC1A98C5D74336F1CA91DA3BBE7026B4CA15A52",
+    "includes": "require \"conexion.php\" | required autofocus value=\"<?php echo $datosConciliar['com'] | required value=\"<?php echo $datosConciliar['nombre'] | required value=\"<?php echo $datosConciliar['apellidos'] | required value=\"<?php echo $datosConciliar['nombreGrado'] | required> | required value=\"<?php echo $datosConciliar['nombreDistrito'] | required> | required disabled> | required disabled> | required value=\"<?php //echo $datosConciliar['pago1'] | required value=\"<?php //echo $datosConciliar['ref1'] | required value=\"<?php //echo $datosConciliar['comprobante1']",
+    "sql": "conciliares, distritos, grados, pagos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\editarConciliar.php",
+    "bytes": 11567,
+    "sha256": "F892DA10215EDF00DDAAC575D9C496BCA2F6CD1039D79A88AD3B01FE4A400F02",
+    "includes": "require \"conexion.php\" | required autofocus value=\"<?php echo $com | required value=\"<?php echo $nombre | required value=\"<?php echo $apellidos | required> | required> | required> | required>",
+    "sql": "conciliares, distritos, grados, pagos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\eliminar.php",
+    "bytes": 994,
+    "sha256": "F06BBE80C23A79B493B7EF8D9A23A4ABCAA64CB03BB35191337A399B35B5DDF0",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, pagos, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\emailregistro.php",
+    "bytes": 18414,
+    "sha256": "B50CE64305671E6E0CE71A76F9EEF21E039C9B35C22A250E424C7E4BA6E3AE67",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\emailvalidado.php",
+    "bytes": 15421,
+    "sha256": "0A6D3FB7BDA37372AC82FF31B8224ED6BA2AA075BF5F561BF048FD3B227F9DCC",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\footer.php",
+    "bytes": 951,
+    "sha256": "E0376D85F41C5F83EDC5B2DA750B56EFFAC6845BAE2F69174A807672AD748095",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\formRegistro.php",
+    "bytes": 12660,
+    "sha256": "5F6C0A856DB047D9E35CB1129B8DC407BF46FB3C94137D80AC5DA31062BDE9E7",
+    "includes": "require \"conexion.php\" | required> | required> | required> | required> | required> | required > | required> | required> | required\">",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\functions.php",
+    "bytes": 0,
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\guardar.php",
+    "bytes": 9264,
+    "sha256": "F72776D7E196615E8B63BFC4026DFBC6E18D8EB4591B19D7B3B6101192FF2438",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, miembros, pagos, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\guardarAsiento.php",
+    "bytes": 1281,
+    "sha256": "531D234E0808EC381E233CB99C8532B14C93733318C3A5F4B6164D3A10B68CCF",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\guardarconciliar.php",
+    "bytes": 9516,
+    "sha256": "259C90CFA3AC04EC8E79A79C892DA0803345A2F7BCD76A337E4877179B9F59DB",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, miembros, pagos, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\header.php",
+    "bytes": 2640,
+    "sha256": "73D50DB2969900B2E3ED7F62D9C437270E34AD9558E0CDB60F4CD0D23EAE94A7",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\index.php",
+    "bytes": 5031,
+    "sha256": "B16F088382D2B85DB5ABD010FC265214E2DE9ADA7F4A734CE12F432A1D8AC283",
+    "includes": "require \"conexion.php\" | required> | required>",
+    "sql": "usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\logout.php",
+    "bytes": 3291,
+    "sha256": "0D6FD4321E4F6285B3FEDA00005935F9467E5854FB1DC97F9082020C18E9AAC2",
+    "includes": "",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lugares - copia.php",
+    "bytes": 3461,
+    "sha256": "C9A426F926AAF41613CF167D3206FABF17EA73CECED5ECFE34CFC8A6344897BF",
+    "includes": "require \"conexion.php\" | include('header.php')",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lugares.php",
+    "bytes": 3753,
+    "sha256": "44EF6431C8543BE98C318A35081313597D3B7698AA5912C305BBBC46051528C6",
+    "includes": "require \"conexion.php\" | include('header.php')",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\lugares2.php",
+    "bytes": 998,
+    "sha256": "84E8F6A2BAA418070298B3517827408A952A98BB421B8087038B60472C307FA5",
+    "includes": "require \"header.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\mail_send.php",
+    "bytes": 6149,
+    "sha256": "DAF592DCC0855C7794797D06BD65C7960828B6C807A4670B4F6702E845CCF608",
+    "includes": "require \"conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\nuevoc23.php",
+    "bytes": 17965,
+    "sha256": "F1219EF04AD5B3723DA16DF77C790998BCD683E5A82B8389B3DFCE306CF1A23F",
+    "includes": "require \"conexion.php\" | required autofocus <?php echo $campoActivo | required <?php echo $campoActivo | required <?php echo $campoActivo | required> | required ' . $campoActivo . ' value=\"' . @$gradoReg . '\"> | required> | required ' . @$campoActivo . ' value=\"' . @$distritoActual . '\">' | required> | required> | required> | required> | required> | required> | required> | required>",
+    "sql": "conciliares, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\nuevoconciliar.php",
+    "bytes": 15214,
+    "sha256": "ACEE7B8B5683B36EAF57C9F77CA603170106F5A3441FE29833526DBD395B0978",
+    "includes": "require \"conexion.php\" | required autofocus <?php echo $campoActivo | required <?php echo $campoActivo | required <?php echo $campoActivo | required> | required ' . $campoActivo . ' value=\"' . @$gradoReg . '\"> | required> | required ' . @$campoActivo . ' value=\"' . @$distritoActual . '\">' | required> | required> | required> | required> | required> | required> | required> | required>",
+    "sql": "usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\nuevopago.php",
+    "bytes": 6670,
+    "sha256": "2627760709DE4BA9A60D2CA2C8D03E891C9E67EBE65C38BFE2F3CB35292CAE0D",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, pagos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\principal - copia.php",
+    "bytes": 16791,
+    "sha256": "9202AC9D96D8CEA61C64101ED9E726CE26BD3FFCA7FDBB4889F3F6BB8AD99373",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\principal.php",
+    "bytes": 28458,
+    "sha256": "BC113ED364157735AC7B5AFBDCC1C09A1889975B740684329E060D5AC7874E98",
+    "includes": "require \"conexion.php\" | include \"header.php\" | required=\"required\" class=\"form-control text-dark bg-light\">",
+    "sql": "conciliares, grados, pagos, statusregistro, usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\registroc23.php",
+    "bytes": 10345,
+    "sha256": "AD48D53241AC0E676E8A1AF10E4F4ACCCB54F8F463EDF8D7BAF94A7DAE25D991",
+    "includes": "require \"conexion.php\" | required>",
+    "sql": "conciliares, miembros",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\registronuevo.php",
+    "bytes": 11630,
+    "sha256": "7AC3E57D86FE8C9B830912FF90D6D3A5EF5CBDB6781294B17B25EA89C8598923",
+    "includes": "require \"conexion.php\" | required>",
+    "sql": "conciliares, miembros",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\seleccionarsilla_orig.php",
+    "bytes": 54303,
+    "sha256": "7E871BD7F2BC7FC4AA7FB63DD80FCF03FC461AA17EA54675ECB7C92A372BD954",
+    "includes": "require \"conexion.php\" | include('header.php') | required > | required> | required>",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\seleccionarsilla.php",
+    "bytes": 54321,
+    "sha256": "DD92655CA2B053E92B34C841D8C4CFF651E6D600AFB98220068807614D3FE2A4",
+    "includes": "require \"conexion.php\" | include('header.php') | required > | required> | required>",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\seleccionarsilla2.php",
+    "bytes": 114864,
+    "sha256": "A35BF1F515EC4A8D8BAB9DAD08E8EFF3B7AD17F81F6984F2FAABA166F7B0EB8C",
+    "includes": "require \"conexion.php\" | include('header.php') | required > | required> | required>",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "admin\\subirfoto.php",
+    "bytes": 2759,
+    "sha256": "488BA0E498172AEBE0E62A272C30CA6539CEBD66676A35BEB605CB64C30EAF44",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\validardoctos.php",
+    "bytes": 2937,
+    "sha256": "056641E2FD372EDD133A30CD8A5B36EB6D78C742C31E071E853F6B2DCE782132",
+    "includes": "require \"conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\validarpago - copia.php",
+    "bytes": 32241,
+    "sha256": "40E5397C24139339223DF964A0B7EF25260A20603C924EDD84C8F31330208960",
+    "includes": "require \"conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\validarpago.php",
+    "bytes": 1827,
+    "sha256": "E466156B6CFE45C5F6BF3BA395123FC3870985BED5E5C43326322834F70FA60B",
+    "includes": "require \"conexion.php\"",
+    "sql": "validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "admin\\valteso.php",
+    "bytes": 3092,
+    "sha256": "0C77FA23B746FB2FB124956AFA07E552F6CD81DDC0B94BD695CEF1C803B1280D",
+    "includes": "require \"conexion.php\"",
+    "sql": "conciliares, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "assets\\contact.php",
+    "bytes": 3216,
+    "sha256": "8C3AAD05FED47E8E778BB8232EFE2166DB4F3C52FADFDA5DD5661193A3BD8646",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "assets\\func.js",
+    "bytes": 474,
+    "sha256": "1440A81FE2C8773E042CDA6D70964633DD427F89CAF75132E34118DAD27D6FD4",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "assets\\validate.js",
+    "bytes": 1056,
+    "sha256": "B7E7F0D19F00A10D16874234F86EB910687F28A1DC529AF9C71FF57EB5630DB4",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\all_icons.css",
+    "bytes": 160743,
+    "sha256": "FA890A0FDDA87F658A8C8DEB0A016BAD4D5E64CDF048B8A216D8E623C3442302",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\all_icons.min.css",
+    "bytes": 121457,
+    "sha256": "AE0FF2A74FF5EC6E5B517EFDB154397D3A44F9F8C5F06F393AEE3891BA05236D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\fontello-codes.css",
+    "bytes": 110050,
+    "sha256": "52C0658BA7F4F3ACD27BC7888E628C12C50E12B2F3B5351AE7C6831D7D22FDEF",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\icon_set_1.css",
+    "bytes": 107670,
+    "sha256": "96A4768C3AD7DD679DE08C7380BF05DE206A3DBE8508FAA71040C7C4601DD41D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\icon_set_2.css",
+    "bytes": 9737,
+    "sha256": "743890E97C3CF1A9CC5A2BCDDEBADD18411FAD3C14613741F6A0D3A159AD2928",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\icon_set_3.css",
+    "bytes": 25247,
+    "sha256": "33EEF8866D1C062358EA4D546105848B832F91287684A1E2519B80BD90C65B6A",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\icon_fonts\\css\\icon_set_4.css",
+    "bytes": 16445,
+    "sha256": "71516B71680E5D68C4AA81B87A5D1AC28601C68E24A8DF2985F22927E7098DCE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\bootstrap.css",
+    "bytes": 198134,
+    "sha256": "538FCA3B551CCE7AF15E486A0EF584BC87599B66EF44CDAFC05B0BEBD8A8B882",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\bootstrap.min.css",
+    "bytes": 160256,
+    "sha256": "9D5CCEF11C5234683E4BFE39D86B125B5BF31E76B9F83DBCDE8213A41E9D77A3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\custom.css",
+    "bytes": 383,
+    "sha256": "52FECEC9500E05F54DFE393913D15B826F6F874556E12FC88174A0C234179F7B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\fontawesome.min.css",
+    "bytes": 80307,
+    "sha256": "00FA4B16246A5542D99E98E87CFC4DA911BB4183557228DB72D2939782CD8DC3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\menu.css",
+    "bytes": 8664,
+    "sha256": "E394173D65C0F0548E6EA9076ECA636F7870369D769695592E4D0C2C59FE669B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\style.css",
+    "bytes": 53410,
+    "sha256": "D13A775122A2C99A464B05D0411C6511CB116C595AE62139AE60B8620448CE2F",
+    "includes": "required:before { | required:before { | required.fl-is-active:before { | required:before {",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\vendors.css",
+    "bytes": 178972,
+    "sha256": "7F91DED9562762EC49C10E074353041ADCA843FAD3864E5F7CE99DA12CCA0D01",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "css\\vendors.unminified.css",
+    "bytes": 239549,
+    "sha256": "043231761260D221B7C3055281147BAF33FCF4B47EDCFF303EF4560F78726F7D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\all.css",
+    "bytes": 123342,
+    "sha256": "F155C0695C709EBDF9B5ADE6F73516572A1FDA0AD53A2577CD67C27309A53BB8",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\all.min.css",
+    "bytes": 89220,
+    "sha256": "8D321D88CB97FDEDC3189506C25DE9292C6E73A60EBAAB496243346C6404480E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\brands.css",
+    "bytes": 22112,
+    "sha256": "F6AF71F78390A9F21DFC0AF5FD8A09F1698E2E2B9387853C3AA78749726587F9",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\brands.min.css",
+    "bytes": 17703,
+    "sha256": "B7D54133B27E5B4DE15245B8E143DE3E8ED2D674C706137274CEDC9953F31917",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\fontawesome.css",
+    "bytes": 98379,
+    "sha256": "24C7B9B111685C22A59EF8BDAFA710F3E55BD9776F2A80557E02E608C0FEAAC4",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\fontawesome.min.css",
+    "bytes": 68944,
+    "sha256": "B1C4E6A10BDBAB01F33FFF9D78816EE68CF9A9A731F07668AFD546A79924CB80",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\regular.css",
+    "bytes": 619,
+    "sha256": "238CBF2552CE73743B175C44C53E3AAE4FE9B8F104E16FD84E25CD389A192AEE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\regular.min.css",
+    "bytes": 566,
+    "sha256": "9FB01D138A0BEC249958F7C627857B9C0486B855D29BFC48FF83774A50105CD1",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\solid.css",
+    "bytes": 611,
+    "sha256": "B5CF3B2F00ECD8AB8A5A6F560D270148793D21ED54FA2FEAA7A62E4A3C73BC29",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\solid.min.css",
+    "bytes": 558,
+    "sha256": "423DEE17C62F55FA733A4EE13E00D523DFCE88CC4F4AB4549A24BA36BD9DE681",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\svg-with-js.css",
+    "bytes": 21336,
+    "sha256": "61EF2BA5608745B71E4D9054CB17AD1E081B0D4A739478066024DAED1493F309",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\svg-with-js.min.css",
+    "bytes": 16699,
+    "sha256": "30DCE28BE4B761A023EC18848B62AAF51179532E69FCDC6CA5292A2D369530EE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v4-font-face.css",
+    "bytes": 1845,
+    "sha256": "659C0E8DE3540C27A6D5A9CDEBECA95628EF2CDD2F9EEBB61B4583ED22291E51",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v4-font-face.min.css",
+    "bytes": 1750,
+    "sha256": "8362F1CB3D6715156C77459DC3E4E53EF605C30D4F74F7977A972097AD854895",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v4-shims.css",
+    "bytes": 40712,
+    "sha256": "4467146AC6116ACB924AC5B75E9AB51C765A2A6156E3C1D69D637ACE65C5AB3E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v4-shims.min.css",
+    "bytes": 26235,
+    "sha256": "D2CE92AE5A6BA589284B67C485C4446101D80CF8FEB81A41C20A3A5F730876A6",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v5-font-face.css",
+    "bytes": 871,
+    "sha256": "79A9B5FCD73B04B816384577DFA85DD11140050DBBCB2FB7CE2F5007716F1C51",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\css\\v5-font-face.min.css",
+    "bytes": 794,
+    "sha256": "A34BCD09BE2FCBED8F33144EAFB06391E8F3A945905968908D00E8F0D50E4E24",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\all.js",
+    "bytes": 1552165,
+    "sha256": "50DED402E5D4DCA27EA082158EDADAD834287277851BC9E40F58F8AF5C285367",
+    "includes": "included in all copies or substantial portions of the Software. | includes(cls) ? LONG_STYLE_TO_PREFIX[cls] : cls | requires a DOM of some kind.')",
+    "sql": "an, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\all.min.js",
+    "bytes": 1464905,
+    "sha256": "75CA5D1AB7947E7C19B4914A8EBAF31F5EF8547FEE7FE3C4B49125FA9159FEE4",
+    "includes": "includes(c)?E[c]:c,a=c,C.prefix=c):-1<y1.indexOf(c)?(a=c,C.prefix=j1(c)):l?C.iconName=l:c!==U.replacementClass&&C.rest.push(c),!z&&C.prefix&&C.iconName&&(l=\"fa\"===a?q1(C.iconName):{},c=A1(C.prefix,C.iconName),l.prefix&&(a=null),C.iconName=l.iconName||c||C.iconName,C.prefix=l.prefix||C.prefix,\"far\"!==C.prefix||f1.far||!f1.fas||U.autoFetchSvg||(C.prefix=\"fas\")),C},O1()) | requires a DOM of some kind.\")},watch:function(){var C=0<arguments.length&&void 0!==arguments[0]?arguments[0]:{},c=C.autoReplaceSvgRoot",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\brands.js",
+    "bytes": 462539,
+    "sha256": "9A4C5375CDD12FEC397E5793D1E96EF6E6122F31294869C3276EF94C58CBB2EA",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\brands.min.js",
+    "bytes": 453843,
+    "sha256": "1A0360561938DC16A7105858297A8E90CC222AD8FA15325892E872E2F1CA678A",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\conflict-detection.js",
+    "bytes": 36844,
+    "sha256": "EF7FB0AD131599ACB14353236E5995F0B4027DEC09DE17FB97CA2C3CB5F0BC41",
+    "includes": "",
+    "sql": "a, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\conflict-detection.min.js",
+    "bytes": 15225,
+    "sha256": "D4C8E311FB95727766255D99EB9DA379A943AF4E686DF01C83A88EF4ECA0E2A6",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\fontawesome.js",
+    "bytes": 111758,
+    "sha256": "FD442AB027A59D8AB244840630A8290E55AE1BC010BBE4D413642DAD3F2AB736",
+    "includes": "included in all copies or substantial portions of the Software. | includes(cls) ? LONG_STYLE_TO_PREFIX[cls] : cls | requires a DOM of some kind.')",
+    "sql": "an, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\fontawesome.min.js",
+    "bytes": 54453,
+    "sha256": "08D7DF22BF1E31F62B98D0970F4CF741E69A4F06B4D870E584D2C6D2D12C1D5B",
+    "includes": "includes(a)?Y[a]:a,i=a,t.prefix=a):-1<Ct.indexOf(a)?(i=a,t.prefix=It(a)):e?t.iconName=e:a!==X.replacementClass&&t.rest.push(a),!n&&t.prefix&&t.iconName&&(e=\"fa\"===i?jt(t.iconName):{},a=Et(t.prefix,t.iconName),e.prefix&&(i=null),t.iconName=e.iconName||a||t.iconName,t.prefix=e.prefix||t.prefix,\"far\"!==t.prefix||gt.far||!gt.fas||X.autoFetchSvg||(t.prefix=\"fas\")),t},Mt()) | requires a DOM of some kind.\")},watch:function(){var t=0<arguments.length&&void 0!==arguments[0]?arguments[0]:{},a=t.autoReplaceSvgRoot",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\regular.js",
+    "bytes": 150545,
+    "sha256": "F583AA9075DC1B9B309CDEF2C4104DCDC8A3D2F3D5C75B47DE56EAA816E5E2A3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\regular.min.js",
+    "bytes": 145257,
+    "sha256": "BB50FD93FA937F5CAB62C11EA091034C46EA2B3739B47A77DD33137242F4A165",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\solid.js",
+    "bytes": 827980,
+    "sha256": "10299A7AE90BB075DDDA4D19444D8C0106AC487F12ECC98DD17EBBCE9F52ACB3",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\solid.min.js",
+    "bytes": 812012,
+    "sha256": "B444A5C1703F3C32E619568E9B0DF9D330DBCE3675D57889AF2315952C19A8A5",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\v4-shims.js",
+    "bytes": 30705,
+    "sha256": "E99FB701ECC902A83D78880B9E76D357CF573D782DAAEA733B265AA9F281542B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "fa\\js\\v4-shims.min.js",
+    "bytes": 26148,
+    "sha256": "0BCA55854A6A93D01BD8D38D353139FCB25B9E858A0B05F864BCFCFEEBF7EB20",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\bootstrap.bundle.js",
+    "bytes": 228437,
+    "sha256": "7023807A4C1C0463B29DFA20E2F8C4DA5320DD5DF458E2F0FF004A0B417EF25E",
+    "includes": "require('jquery')) : | requires jQuery. jQuery must be included before Bootstrap\\'s JavaScript.') | requires at least jQuery v1.9.1 but less than v4.0.0') | included in all | includeScroll(rect, element) { | included in | includeScroll(offsets, parent) | required by ' + _requesting + ' modifier in order to work, be sure to include it before ' + _requesting + '!') | required | include `popper-utils.js` before `popper.js`. | require Popper.js (https://popper.js.org/)') | require Popper.js (https://popper.js.org/)')",
+    "sql": "a, another, available, being, bottom, cycle, data, if, it, method, number, right, sizes, the, this, to, unit, version",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\bootstrap.bundle.min.js",
+    "bytes": 80927,
+    "sha256": "F67B782EC5A62C8FCEDB89535BCF48CC02AE06A119E3B97FE2B875FAD1FF358F",
+    "includes": "require(\"jquery\")):\"function\"==typeof define&&define.amd?define([\"exports\",\"jquery\"],e):e((t=\"undefined\"!=typeof globalThis?globalThis:t||self).bootstrap={},t.jQuery)}(this,(function(t,e){\"use strict\" | requires jQuery. jQuery must be included before Bootstrap's JavaScript.\") | requires at least jQuery v1.9.1 but less than v4.0.0\")}} | required by \"+r+\" modifier in order to work, be sure to include it before \"+r+\"!\")}return o}var yt=[\"auto-start\",\"auto\",\"auto-end\",\"top-start\",\"top\",\"top-end\",\"right-start\",\"right\",\"right-end\",\"bottom-end\",\"bottom\",\"bottom-start\",\"left-end\",\"left\",\"left-start\"],wt=yt.slice(3) | require Popper.js (https://popper.js.org/)\") | require Popper.js (https://popper.js.org/)\")",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\common_functions.js",
+    "bytes": 3553,
+    "sha256": "7FCDFD763CC69C3C334A33B12BFA2C0943A0FE0DC1391985F51BEB0044C4068E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\common_scripts.js",
+    "bytes": 499784,
+    "sha256": "4EB9CEBD69669EE6770D6E6B63A3593FEFA430744A3C8C071F5A2E8502A5DBCF",
+    "includes": "require('jquery')) : | requires jQuery. jQuery must be included before Bootstrap\\'s JavaScript.') | requires at least jQuery v1.9.1 but less than v4.0.0') | included in all | includeScroll(rect, element) { | included in | includeScroll(offsets, parent) | required by ' + _requesting + ' modifier in order to work, be sure to include it before ' + _requesting + '!') | required | include `popper-utils.js` before `popper.js`. | require Popper.js (https://popper.js.org/)') | require Popper.js (https://popper.js.org/)') | requires this argument | requires this argument | required is at front | required ) { | required | required | required: param}, data) | required: \"Required\", | required.call(this, val, element) && \"dependency-mismatch\" | required: {required: true}, | required> in both html5 and older browsers | required\" ) { | required attribute | required=\"\" markup | required:false | required\" to {required:true} | required | required: function( value, element, param ) { | requiredClass: 'required', | required' ) !== null || el.classList.contains( self.config_[self.current_].requiredClass )) { | required' ))",
+    "sql": "a, another, available, being, bottom, cycle, data, if, it, method, number, right, rules, sizes, success, the, this, to, unit, version",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\common_scripts.min.js",
+    "bytes": 313543,
+    "sha256": "3D0DC22BAA3C67C0258821244E2BB91F871EE4425D28677E89CB986C7013471F",
+    "includes": "require(\"jquery\")):\"function\"==typeof define&&define.amd?define([\"exports\",\"jquery\"],e):e((t=\"undefined\"!=typeof globalThis?globalThis:t||self).bootstrap={},t.jQuery)}(this,function(t,f){\"use strict\" | requires jQuery. jQuery must be included before Bootstrap's JavaScript.\") | requires at least jQuery v1.9.1 but less than v4.0.0\")}} | required by \"+s+\" modifier in order to work, be sure to include it before \"+s+\"!\")),r}var Ot=[\"auto-start\",\"auto\",\"auto-end\",\"top-start\",\"top\",\"top-end\",\"right-start\",\"right\",\"right-end\",\"bottom-end\",\"bottom\",\"bottom-start\",\"left-end\",\"left\",\"left-start\"],zt=Ot.slice(3) | require Popper.js (https://popper.js.org/)\") | require Popper.js (https://popper.js.org/)\") | required&&(a=l.required,delete l.required,l=h.extend({required:a},l)),l}}),h.extend(h.expr[\":\"],{blank:function(t){return!h.trim(\"\"+h(t).val())},filled:function(t){return!!h.trim(\"\"+h(t).val())},unchecked:function(t){return!h(t).prop(\"checked\")}}),h.validator=function(t,e){this.settings=h.extend(!0,{},h.validator.defaults,t),this.currentForm=e,this.init()},h.validator.format=function(i,t){return 1===arguments.length?function(){var t=h.makeArray(arguments) | required:\"Required\",remote:\"Please fix this field.\",email:\"Wrong email.\",url:\"Please enter a valid URL.\",date:\"Please enter a valid date.\",dateISO:\"Please enter a valid date (ISO).\",number:\"Please enter a valid number.\",digits:\"Please enter only digits.\",creditcard:\"Please enter a valid credit card number.\",equalTo:\"Please enter the same value again.\",maxlength:h.validator.format(\"Please enter no more than {0} characters.\"),minlength:h.validator.format(\"Please enter at least {0} characters.\"),rangelength:h.validator.format(\"Please enter a value between {0} and {1} characters long.\"),range:h.validator.format(\"Please enter a value between {0} and {1}.\"),max:h.validator.format(\"Please enter a value less than or equal to {0}.\"),min:h.validator.format(\"Please enter a value greater than or equal to {0}.\")},autoCreateRanges:!1,prototype:{init:function(){this.labelContainer=h(this.settings.errorLabelContainer),this.errorContext=this.labelContainer.length&&this.labelContainer||h(this.currentForm),this.containers=h(this.settings.errorContainer).add(this.settings.errorLabelContainer),this.submitted={},this.valueCache={},this.pendingRequest=0,this.pending={},this.invalid={},this.reset() | required.call(this,e,t)&&\"dependency-mismatch\"},startRequest:function(t){this.pending[t.name]||(this.pendingRequest++,this.pending[t.name]=!0)},stopRequest:function(t,e){this.pendingRequest--,this.pendingRequest<0&&(this.pendingRequest=0),delete this.pending[t.name],e&&0===this.pendingRequest&&this.formSubmitted&&this.form()?(h(this.currentForm).submit(),this.formSubmitted=!1):!e&&0===this.pendingRequest&&this.formSubmitted&&(h(this.currentForm).triggerHandler(\"invalid-form\",[this]),this.formSubmitted=!1)},previousValue:function(t){return h.data(t,\"previousValue\")||h.data(t,\"previousValue\",{old:null,valid:!0,message:this.defaultMessage(t,\"remote\")})}},classRuleSettings:{required:{required:!0},email:{email:!0},url:{url:!0},date:{date:!0},dateISO:{dateISO:!0},number:{number:!0},digits:{digits:!0},creditcard:{creditcard:!0}},addClassRules:function(t,e){t.constructor===String?this.classRuleSettings[t]=e:h.extend(this.classRuleSettings,t)},classRules:function(t){var e={},i=h(t).attr(\"class\") | required\"===n?(\"\"===(o=i.get(0).getAttribute(n))&&(o=!0),!!o):i.attr(n) | required:function(t,e,i){if(!this.depend(i,e))return\"dependency-mismatch\" | requiredClass:\"required\",style:0,transform:\"input,select,textarea\"},init_:function(){var s=this | required\")&&!e.classList.contains(this.config_[this.current_].requiredClass)||i.classList.add(this.prefixed_(\"is-required\")),e.parentNode.insertBefore(i,e),i.appendChild(t),i.appendChild(e)}},\"function\"==typeof define&&define.amd?define([],function(){return e}):\"object\"==typeof module&&module.exports?module.exports=e:t.FloatLabels=e}(window,document)",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\file-validator.js",
+    "bytes": 5776,
+    "sha256": "E79ACCCD425019D0EC66FCA18ED10A64D2500B227D16A8CE69117D9B4784EC1D",
+    "includes": "requires the File API, so if we'ere in a browser",
+    "sql": "a",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\float-labels.js",
+    "bytes": 10704,
+    "sha256": "174F226C5C13BBEC6C36E6172815CF14F303B25822A348691DB9A97D4B392B07",
+    "includes": "requiredClass: 'required', | required' ) !== null || el.classList.contains( self.config_[self.current_].requiredClass )) { | required' ))",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\float-labels.min.js",
+    "bytes": 5151,
+    "sha256": "399B04E6C65334708EBE4D1A84D324F473F3BF6979ABEF79A4CD0F02E997823E",
+    "includes": "requiredClass:\"required\",style:0,transform:\"input,select,textarea\"},o:function(){var i=this | required\")||e.classList.contains(n.n[n.S].requiredClass))&&i.classList.add(n.h(\"is-required\")),e.parentNode.insertBefore(i,e),i.appendChild(t),i.appendChild(e)}},\"function\"==typeof define&&define.amd?define([],function(){return n}):\"object\"==typeof module&&module.exports?module.exports=n:t.FloatLabels=n}(window,document)",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\func_1.js",
+    "bytes": 3024,
+    "sha256": "73E3A088CCE1E89A2964117A8474774F60906FD9292E46C9A9050B4C0C2CA862",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\func_2.js",
+    "bytes": 3046,
+    "sha256": "0EFBEBE69AA5B49D7E91171953D6CD664A39A618CB327ADCED07912F685501A0",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\func_3.js",
+    "bytes": 3024,
+    "sha256": "553F35276837DF57D6EC8536345A47085B06213FD3353610CF72D9598EE5FB80",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\func_4.js",
+    "bytes": 2864,
+    "sha256": "B92EECEF85AD95834ACB8C07716FA78BF0780C2BACD5349249E45B8496B399F6",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\func.js",
+    "bytes": 474,
+    "sha256": "1440A81FE2C8773E042CDA6D70964633DD427F89CAF75132E34118DAD27D6FD4",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery-3.5.1.min.js",
+    "bytes": 89476,
+    "sha256": "F7F6A5894F1D19DDAD6FA392B2ECE2C5E578CBF7DA4EA805B6885EB6985B6E3D",
+    "includes": "requires a window with a document\") | required|scoped\",M=\"[\\\\x20\\\\t\\\\r\\\\n\\\\f]\",I=\"(?:\\\\\\\\[\\\\da-fA-F]{1,6}\"+M+\"?|\\\\\\\\[^\\\\r\\\\n\\\\f]|[\\\\w-]|[^\\0-\\\\x7f])+\",W=\"\\\\[\"+M+\"*(\"+I+\")(?:\"+M+\"*([*^$|!~]?=)\"+M+\"*(?:'((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\"|(\"+I+\"))|)\"+M+\"*\\\\]\",F=\":(\"+I+\")(?:\\\\((('((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\")|((?:\\\\\\\\.|[^\\\\\\\\()[\\\\]]|\"+W+\")*)|.*)\\\\)|)\",B=new RegExp(M+\"+\",\"g\"),$=new RegExp(\"^\"+M+\"+|((?:^|[^\\\\\\\\])(?:\\\\\\\\.)*)\"+M+\"+$\",\"g\"),_=new RegExp(\"^\"+M+\"*,\"+M+\"*\"),z=new RegExp(\"^\"+M+\"*([>+~]|\"+M+\")\"+M+\"*\"),U=new RegExp(M+\"|>\"),X=new RegExp(F),V=new RegExp(\"^\"+I+\"$\"),G={ID:new RegExp(\"^#(\"+I+\")\"),CLASS:new RegExp(\"^\\\\.(\"+I+\")\"),TAG:new RegExp(\"^(\"+I+\"|[*])\"),ATTR:new RegExp(\"^\"+W),PSEUDO:new RegExp(\"^\"+F),CHILD:new RegExp(\"^:(only|first|last|nth|nth-last)-(child|of-type)(?:\\\\(\"+M+\"*(even|odd|(([+-]|)(\\\\d*)n|)\"+M+\"*(?:([+-]|)\"+M+\"*(\\\\d+)|))\"+M+\"*\\\\)|)\",\"i\"),bool:new RegExp(\"^(?:\"+R+\")$\",\"i\"),needsContext:new RegExp(\"^\"+M+\"*[>+~]|:(even|odd|eq|gt|lt|nth|first|last)(?:\\\\(\"+M+\"*((?:-\\\\d)?\\\\d*)\"+M+\"*\\\\)|)(?=[^-]|$)\",\"i\")},Y=/HTML$/i,Q=/^(?:input|select|textarea|button)$/i,J=/^h\\d$/i,K=/^[^{]+\\{\\s*\\[native \\w/,Z=/^(?:#([\\w-]+)|(\\w+)|\\.([\\w-]+))$/,ee=/[+~]/,te=new RegExp(\"\\\\\\\\[\\\\da-fA-F]{1,6}\"+M+\"?|\\\\\\\\([^\\\\r\\\\n\\\\f])\",\"g\"),ne=function(e,t){var n=\"0x\"+e.slice(1)-65536",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery-3.6.0.min.js",
+    "bytes": 89501,
+    "sha256": "FF1523FB7389539C84C65ABA19260648793BB4F5E29329D2EE8804BC37A3FE6E",
+    "includes": "requires a window with a document\") | required|scoped\",M=\"[\\\\x20\\\\t\\\\r\\\\n\\\\f]\",I=\"(?:\\\\\\\\[\\\\da-fA-F]{1,6}\"+M+\"?|\\\\\\\\[^\\\\r\\\\n\\\\f]|[\\\\w-]|[^\\0-\\\\x7f])+\",W=\"\\\\[\"+M+\"*(\"+I+\")(?:\"+M+\"*([*^$|!~]?=)\"+M+\"*(?:'((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\"|(\"+I+\"))|)\"+M+\"*\\\\]\",F=\":(\"+I+\")(?:\\\\((('((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\")|((?:\\\\\\\\.|[^\\\\\\\\()[\\\\]]|\"+W+\")*)|.*)\\\\)|)\",B=new RegExp(M+\"+\",\"g\"),$=new RegExp(\"^\"+M+\"+|((?:^|[^\\\\\\\\])(?:\\\\\\\\.)*)\"+M+\"+$\",\"g\"),_=new RegExp(\"^\"+M+\"*,\"+M+\"*\"),z=new RegExp(\"^\"+M+\"*([>+~]|\"+M+\")\"+M+\"*\"),U=new RegExp(M+\"|>\"),X=new RegExp(F),V=new RegExp(\"^\"+I+\"$\"),G={ID:new RegExp(\"^#(\"+I+\")\"),CLASS:new RegExp(\"^\\\\.(\"+I+\")\"),TAG:new RegExp(\"^(\"+I+\"|[*])\"),ATTR:new RegExp(\"^\"+W),PSEUDO:new RegExp(\"^\"+F),CHILD:new RegExp(\"^:(only|first|last|nth|nth-last)-(child|of-type)(?:\\\\(\"+M+\"*(even|odd|(([+-]|)(\\\\d*)n|)\"+M+\"*(?:([+-]|)\"+M+\"*(\\\\d+)|))\"+M+\"*\\\\)|)\",\"i\"),bool:new RegExp(\"^(?:\"+R+\")$\",\"i\"),needsContext:new RegExp(\"^\"+M+\"*[>+~]|:(even|odd|eq|gt|lt|nth|first|last)(?:\\\\(\"+M+\"*((?:-\\\\d)?\\\\d*)\"+M+\"*\\\\)|)(?=[^-]|$)\",\"i\")},Y=/HTML$/i,Q=/^(?:input|select|textarea|button)$/i,J=/^h\\d$/i,K=/^[^{]+\\{\\s*\\[native \\w/,Z=/^(?:#([\\w-]+)|(\\w+)|\\.([\\w-]+))$/,ee=/[+~]/,te=new RegExp(\"\\\\\\\\[\\\\da-fA-F]{1,6}\"+M+\"?|\\\\\\\\([^\\\\r\\\\n\\\\f])\",\"g\"),ne=function(e,t){var n=\"0x\"+e.slice(1)-65536",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery-ui-1.8.22.min.js",
+    "bytes": 203375,
+    "sha256": "2307AA674193A6B9BC7DA636F21629333A929B2A19B6F260DB9DD14005D8145B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery.nice-select.js",
+    "bytes": 5825,
+    "sha256": "CEBB7776FB386C1FC6F0EF7168AA12642441058942BF91E0403ED1B15665ED37",
+    "includes": "",
+    "sql": "Modernizr",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery.nice-select.min.js",
+    "bytes": 2942,
+    "sha256": "66BDEF0724E5306421BCC7E0910E41B5645228119AD9096CA4A6099E48D94E6A",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery.validate.js",
+    "bytes": 38919,
+    "sha256": "A8B7B3378CABD226FC037D3B80B44904F0D8E94DAF4D330478742C22673B110C",
+    "includes": "required is at front | required ) { | required | required | required: param}, data) | required: \"Required.\", | required.call(this, val, element) && \"dependency-mismatch\" | required: {required: true}, | required> in both html5 and older browsers | required\" ) { | required attribute | required=\"\" markup | required:false | required\" to {required:true} | required | required: function( value, element, param ) {",
+    "sql": "rules, success",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\jquery.wizard.js",
+    "bytes": 18387,
+    "sha256": "42AD3A940205083CA9A27777AA237B94F70935D96C334127163FFA8FFEF6E324",
+    "includes": "requires this argument | requires this argument",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\modernizr.js",
+    "bytes": 51351,
+    "sha256": "7DFC3EF73C1284C7AFF3C5CDAC3812D212C8B899037D7860C8BA20A1DEFB9A7F",
+    "includes": "included) conditional resource loader | includes Modernizr.load(), as well as choosing | include, go to www.modernizr.com/download/ | required step'.split(' ')) | included",
+    "sql": "a, an, applying, body, ES5, later, matchMedia, the, YUI",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\moment.min.js",
+    "bytes": 51465,
+    "sha256": "D618D4869738E0DC22360F0EC0CBB6433257843F24723FAC240DDA0906685238",
+    "includes": "require(\"./locale/\"+a),$a(b)}catch(a){}return Fe[a]}function $a(a,b){var c",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\owl-carousel.js",
+    "bytes": 85303,
+    "sha256": "5C1468840E0B86357308D79C15517D6AA1A87317F50FD4B84C9BFA17EEA01D5F",
+    "includes": "",
+    "sql": "a, an, beeing, event, IE8, owl, process, routine, value, view",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\parallax.js",
+    "bytes": 12276,
+    "sha256": "448F01B0EA2AEB16C737E387F8C7D50602F6D7FF991A8B240CACF0C00517E16E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\parallax.min.js",
+    "bytes": 6864,
+    "sha256": "261AAA72DF6476CA604B9142D56D5FFDC04E91D0E858C577796854D7872ACE86",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\popper.min.js",
+    "bytes": 19033,
+    "sha256": "5292E677FE712C80863414E9E73F3678D86D409F751392B6803B70A949FC1017",
+    "includes": "required by '+r+' modifier in order to work, be sure to include it before '+r+'!')}return n}function j(e){return'end'===e?'start':'start'===e?'end':e}function K(e){var t=1<arguments.length&&void 0!==arguments[1]&&arguments[1],o=ae.indexOf(e),i=ae.slice(o+1).concat(ae.slice(0,o))",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\tagify.js",
+    "bytes": 85268,
+    "sha256": "7036D5707BEAAE3D9E290EAE42196E393F43353D55CDF28F857E51863CB3180E",
+    "includes": "include an \"input\" element inside the Tags component | requires a small delay | included in the whilelist & \"enforceWhitelist\" setting is \"false\", | include tags which have already been added.",
+    "sql": "a, DOM, multiple, outside, SEPARATE, state, tagify, the, this, value, whitelist",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\tagify.min.js",
+    "bytes": 35827,
+    "sha256": "1817DAC8F03C6B046F0682A2A3EC2BAF74C0D2885DC4BDEE377583AE6FEA1E9B",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "js\\velocity.min.js",
+    "bytes": 34339,
+    "sha256": "0060C050EF0FB4CAE3FA5FC4F1DA9E6B75A344F2E20DD7C1044852FD612B221B",
+    "includes": "require jQuery to be loaded before Velocity.\")",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "lista\\index.php",
+    "bytes": 22220,
+    "sha256": "801CEDABB03B6A6DCE4D582B5903A03D0A270558024C1C147EA8335468E81B63",
+    "includes": "require \"../conexion.php\"",
+    "sql": "asistencia, conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "lista\\index2.php",
+    "bytes": 1921,
+    "sha256": "A089C953075CDE74D60827E199446BEBA0BA4D7EBC411DF1D8EE2A97E219D075",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "lista\\paseLista.php",
+    "bytes": 10790,
+    "sha256": "D2CB991BC4C8D10F79A1FB1CC36E70B0018482C03317A7D181021268AE6477A3",
+    "includes": "require \"../conexion.php\" | required >",
+    "sql": "conciliares, miembros",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "PHPMailer\\Exception.php",
+    "bytes": 1240,
+    "sha256": "655E82AE2E40561A4C125115FFD49FB172A5221FA224BCDB10D41BF72EAE9A87",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "PHPMailer\\OAuth.php",
+    "bytes": 3744,
+    "sha256": "D1456EB234737D0E0AA7C7E816E0B8B01F6ACA147F29739864BB553B840F4FCE",
+    "includes": "",
+    "sql": "address, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "PHPMailer\\PHPMailer.php",
+    "bytes": 175562,
+    "sha256": "14D7F4D8802FC5553F12883D5392D70A8C98B574EC723502C6286405A6FA1C61",
+    "includes": "requires that the server's certificates are valid. | require an explicit call to smtpClose(). | include the line break | requires PCRE > 8.0 | requires the | required functions for IDN support are present | required PHP functions are not available) | required functions, CharSet, and at-sign. | include a filename property if we have one | includes folding if needed. | include images, sounds, and just about any other document type. | include images, sounds, and just about any other document type. | include [], e.g. `[::1]`, not just `::1`. | included in the DKIM signature? | included in the signature *except for* the value of the `b` tag | included. | included. | included. | included. | included.",
+    "sql": "a, address, an, and, email, embedded, functions, header, https, lines, multiple, name, plain, RFC2821, RFC6376, the, this, user, whatever",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "PHPMailer\\POP3.php",
+    "bytes": 11732,
+    "sha256": "7931A2DA9A934BF153D26BDE3EFAE9DE813F9DA561D957060DBB2350ED34F909",
+    "includes": "",
+    "sql": "server, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "PHPMailer\\SMTP.php",
+    "bytes": 47285,
+    "sha256": "02E945EB0AF9193A32D24944E495A9718819AEE254EC85CF6342694F118F99C4",
+    "includes": "",
+    "sql": "each, https, its, lines, reply, RFC, RFC2821, several, Source, the",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\css\\bootstrap.min.css",
+    "bytes": 122540,
+    "sha256": "31FBD99641C212A6AD3681A2397BDE13C148C0CCD98385BCE6A7EB7C81417D87",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\css\\style.css",
+    "bytes": 1825,
+    "sha256": "E9CBD387FE0779E355AB8F8504680E8E0AF5BF1BA171E733C3025AEA03A3EC18",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\DecoderWorker.js",
+    "bytes": 83168,
+    "sha256": "E1450F8E70D694AE44E39002B8BACBE5D36A07B37A6E85A159C3D77EDF03DA6B",
+    "includes": "include this | included in",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\filereader.js",
+    "bytes": 2151,
+    "sha256": "0844F56210A80A83B3111E328DFF4DEC7A78809F544C804E65BB6B8F15F3B126",
+    "includes": "required data from e, theFile",
+    "sql": "e",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\jquery.js",
+    "bytes": 84344,
+    "sha256": "AB0D063B4FF2827192C0E44103D3091457A1D2374C3B6243721C5679BB61EAE2",
+    "includes": "requires a window with a document\") | required|scoped\",L=\"[\\\\x20\\\\t\\\\r\\\\n\\\\f]\",M=\"(?:\\\\\\\\.|[\\\\w-]|[^\\\\x00-\\\\xa0])+\",N=M.replace(\"w\",\"w#\"),O=\"\\\\[\"+L+\"*(\"+M+\")(?:\"+L+\"*([*^$|!~]?=)\"+L+\"*(?:'((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\"|(\"+N+\"))|)\"+L+\"*\\\\]\",P=\":(\"+M+\")(?:\\\\((('((?:\\\\\\\\.|[^\\\\\\\\'])*)'|\\\"((?:\\\\\\\\.|[^\\\\\\\\\\\"])*)\\\")|((?:\\\\\\\\.|[^\\\\\\\\()[\\\\]]|\"+O+\")*)|.*)\\\\)|)\",Q=new RegExp(L+\"+\",\"g\"),R=new RegExp(\"^\"+L+\"+|((?:^|[^\\\\\\\\])(?:\\\\\\\\.)*)\"+L+\"+$\",\"g\"),S=new RegExp(\"^\"+L+\"*,\"+L+\"*\"),T=new RegExp(\"^\"+L+\"*([>+~]|\"+L+\")\"+L+\"*\"),U=new RegExp(\"=\"+L+\"*([^\\\\]'\\\"]*?)\"+L+\"*\\\\]\",\"g\"),V=new RegExp(P),W=new RegExp(\"^\"+N+\"$\"),X={ID:new RegExp(\"^#(\"+M+\")\"),CLASS:new RegExp(\"^\\\\.(\"+M+\")\"),TAG:new RegExp(\"^(\"+M.replace(\"w\",\"w*\")+\")\"),ATTR:new RegExp(\"^\"+O),PSEUDO:new RegExp(\"^\"+P),CHILD:new RegExp(\"^:(only|first|last|nth|nth-last)-(child|of-type)(?:\\\\(\"+L+\"*(even|odd|(([+-]|)(\\\\d*)n|)\"+L+\"*(?:([+-]|)\"+L+\"*(\\\\d+)|))\"+L+\"*\\\\)|)\",\"i\"),bool:new RegExp(\"^(?:\"+K+\")$\",\"i\"),needsContext:new RegExp(\"^\"+L+\"*[>+~]|:(even|odd|eq|gt|lt|nth|first|last)(?:\\\\(\"+L+\"*((?:-\\\\d)?\\\\d*)\"+L+\"*\\\\)|)(?=[^-]|$)\",\"i\")},Y=/^(?:input|select|textarea|button)$/i,Z=/^h\\d$/i,$=/^[^{]+\\{\\s*\\[native \\w/,_=/^(?:#([\\w-]+)|(\\w+)|\\.([\\w-]+))$/,aa=/[+~]/,ba=/'|\\\\/g,ca=new RegExp(\"\\\\\\\\([\\\\da-f]{1,6}\"+L+\"?|(\"+L+\")|.)\",\"ig\"),da=function(a,b,c){var d=\"0x\"+b-65536",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\main.js",
+    "bytes": 8968,
+    "sha256": "C1B7D19259B4AB5BE9574417DA20AD60B6AA51DF8A5E42B77D80262883B6970D",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\mainjquery.js",
+    "bytes": 7570,
+    "sha256": "ED2C68F849EDB85374A92618B74471DB4048C85453F981A912E9BC701DCCBFCE",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\qrcodelib.js",
+    "bytes": 68187,
+    "sha256": "D6E5ECCBF7C1CBA51E2DDB387516BC4092FF689D7DBFC5138B42E8C5E3F0709F",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\webcodecamjquery.js",
+    "bytes": 21016,
+    "sha256": "8121501E6FDAA54B7CC623D5EBF870342FECBF09C9E415DF143F19A7800A4AF2",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qr\\js\\webcodecamjs.js",
+    "bytes": 21854,
+    "sha256": "BE88231F79E1F5939FEDFE7674D9261CCC5B97E06056D6706D46E862B7DC8809",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qrIndividual\\generarqr.php",
+    "bytes": 458,
+    "sha256": "47FAE306D2F9390787A986230BEE4C813F57ECBB233450D4B8A5A426DCE2D362",
+    "includes": "include \"QRBarCode.php\"",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "qrIndividual\\index.php",
+    "bytes": 2549,
+    "sha256": "B03CFF0A27E0A81E6F7EDCC197AA83463AB912DE3355BC210BF1A661BBF32060",
+    "includes": "require \"../admin/conexion.php\" | include \"../admin/header.php\"",
+    "sql": "usuarios",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "qrIndividual\\QRBarCode.php",
+    "bytes": 3081,
+    "sha256": "4FC200620871BC37E02CA2D8BB2FB63FBD9D6AEE0A30A5BC40F15DAE142CEB45",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "asientosave.php",
+    "bytes": 3559,
+    "sha256": "46A5E57BFD791A83305F794B92497F4E005DD7002C408E0C37293ADCE97DEAEC",
+    "includes": "require \"admin/conexion.php\"",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "cambiarfoto.php",
+    "bytes": 2634,
+    "sha256": "BFF4972ED6DFA3516D1055B36583FCE43E8121610C94FF7F3D91168F03320909",
+    "includes": "require \"admin/conexion.php\"",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "concilio25.sql",
+    "bytes": 555998,
+    "sha256": "B1C41A0183982A9E92CF4F37FA75CCC8365CFCA4B53EA40FAA1C8C7EBE390BE8",
+    "includes": "",
+    "sql": "asistencia, cenastaff, comidas, comidastaff, conciliares, desayunostaff, distritos, grados, miembros, niveluser, pagos, staff, statusregistro, usuarios, validacionregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "concilio25ok.sql",
+    "bytes": 555984,
+    "sha256": "D52408C8D06BD63BED980ACE228FAAEFE044CBC60350D74FB6B1BD670282FC69",
+    "includes": "",
+    "sql": "asistencia, cenastaff, comidas, comidastaff, conciliares, desayunostaff, distritos, grados, miembros, niveluser, pagos, staff, statusregistro, usuarios, validacionregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "confirmacion.php",
+    "bytes": 13366,
+    "sha256": "96F928E4B76EDE96BDDEA2433691B36FDC160729C5BB5952E54338635CAEBF52",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "emailpagos.php",
+    "bytes": 16454,
+    "sha256": "F60C5253D38FDCECFCBCB51657211FAEE2E47640DC3B097C8964B51023A92D6E",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "emailpass.php",
+    "bytes": 17186,
+    "sha256": "4FD675DEACD1FC6D66CD128C8C7C7FE473889730A5549936D3019AE19DB7FA01",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "emailregistro.php",
+    "bytes": 18408,
+    "sha256": "BBB0A6F8A193310585743DF48936D67BA6674685BE3642CF676CEC13E12B8019",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "formRegistro - copia.php",
+    "bytes": 14258,
+    "sha256": "92C38412DED3340353489AAB785085876B54644CAAB8AAEE28BF74D9F9184C9E",
+    "includes": "require \"admin/conexion.php\" | required> | required> | required> | required> | required> | required > | required> | required> | required\">",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "formRegistro.php",
+    "bytes": 13598,
+    "sha256": "3B23C52D745A7D9177243B49B32D9A479F105B9A817124D5A7DD7C80F1308ADC",
+    "includes": "require \"admin/conexion.php\" | required> | required> | required> | required> | required> | required > | required> | required> | required\">",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "index - copia.php",
+    "bytes": 3622,
+    "sha256": "0814E823E1442858EBC2A60C04A0FFE852ACA83124EC845A6CDCBB3A1102D491",
+    "includes": "require \"admin/conexion.php\" | required> | required>",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "index.php",
+    "bytes": 2226,
+    "sha256": "D87EFF5318DDDEB3C83FA366088F1A6FFFB35906F7EA4AD8866B448D79B94BE4",
+    "includes": "",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "logout.php",
+    "bytes": 3535,
+    "sha256": "FD4E4B1262A53CAD00A00ADE4F333544B542EF8E5A78F8B3FE615680747B13FB",
+    "includes": "",
+    "sql": "",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "mail_send.php",
+    "bytes": 6939,
+    "sha256": "7886955794E035436E6692650F503D1EF707C22CA711D15206AFC55E5036902C",
+    "includes": "require \"admin/conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "nuevopago.php",
+    "bytes": 59546,
+    "sha256": "6027D8E8AC56610D6F818EA9C3D80A034558C970E0B3642403DB71866F85CE1C",
+    "includes": "require \"admin/conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares, pagos",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "recuperarpass.php",
+    "bytes": 34543,
+    "sha256": "9D73032B45164D45624E7A1D5A916328AF121B6C263414B46E6681756FBEB969",
+    "includes": "require \"admin/conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php' | required>",
+    "sql": "conciliares",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "registro_orig.php",
+    "bytes": 9922,
+    "sha256": "C5369E99F576AA3D1E4D0DBDA7314A0CD109DA1E54077AC2CC0F06DD577819B6",
+    "includes": "require \"admin/conexion.php\" | required >",
+    "sql": "conciliares, miembros",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "registrocompleto - copia.php",
+    "bytes": 10475,
+    "sha256": "31BBAC4AB0046E94093E3450F9BF988F880167CAA8A75EC4971661CE5098B007",
+    "includes": "require \"admin/conexion.php\"",
+    "sql": "conciliares, pagos",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "registrocompleto.php",
+    "bytes": 9184,
+    "sha256": "F033BD3D26004152E2AC0EFC8F73228805895F6E1D379222C4FCA2532CFFCA2B",
+    "includes": "require \"admin/conexion.php\"",
+    "sql": "conciliares, pagos, validacionregistro",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "registroData.php",
+    "bytes": 16379,
+    "sha256": "F250C71AEA3F72E28FD079ED5DD03838F87F64EC9D170D1B400680932BF80E86",
+    "includes": "require \"admin/conexion.php\" | required=\"required\"> | required onchange=\"getVals(this, 'nombre_field') | required > | required> | required> | required> | required> | required> | required> | required> | required > | required> | required> | required\">",
+    "sql": "",
+    "session": false,
+    "csrf": false
+  },
+  {
+    "file": "resumen.php",
+    "bytes": 34565,
+    "sha256": "D683542AEFCDBB35628ED69E30614F666B25F397ED911275111D2A2783F590F4",
+    "includes": "require \"admin/conexion.php\" | required > | required> | required> | required> | required>",
+    "sql": "conciliares, grados, pagos, statusregistro, validacionregistro",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "sendmail.php",
+    "bytes": 8011,
+    "sha256": "C70CA56E770ED5718470E08CFCA6A3BFD383F2746220B65B183FB8DC37F1C561",
+    "includes": "require \"admin/conexion.php\" | require 'PHPMailer/Exception.php' | require 'PHPMailer/PHPMailer.php' | require 'PHPMailer/SMTP.php'",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  },
+  {
+    "file": "subirfoto.php",
+    "bytes": 2722,
+    "sha256": "C50CD67660EC1F3EABD79E19714C8ED5A5B2BE03A308A3115F6DC4E934945A48",
+    "includes": "require \"admin/conexion.php\"",
+    "sql": "conciliares",
+    "session": true,
+    "csrf": false
+  }
+]

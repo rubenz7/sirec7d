@@ -1,0 +1,55 @@
+import fs from 'node:fs';
+const path=new URL('../app/View.php',import.meta.url);let source=fs.readFileSync(path,'utf8');
+for(const [name,body] of Object.entries({members:'$this->membersPage();',registrations:'$this->registrationsPage();',seats:'$this->seatPlanPage();'})){
+ const start=source.indexOf('    private function '+name+'(');const end=source.indexOf('\n    private function ',start+1);if(start<0||end<0)throw Error(name);
+ source=source.slice(0,start)+`    private function ${name}(): void\n    {\n        ${body}\n    }`+source.slice(end);
+}
+source=source.replace("        $at = $this->reads->one('attendance_today', $p);",'');
+source=source.replace(",['Asistencia hoy',$at['n'],'Participantes presentes']",'');
+const tail=source.indexOf("        echo '</div></section><section class=\"hero compact\"");const end=source.indexOf('        $this->end();',tail);
+if(tail>=0&&end>tail)source=source.slice(0,tail)+"        echo '</div></section>';\n"+source.slice(end);
+source=source.replace('    private function specialPeople(bool $staff): void\n    {','    private function specialPeople(bool $staff): void\n    {\n        if($staff){$this->personnelPage();return;}');
+source=source.replace("        $this->start($r['first_name'].' '.$r['last_name'], 'Expediente de participación", "        if($r['participant_type']==='staff'){$this->staffRecord($r);return;}\n        $this->start($r['first_name'].' '.$r['last_name'], 'Expediente de participación");
+source=source.replace('private function referenceSeatMap(?array $r): void','private function referenceSeatMap(?array $r=null,bool $inline=false): void');
+source=source.replace("        $modal = $r !== null;", "        $modal = $r !== null&&!$inline;");
+source=source.replace("        $all = $this->reads->all('seat_map', [$this->edition]);", "        $all = array_values(array_filter($this->reads->all('seat_map', [$this->edition]),static fn($s)=>(bool)$s['visible']));\n        $tables=Layout::tables($this->k,$this->edition);");
+source=source.replace("$taken = $s['registration_id'] || $s['disabled'];","$taken = $s['registration_id'] || $s['disabled'] || $s['bloqueo_fuera_rango'];");
+source=source.replace("'auditorium-seat seat-table-'", "'auditorium-seat grade-'.($s['grado_permitido']??'unassigned').' seat-table-'");
+source=source.replaceAll('♟',`'.Icons::html('chair').'`);
+source=source.replace("!$r && Auth::can($this->u, 'seats') && $this->u['district'] === null", "!$r && $this->u['role']==='superadmin'");
+source=source.replace('data-drag-seat="\'.(int)$s[\'id\'].\'"','data-drag-seat="\'.(int)$s[\'id\'].\'"');
+// Every administrator allowed to block seats gets an explicit configure button, without layout drag rights.
+source=source.replace("'<span class=\"'.$class.'\" '","'<span data-config-seat=\"'.(int)$s['id'].'\" class=\"'.$class.'\" '");
+source=source.replace("        foreach ($reference['tables'] as $number => $position) {", "        foreach ($tables as $position) {\n            if(!$position['is_active'])continue;$number=$position['table_number'];");
+source=source.replace("$this->u['district'] === null ? 'draggable=\"true\" data-drag-table=", "$this->u['district'] === null ? 'draggable=\"true\" data-drag-table=");
+source=source.replace("!$r && Auth::can($this->u, 'seats') && $this->u['district'] === null", "!$r && $this->u['role']==='superadmin'");
+source=source.replace("        $this->start($e['title'], 'Administración del proceso · '.$e['method']);","        $this->start($e['title'], 'Administración del proceso · '.self::status($e['method']));");
+source=source.replace("        $this->field('attendance_date', 'Asistencia del día', $r['attendance_date'] ?? '', 'date', true);", "        echo '<p class=\"full notice\">El padrón se obtiene automáticamente de la asistencia del día en que se abre cada ronda. Se conserva una fotografía para que cambios posteriores no alteren el resultado.</p>'; ");
+source=source.replace("'Ratificación', ['person'", "'Ratificación (sólo para ese método)', ['person'");
+source=source.replace("'person');\n        $this->field('approval_reference'", "'slate');\n        $this->field('approval_reference'");
+source=source.replace("echo '<pre>'.self::e(json_encode(json_decode($round['result'] ?? '{}', true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)).'</pre>';", "$this->electionResult($round);");
+source=source.replace("self::e($round['status'])","self::status($round['status'])");
+source=source.replace("$this->field('title', 'Nombre del proceso', '', required:true);", "$this->field('title', 'Nombre del proceso', $this->event['settings']['election_process_name']??('Elección de Administradores '.substr($this->event['starts_on'],0,4)));\n        echo '<p class=\"full muted\">El nombre común se configura en Ajustes → Elecciones. El cargo distingue cada elección.</p>';");
+source=source.replace("self::e($e['title']),self::status($e['method'])", "self::e($e['title'].' · '.($e['position_title']??'')),self::status($e['method'])");
+source=source.replace("self::e($e['title']);", "self::e(($e['position_title']??'').' · '.$e['title']);");
+source=source.replace("['obrero' => 'Obreros iniciados'", "['obrero' => 'Obreros'");
+source=source.replace("        $this->select('kind', 'Tipo',", "        $this->field('quorum_minimum','Mínimo de quórum (asistentes)', $s['quorum_minimum']??0,'number');\n        $this->field('election_process_name','Nombre común del proceso electoral',$s['election_process_name']??('Elección de Administradores '.substr($e['starts_on']??date('Y-m-d'),0,4)));\n        $this->field('background_image','Fondo del recinto (opcional)','','file');\n        foreach(Layout::ranges($s) as $grade=>$range){$this->field('range_'.$grade.'_from',Layout::GRADES[$grade].' · Desde',$range['from'],'number');$this->field('range_'.$grade.'_to',Layout::GRADES[$grade].' · Hasta',$range['to'],'number');$this->field('range_'.$grade.'_color',Layout::GRADES[$grade].' · Color',$range['color'],'color');}\n        $this->select('kind', 'Tipo',");
+source=source.replace("        if (!$new) {\n            echo '<section", "        if (!$new) {\n            echo '<section class=\"card\"><h2>Cancelación y edición extraordinaria</h2><p>No se cancela automáticamente por el semáforo. La decisión queda registrada y los datos anteriores se conservan.</p>';\n            $this->form('cancel_edition','settings');$this->field('reason','Motivo de cancelación','',required:true);$this->submit('Cancelar esta edición');$this->link('settings','Crear nueva edición extraordinaria',['new'=>1,'extraordinary'=>1]);echo '</section>';\n            echo '<section");
+source=source.replace("        $s = $e['settings'] ?? [];", "        if($new&&isset($_GET['extraordinary'])){ $e['kind']='extraordinario';$e['starts_on']=max(date('Y-m-d'),$template['starts_on']??date('Y-m-d'));$e['ends_on']=max($e['starts_on'],$template['ends_on']??$e['starts_on']);$e['title']='Concilio Ministerial Extraordinario '.substr($e['starts_on'],0,4);$e['registration_start']=gmdate('Y-m-d H:i:s');$e['registration_end']=(new \\DateTimeImmutable($e['ends_on'].' 23:59:59',new \\DateTimeZone($this->k->config['timezone'])))->setTimezone(new \\DateTimeZone('UTC'))->format('Y-m-d H:i:s');}\n        $s = $e['settings'] ?? [];");
+source=source.replace("        $this->personSelect($edit['person_id'] ?? null);", "        $this->select('tipo_administrador','Tipo de administrador',['personalizado'=>'Permisos personalizados','administrador'=>'Administrador','secretaria'=>'Secretaría','tesoreria'=>'Tesorería','sobreveedor'=>'Sobreveedor','mesa_conciliar'=>'Mesa conciliar','operador'=>'Operador de lectores'],$edit['tipo_administrador']??'personalizado');\n        $this->personSelect($edit['person_id'] ?? null);");
+source=source.replace("self::e($a['role']),self::e", "self::e($a['role']==='superadmin'?'Superadministrador':($a['tipo_administrador']??'Administrador')),self::e");
+source=source.replace("$this->form('register', 'portal', ['member_id' => $m['id']]);\n                $this->submit('Confirmar datos y registrarme');", "$this->link('enroll','Continuar registro con primer pago');");
+source=source.replace("        $this->field('date', 'Día a consultar', $_GET['date'] ?? $this->event['starts_on'], 'date');", "        $this->select('period','Consulta',['day'=>'Un día','range'=>'Un período'],$_GET['period']??'day');\n        $this->field('date','Día a consultar',$_GET['date']??$this->event['starts_on'],'date');\n        $this->field('date_from','Desde',$_GET['date_from']??$this->event['starts_on'],'date');\n        $this->field('date_to','Hasta',$_GET['date_to']??$this->event['ends_on'],'date');");
+source=source.replace("['report','date','sort','direction']", "['report','date','sort','direction','period','date_from','date_to']");
+// Replace only the guest login heading block; the supplied image already includes the platform name.
+const logoStart=source.indexOf('<header class="login-brand">');const logoEnd=source.indexOf('</header>',logoStart);
+if(logoStart>=0)source=source.slice(0,logoStart)+'<header class="login-brand"><div class="system-logo-window"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D · Sistema de Registro y Elecciones del Concilio"></div></header>'+source.slice(logoEnd+9);
+source=source.replaceAll('<link rel="stylesheet" href="assets/corrections.css">','<link rel="stylesheet" href="assets/corrections.css"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css">');
+source=source.replaceAll('<script src="assets/admin-ux.js" defer></script>','<script src="assets/admin-ux.js" defer></script><script src="assets/revision-20261026.js" defer></script>');
+const icons={'⌂':'gauge-high','◫':'clipboard-list','♙':'address-book','▦':'chair','⌗':'qrcode','✓':'check-to-slot','⚑':'flag','≡':'chart-column','♧':'users-gear','⚙':'gear'};
+for(const [glyph,icon] of Object.entries(icons))source=source.replaceAll("['"+glyph+"',","['"+icon+"',");
+source=source.replace("'<b>'.$icon.'</b>'","Icons::html($icon)");source=source.replace("<b>'.$icon.'</b>","'.Icons::html($icon).'");
+source=source.replace("'♙ Personal'","'Personal'").replace("'♙ Invitados'","'Invitados'").replaceAll('＋ Nueva edición','Nueva edición');
+source=source.replace("$nav = ['dashboard'", "$nav = ['quorum'=>['people-group','Mesa conciliar','quorum'],'dashboard'");
+fs.writeFileSync(path,source);
+console.log('Vistas conectadas a los módulos revisados.');

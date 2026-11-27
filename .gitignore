@@ -1,0 +1,16 @@
+/vendor/
+/node_modules/
+/config/local.php
+/config/*.local.php
+/storage/*
+!/storage/.htaccess
+/public/assets/images/qr/
+*.log
+*.sql.gz
+*.dump
+.env
+.env.*
+!.env.example
+/bin/composer.phar
+/bin/php-cs-fixer.phar
+.php-cs-fixer.cache

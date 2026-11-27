@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(app|bin|config|database|docs|storage|tests|vendor|node_modules)(/|$) - [F,L]
+<FilesMatch "(^\.|^README\.md$|^composer\.(json|lock)$)">
+Require all denied
+</FilesMatch>

@@ -1,0 +1,17 @@
+USE concilioid7;
+ALTER TABLE cuentas ADD tipo_administrador VARCHAR(30) NULL;
+ALTER TABLE miembros ADD consecutivo INT UNSIGNED NULL UNIQUE;
+ALTER TABLE miembros ADD consecutivo_origen BIGINT UNSIGNED NULL;
+ALTER TABLE personas ADD consecutivo_miembro INT UNSIGNED NULL;
+ALTER TABLE inscripciones ADD consecutivo_miembro INT UNSIGNED NULL;
+CREATE TABLE areas_personal (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,nombre VARCHAR(100) NOT NULL UNIQUE,descripcion VARCHAR(300) NULL,activo BOOLEAN NOT NULL DEFAULT TRUE) ENGINE=InnoDB;
+ALTER TABLE inscripciones ADD area_personal_id BIGINT UNSIGNED NULL,ADD FOREIGN KEY(area_personal_id) REFERENCES areas_personal(id);
+INSERT IGNORE INTO areas_personal(nombre) SELECT DISTINCT LEFT(COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(fotografia_datos,'$.staff_role')),''),'Apoyo general'),100) FROM inscripciones WHERE tipo_participante='staff';
+UPDATE inscripciones i JOIN areas_personal a ON a.nombre=LEFT(COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(i.fotografia_datos,'$.staff_role')),''),'Apoyo general'),100) SET i.area_personal_id=a.id WHERE i.tipo_participante='staff';
+UPDATE inscripciones SET estado='approved',cortesia=1,costo_centavos=0 WHERE tipo_participante='staff' AND estado<>'cancelled';
+ALTER TABLE ediciones ADD estado_evento ENUM('programado','cancelado','finalizado') NOT NULL DEFAULT 'programado';
+CREATE TABLE mesas_evento (edicion_id BIGINT UNSIGNED NOT NULL,mesa VARCHAR(40) NOT NULL,fila INT NOT NULL,columna INT NOT NULL,ancho INT NOT NULL DEFAULT 6,activo BOOLEAN NOT NULL DEFAULT TRUE,PRIMARY KEY(edicion_id,mesa),FOREIGN KEY(edicion_id) REFERENCES ediciones(id)) ENGINE=InnoDB;
+ALTER TABLE asientos ADD visible BOOLEAN NOT NULL DEFAULT TRUE;
+CREATE TABLE solicitudes_inscripcion (clave VARCHAR(80) PRIMARY KEY,cuenta_id BIGINT UNSIGNED NOT NULL,edicion_id BIGINT UNSIGNED NOT NULL,miembro_id BIGINT UNSIGNED NOT NULL,inscripcion_id BIGINT UNSIGNED NOT NULL,huella CHAR(64) NOT NULL,fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(cuenta_id) REFERENCES cuentas(id),FOREIGN KEY(edicion_id) REFERENCES ediciones(id),FOREIGN KEY(miembro_id) REFERENCES miembros(id),FOREIGN KEY(inscripcion_id) REFERENCES inscripciones(id)) ENGINE=InnoDB;
+CREATE TABLE historial_edicion (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,edicion_id BIGINT UNSIGNED NOT NULL,accion VARCHAR(100) NOT NULL,datos JSON NOT NULL,cuenta_id BIGINT UNSIGNED NOT NULL,fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(edicion_id) REFERENCES ediciones(id),FOREIGN KEY(cuenta_id) REFERENCES cuentas(id)) ENGINE=InnoDB;
+INSERT INTO migraciones(version) VALUES('013');

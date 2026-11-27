@@ -1,0 +1,25 @@
+import fs from 'node:fs';const root=new URL('../',import.meta.url);
+let path=new URL('public/assets/admin-ux.js',root),s=fs.readFileSync(path,'utf8');
+const rangeFields='"Recinto y asientos":["background_image","range_ministro_from","range_ministro_to","range_ministro_color","range_diacono_from","range_diacono_to","range_diacono_color","range_obrero_from","range_obrero_to","range_obrero_color"],';
+s=s.replace('const sections = { '+rangeFields,'const sections = {').replace('      Elecciones: [','      '+rangeFields+'\n      Elecciones: [');fs.writeFileSync(path,s);
+path=new URL('app/RevisionViews.php',root);s=fs.readFileSync(path,'utf8');
+s=s.replace("$this->form('personnel', 'personnel', ['id' => $id]);", "$this->form('personnel', 'personnel', ['id' => $id]);\n        if(!$id){$staffOptions=[''=>'Nuevo voluntario'];foreach($this->k->all(\"SELECT id,clave_personal,first_name,last_name FROM persons WHERE tipo_persona='personal' ORDER BY last_name\") as $p)$staffOptions[$p['id']]=$p['clave_personal'].' · '.$p['first_name'].' '.$p['last_name'];$this->select('person_id','Reutilizar voluntario de otra edición (opcional)',$staffOptions);}");
+s=s.replace("$this->link('areas', 'Administrar áreas y funciones');", "$this->link('areas', 'Administrar áreas y funciones');$this->link('personnel',isset($_GET['archived'])?'Ver equipo activo':'Ver personal retirado',isset($_GET['archived'])?[]:['archived'=>1]);");
+s=s.replace("r.participant_type='staff' ORDER BY p.last_name\", [$this->edition]", "r.participant_type='staff' AND r.status\".(isset($_GET['archived'])?\"='cancelled'\":\"<>'cancelled'\").\" ORDER BY p.last_name\", [$this->edition]");
+s=s.replace("$hasCode = !empty($p['clave_personal']);", "$hasCode = !empty($p['clave_personal']);\n            ob_start();$this->form('staff_retire','personnel',['id'=>$p['id'],'restore'=>isset($_GET['archived'])?1:0]);$this->submit(isset($_GET['archived'])?'Restaurar al equipo':'Retirar del equipo');$retireForm=ob_get_clean();");
+s=s.replace(".' Expediente</a>'];", ".' Expediente</a>'.$retireForm];");
+// Explanatory role management is separate from the member's ministerial grade.
+const pos=s.indexOf('    private function electionResult(');
+const roleMethod=`    private function qualificationPanel(): void\n    {\n        echo '<section class="card"><details><summary>Responsabilidades ministeriales vigentes para candidaturas</summary><p>Sobreveedor y Ministro asociado son responsabilidades, no grados ministeriales. Sólo registra una responsabilidad ya reconocida por la institución. El usuario y la fecha quedan auditados. Los cambios no alteran rondas abiertas.</p>';\n        $this->form('qualification','positions');$this->memberSelect();$this->select('qualification_kind','Responsabilidad vigente',['overseer'=>'Sobreveedor','associate'=>'Ministro asociado',''=>'Retirar acreditación vigente']);$this->submit('Registrar responsabilidad reconocida');echo '</details></section>';\n    }\n`;
+s=s.slice(0,pos)+roleMethod+s.slice(pos);
+s=s.replace("$result = json_decode($round['result'] ?? '{}', true);", "$result = json_decode($round['result'] ?? '{}', true);echo '<p><strong>'.self::e(['elected'=>'Elección resuelta','ratified'=>'Planilla o candidatura ratificada','rejected'=>'Ratificación rechazada','tie'=>'Empate: requiere siguiente ronda','next_round'=>'Sin mayoría: requiere siguiente ronda'][$result['outcome']??'next_round']).'</strong></p>';");
+fs.writeFileSync(path,s);
+path=new URL('app/View.php',root);s=fs.readFileSync(path,'utf8');
+const start=s.indexOf('    private function positions('),end=s.indexOf('    private function elections(',start);let part=s.slice(start,end);part=part.replace('        $this->end();','        $this->qualificationPanel();\n        $this->end();');s=s.slice(0,start)+part+s.slice(end);
+s=s.replace("$this->form('rules', 'election', ['id' => $id]);", "$this->form('rules', 'election', ['id' => $id,'method_info'=>$e['method']]);");
+s=s.replace("$this->link('enroll','Continuar registro con primer pago');", "$current=$this->k->one('SELECT id FROM registrations WHERE edition_id=? AND person_id=?',[$this->edition,$m['person_id']]);if($current)$this->link('registration','Abrir mi expediente',['id'=>$current['id']]);else $this->link('enroll','Continuar registro con primer pago');");
+s=s.replace("$s = $this->event['settings'] ?? [];\n        $title", "$s = $this->event['settings'] ?? [];\n        $title");
+s=s.replace("        if ($this->u && !empty($this->u['must_reset'])) {", "        if(($this->event['estado_evento']??'')==='cancelado')echo '<div class=\"notice warning\">Esta edición fue cancelada. El historial se conserva; las nuevas actividades deben realizarse en una edición extraordinaria.</div>';\n        if ($this->u && !empty($this->u['must_reset'])) {");
+fs.writeFileSync(path,s);
+path=new URL('app/Events.php',root);s=fs.readFileSync(path,'utf8').replace("(int)!empty($d['registration_enabled'])", "(int)(!empty($d['registration_enabled'])&&($old['estado_evento']??'programado')!=='cancelado')");fs.writeFileSync(path,s);
+console.log('Controles de cierre conectados.');

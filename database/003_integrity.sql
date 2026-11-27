@@ -1,0 +1,4 @@
+USE concilioid7;
+CREATE TABLE election_awards (election_id BIGINT UNSIGNED NOT NULL, candidate_id BIGINT UNSIGNED NOT NULL, round_id BIGINT UNSIGNED NOT NULL, snapshot JSON NOT NULL, PRIMARY KEY(election_id,candidate_id), FOREIGN KEY(election_id) REFERENCES elections(id), FOREIGN KEY(candidate_id) REFERENCES candidates(id), FOREIGN KEY(round_id) REFERENCES rounds(id)) ENGINE=InnoDB;
+CREATE TABLE registration_documents (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, registration_id BIGINT UNSIGNED NOT NULL, kind ENUM('solicitud','recomendacion') NOT NULL, filename VARCHAR(100) NOT NULL UNIQUE, approved BOOLEAN NOT NULL DEFAULT FALSE, uploaded_by BIGINT UNSIGNED NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(registration_id) REFERENCES registrations(id), FOREIGN KEY(uploaded_by) REFERENCES accounts(id)) ENGINE=InnoDB;
+INSERT INTO schema_migrations(version) VALUES('003');

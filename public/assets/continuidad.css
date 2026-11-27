@@ -1,0 +1,152 @@
+.row-actions > a.button,
+.row-actions > button,
+.entity-actions > a.button,
+.entity-actions > button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 8px 12px !important;
+  font-family: inherit;
+  font-size: 12px !important;
+  font-weight: 650;
+  line-height: 18px;
+  text-decoration: none;
+  border-radius: 7px;
+  white-space: nowrap;
+  margin: 0;
+}
+.row-actions i.fa-trash-can {
+  color: #c12b43;
+}
+.row-actions {
+  gap: 9px;
+}
+.settings-current-logo {
+  background: transparent !important;
+  border-color: #dce4ed;
+  filter: none;
+  padding: 10px;
+}
+.profile-hero {
+  border-top: 4px solid #137f94;
+  background: linear-gradient(110deg, #fff, #eff6fc);
+}
+.profile-caption {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #607995;
+}
+.profile-hero h2 {
+  font-size: 24px;
+  margin: 10px 0;
+}
+.profile-badge {
+  display: inline-flex;
+  background: #e3f1f3;
+  color: #17677a;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.profile-section h2,
+.profile-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #183f65;
+  font-size: 18px;
+  border-bottom: 1px solid #e1e9f1;
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+}
+.profile-section h2 i {
+  color: #137f94;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin: 0;
+}
+.detail-field {
+  min-width: 0;
+}
+.detail-field dt {
+  color: #60738b;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 7px;
+}
+.detail-field dd {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid #dce5ef;
+  border-radius: 7px;
+  min-height: 42px;
+  background: #f5f8fc;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #142e52;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.detail-field dd.not-recorded {
+  color: #8191a3;
+  font-style: italic;
+}
+.account-view-dialog {
+  width: min(920px, 95vw);
+  padding: 28px;
+}
+.account-view-dialog > .profile-section {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dce5ef;
+  border-radius: 11px;
+  margin: 18px 0;
+}
+.profile-sections {
+  display: grid;
+  gap: 0;
+}
+.profile-sections .card {
+  padding: 24px;
+}
+.profile-section .muted {
+  color: #7b8da0;
+}
+.filter-line input[type="search"] {
+  min-width: 280px;
+}
+.sort-button {
+  cursor: pointer;
+}
+.profile-hero .record-photo {
+  box-shadow: 0 0 0 5px #dceef2;
+  border-color: #137f94;
+}
+@media (max-width: 760px) {
+  .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .account-view-dialog {
+    padding: 18px;
+  }
+  .filter-line input[type="search"] {
+    min-width: 0;
+  }
+}
+@media (max-width: 460px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+label:has(input[name="institution_logo"]) .settings-current-logo {
+  filter: brightness(0) saturate(100%);
+}
