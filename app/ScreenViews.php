@@ -18,7 +18,7 @@ trait ScreenViews
     private function renderAudience(int $edition, string $token): void
     {
         $state = (new ScreenDisplay($this->k))->publicState($edition, $token);
-        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pantalla · '.self::e($state['edition']['title']).'</title><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><link rel="stylesheet" href="assets/conciliares-diseno-20261118.css?v=1"><script src="assets/pantalla-20261103.js?v=7" defer></script></head><body class="audience-page"><main id="audience-screen" data-edition="'.$edition.'" data-token="'.self::e($token).'" aria-live="polite"><p class="viewer-loading">Cargando pantalla del Concilio…</p></main></body></html>';
+        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pantalla · '.self::e($state['edition']['title']).'</title><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><link rel="stylesheet" href="assets/conciliares-diseno-20261118.css?v=1"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="audience-page"><main id="audience-screen" data-edition="'.$edition.'" data-token="'.self::e($token).'" aria-live="polite"><p class="viewer-loading">Cargando pantalla del Concilio…</p></main></body></html>';
     }
     private function presentationScreen(string $page): void
     {

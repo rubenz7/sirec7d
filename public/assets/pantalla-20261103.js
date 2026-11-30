@@ -134,8 +134,8 @@
     }
     const messages = {
       elected: "Elección resuelta",
-      ratified: "Planilla ratificada",
-      rejected: "Planilla no ratificada",
+      ratified: s.process_type === "general" ? "Propuesta aprobada" : "Planilla ratificada",
+      rejected: s.process_type === "general" ? "Propuesta rechazada" : "Planilla no ratificada",
       tie: "Empate: quedan puestos por resolver en otra ronda",
       next_round: "No se alcanzó la mayoría requerida",
     };
@@ -147,12 +147,12 @@
       ),
     );
     const graph = node("div", null, "viewer-graph");
-    graph.append(node("h3", "Resultados por candidatura", "graph-heading"));
+    graph.append(node("h3", s.process_type === "general" ? "Resultado de la votación" : "Resultados por candidatura", "graph-heading"));
     let bars;
     if (s.method === "ratification")
       bars = [
-        ["Sí", r.yes, false],
-        ["No", r.no, false],
+        [s.general_options === "favor_contra" ? "A favor" : "Sí", r.yes, false],
+        [s.general_options === "favor_contra" ? "En contra" : "No", r.no, false],
       ];
     else
       bars = s.round.candidates
@@ -284,7 +284,7 @@
         ),
       );
     audience.append(cards);
-    if (!s.round.candidates.length)
+    if (!s.round.candidates.length && s.process_type !== "general")
       audience.append(node("p", "Esperando candidaturas.", "viewer-empty"));
   }
   function updateClock() {
@@ -404,7 +404,7 @@
         toolbar.append(
           link,
           manage,
-          button("Ver todas las candidaturas", "candidatos"),
+          button(d.state.process_type === "general" ? "Presentar propuesta" : "Ver todas las candidaturas", "candidatos"),
           button("Mostrar QR de acceso", "acceso"),
           button(
             "Mostrar votaciones",
@@ -472,7 +472,9 @@
           grid.append(card);
         }
         control.append(grid);
-        if (!grid.children.length)
+        if (!grid.children.length && d.state.process_type === "general")
+          control.append(node("p", "Asunto de la votación: " + d.state.position_title));
+        else if (!grid.children.length)
           control.append(
             node("p", "Registra candidatos en la elección para presentarlos."),
           );

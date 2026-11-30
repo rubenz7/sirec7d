@@ -492,6 +492,7 @@ if (settingsForm) {
       "nonvoter_policy",
       "identity_report",
       "default_max_choices",
+      "general_process_name",
       "default_threshold",
       "default_threshold_percentage",
       "duration_seconds",
@@ -536,6 +537,10 @@ if (settingsForm) {
       const label = input?.closest("label");
       if (label) panel.append(label);
     });
+    if (name === 'Recinto y asientos') {
+      const seatLink = settingsForm.querySelector('[data-settings-seat-link]');
+      if (seatLink) panel.prepend(seatLink);
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = name;
@@ -605,6 +610,55 @@ if (settingsForm) {
     },
     true,
   );
+}
+
+const createElectionForm = document.querySelector('form input[name="action"][value="election"]')?.form;
+if (createElectionForm) {
+  const kind = createElectionForm.elements.namedItem('process_type');
+  const updateProcessType = () => {
+    const general = kind?.value === 'general';
+    const title = createElectionForm.elements.namedItem('title');
+    if (title) {
+      title.value = createElectionForm.elements.namedItem(general ? 'general_title_preview' : 'admin_title_preview')?.value || '';
+      title.readOnly = true;
+    }
+    for (const name of ['subject','general_options']) {
+      const field = createElectionForm.elements.namedItem(name);
+      if (field) field.closest('label').hidden = !general;
+      if (field && name === 'subject') field.required = general;
+    }
+    for (const name of ['position_id','method']) {
+      const field = createElectionForm.elements.namedItem(name);
+      if (field) field.closest('label').hidden = general;
+    }
+  };
+  kind?.addEventListener('change', updateProcessType);
+  updateProcessType();
+}
+
+const dualForms = [...document.querySelectorAll('form input[name="action"][value="archive_together"], form input[name="action"][value="minutes_remove"]')].map(input => input.form);
+for (const archiveDualForm of dualForms) {
+  const purpose = archiveDualForm.elements.namedItem('action')?.value === 'minutes_remove' ? 'minutes' : 'archive';
+  for (const name of ['username_first','username_second']) {
+    const input = archiveDualForm.elements.namedItem(name);
+    if (!input) continue;
+    const result = document.createElement('small');
+    result.setAttribute('aria-live', 'polite');
+    input.closest('label').append(result);
+    let timer, controller;
+    input.addEventListener('input', () => {
+      clearTimeout(timer); controller?.abort(); result.textContent = '';
+      if (input.value.trim().length < 2) return;
+      timer = setTimeout(async () => {
+        controller = new AbortController();
+        try {
+          const response = await fetch('?api=archive_admin&purpose=' + purpose + '&username=' + encodeURIComponent(input.value.trim()), {signal: controller.signal});
+          const data = await response.json();
+          result.textContent = response.ok && data.name ? data.name : 'No se encontró un administrador habilitado.';
+        } catch (error) { if (error.name !== 'AbortError') result.textContent = 'No se pudo consultar el usuario.'; }
+      }, 300);
+    });
+  }
 }
 
 // Rules and opening are separate operations; never silently open with unsaved rules.

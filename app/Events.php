@@ -76,6 +76,8 @@ final class Events
         Kernel::require($s['courtesy_cost_cents'] <= $cost, 'El costo de cortesía no puede superar la inscripción general.');
         $s['election_process_name'] = mb_substr(trim((string)($d['election_process_name'] ?? $s['election_process_name'] ?? ('Elección de Administradores '.substr($d['starts_on'], 0, 4)))), 0, 190);
         Kernel::require($s['election_process_name'] !== '', 'Indica el nombre común del proceso electoral.');
+        $s['general_process_name'] = mb_substr(trim((string)($d['general_process_name'] ?? $s['general_process_name'] ?? ('Votación general '.substr($d['starts_on'], 0, 4)))), 0, 190);
+        Kernel::require($s['general_process_name'] !== '', 'Indica el nombre común de las votaciones generales.');
         if (!empty($d['background_image'])) {
             $s['background_image'] = Upload::store($d['background_image'], true, 'fondos');
         }

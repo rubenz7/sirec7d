@@ -1,0 +1,45 @@
+<?php
+use Concilio\{Kernel,Minutes,DualAuthorization};
+$dualUsers=[];
+for($i=1;$i<=2;$i++) {
+    $mid=$reg->member($u,['com'=>'DUAL-TEST-'.$i,'first_name'=>'Admin','last_name'=>'Ensayo '.$i,'country'=>'MX','district'=>1,'grade'=>'ministro','active'=>1,'email'=>'dual'.$i.'@example.invalid']);
+    $pid=$k->one('SELECT person_id FROM members WHERE id=?',[$mid])['person_id'];
+    $k->run("INSERT INTO accounts(person_id,username,password_hash,role,capabilities,active,must_reset) VALUES(?,?,?,'admin',?,1,0)",[$i === 2 ? null : $pid,'dual-test-'.$i,password_hash($pass,PASSWORD_DEFAULT),Kernel::json(['registrations','elections'])]);
+    $dualUsers[]=$k->id();
+}
+$verify=new DualAuthorization($runtime);
+rejects(fn()=>$verify->verify('dual-test-1','contraseña incorrecta','elections'),'Autorización dual rechaza contraseña incorrecta',403);
+check((int)$verify->verify('dual-test-1',$pass,'elections')['id']===$dualUsers[0],'Autorización dual verifica usuario sin cambiar la sesión');
+check((int)$verify->verify('dual-test-2',$pass,'elections')['id']===$dualUsers[1],'Administrador sin miembro ni COM puede autorizar con su cuenta');
+$fixture=dirname(__DIR__).'/storage/minuta-prueba-'.bin2hex(random_bytes(8)).'.png';
+$png=imagecreatetruecolor(2,2); imagepng($png,$fixture); imagedestroy($png);
+$GLOBALS['sirecUploadFixture']=$fixture;
+$minutes=new Minutes($runtime);
+$upload=['tmp_name'=>$fixture,'size'=>filesize($fixture),'error'=>UPLOAD_ERR_OK,'name'=>'prueba.png'];
+$minuteId=$minutes->upload($u,$se,$day,$upload);
+$storedMinute=$k->one('SELECT * FROM minutas_concilio WHERE id=?',[$minuteId]);
+check(is_file(Concilio\Storage::path($storedMinute['filename'])) && $storedMinute['sha256']===hash_file('sha256',Concilio\Storage::path($storedMinute['filename'])),'Carga de minuta guarda archivo privado y huella verificable');
+rejects(fn()=>$minutes->upload($u,$se,$day,$upload),'Sólo se admite una minuta vigente por día',409);
+unset($GLOBALS['sirecUploadFixture']); unlink($fixture);
+$same=['username_first'=>'dual-test-1','password_first'=>$pass,'username_second'=>'dual-test-1','password_second'=>$pass,'reason'=>'Corrección de prueba'];
+rejects(fn()=>$minutes->remove($u,$minuteId,$same),'Minuta exige dos administradores distintos',403);
+$different=$same; $different['username_second']='dual-test-2';
+$minutes->remove($u,$minuteId,$different);
+$minute=$k->one('SELECT * FROM minutas_concilio WHERE id=?',[$minuteId]);
+check($minute['retirado_el']!==null && (int)$minute['autorizado_por_1']===$dualUsers[0] && (int)$minute['autorizado_por_2']===$dualUsers[1],'Retirar minuta conserva las dos autorizaciones');
+check(is_file(Concilio\Storage::path($minute['filename'])),'Retirar minuta conserva el archivo para trazabilidad');
+unlink(Concilio\Storage::path($minute['filename']));
+rejects(fn()=>$minutes->remove($u,$minuteId,$different),'No se retira dos veces la misma minuta',409);
+$dualElection=$elect->create($u,$se,['position_id'=>$pos,'method'=>'majority']);
+$elect->candidate($u,$dualElection,['member_id'=>$sm[0],'bio'=>'Candidatura de prueba']);
+$elect->rules($u,$dualElection,$rules);
+$cid=(int)$k->one('SELECT id FROM candidates WHERE election_id=?',[$dualElection])['id'];
+$dualRound=$elect->open($u,$dualElection,[$cid]);
+$runtimeElection=new Concilio\Elections($runtime);
+rejects(fn()=>$runtimeElection->archiveTogether($u,$dualElection,$different),'No se archiva con dos claves una elección abierta',409);
+$elect->close($u,$dualRound);
+rejects(fn()=>$runtimeElection->archiveTogether($u,$dualElection,$same),'Archivo exige dos administradores distintos',403);
+$runtimeElection->archiveTogether($u,$dualElection,$different);
+check($k->one('SELECT status FROM elections WHERE id=?',[$dualElection])['status']==='archived' && $k->one('SELECT status FROM rounds WHERE id=?',[$dualRound])['status']==='closed','Archivo dual conserva la ronda cerrada');
+for ($attempt=0;$attempt<5;$attempt++) rejects(fn()=>$verify->verify('dual-test-1','incorrecta','registrations'),'Credencial incorrecta se rechaza',403);
+rejects(fn()=>$verify->verify('dual-test-1',$pass,'registrations'),'Cinco intentos bloquean temporalmente la autorización dual',429);

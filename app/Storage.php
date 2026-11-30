@@ -6,7 +6,7 @@ namespace Concilio;
 
 final class Storage
 {
-    public const CATEGORIES = ['fotografias','documentos/solicitudes','documentos/recomendaciones','documentos/adicionales','documentos/miembros','correos/adjuntos','comprobantes','identidad/logos','identidad/acreditaciones','fondos','otros','archivo','qr'];
+    public const CATEGORIES = ['fotografias','documentos/solicitudes','documentos/recomendaciones','documentos/adicionales','documentos/miembros','documentos/minutas','correos/adjuntos','comprobantes','identidad/logos','identidad/acreditaciones','fondos','otros','archivo','qr'];
     public static function directory(string $category = 'otros'): string
     {
         Kernel::require(in_array($category, self::CATEGORIES, true), 'Categoría de archivo inválida.');

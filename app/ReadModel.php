@@ -38,7 +38,7 @@ final class ReadModel
      'position_detail' => 'SELECT * FROM positions WHERE id=?',
      'position_list' => 'SELECT * FROM positions ORDER BY title',
      'position_picker' => 'SELECT id,title FROM positions WHERE active=1 ORDER BY title',
-     'election_list' => "SELECT e.*,p.title position_title FROM elections e JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? AND e.status<>'archived' ORDER BY e.id DESC",
+     'election_list' => "SELECT e.*,p.title position_title FROM elections e LEFT JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? AND e.status<>'archived' ORDER BY e.id DESC",
      'candidate_list' => 'SELECT c.*,m.com,m.grade,p.first_name,p.last_name,p.photo FROM candidates c JOIN members m ON m.id=c.member_id JOIN persons p ON p.id=m.person_id WHERE c.election_id=?',
      'round_list' => 'SELECT * FROM rounds WHERE election_id=? ORDER BY number DESC',
      'archive_requests' => 'SELECT id,requested_by,approved_by,reason FROM archive_approvals WHERE election_id=?',

@@ -222,6 +222,7 @@ try {
     require __DIR__.'/continuidad-scenarios.php';
     require __DIR__.'/access-scenarios.php';
     require __DIR__.'/screen-scenarios.php';
+    require __DIR__.'/dual-minutas-scenarios.php';
     require __DIR__.'/personal-scenarios.php';
     require __DIR__.'/code-scenarios.php';
     $prev = str_repeat('0', 64);

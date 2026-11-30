@@ -11,7 +11,7 @@ trait AccessViews
         $groups = [
           'Inicio' => [['dashboard','gauge-high','Vista general',null]],
           'Participantes' => [['registrations','clipboard-list','Conciliares','registrations'],['members','address-book','Miembros','members'],['personnel','user-group','Personal','national'],['guests','earth-americas','Invitados','national']],
-          'Operación del evento' => [['quorum','people-group','Mesa conciliar','quorum'],['seats','chair','Mesas y asientos','seats'],['scanner','qrcode','Asistencia y comidas','scan'],['reports','chart-column','Reportes','registrations']],
+          'Operación del evento' => [['quorum','people-group','Mesa conciliar','quorum'],['scanner','qrcode','Asistencia y comidas','scan'],['reports','chart-column','Reportes','registrations']],
           'Elecciones' => [['elections','check-to-slot','Procesos electorales','elections'],['positions','flag','Cargos','elections']],
           'Administración' => [['users','users-gear','Cuentas y permisos','users'],['settings','sliders','Ediciones y ajustes','settings'],['audit','shield-halved','Auditoría','settings']],
         ];
@@ -105,7 +105,7 @@ trait AccessViews
     {
         $this->start('Candidatos y resultados', 'Elige el proceso cuya proyección deseas abrir. Los resultados se muestran después del cierre autorizado.');
         $preview = $this->u && Auth::can($this->u, 'elections');
-        $items = $this->k->all("SELECT e.id,e.title,e.status,e.public_token,p.title position_title FROM elections e JOIN positions p ON p.id=e.position_id WHERE e.edition_id=?".($preview ? '' : ' AND e.public_enabled=1')." AND e.status<>'archived' ORDER BY e.id", [$this->edition]);
+        $items = $this->k->all("SELECT e.id,e.title,e.status,e.public_token,COALESCE(p.title,JSON_UNQUOTE(JSON_EXTRACT(e.rules,'$.subject')),'') position_title FROM elections e LEFT JOIN positions p ON p.id=e.position_id WHERE e.edition_id=?".($preview ? '' : ' AND e.public_enabled=1')." AND e.status<>'archived' ORDER BY e.id", [$this->edition]);
         echo '<section class="card projection-directory">';
         if (!$items) {
             echo '<p>No hay proyecciones públicas habilitadas para esta edición. Administración puede habilitarlas en Elecciones → abrir proceso → Reglas y publicación.</p>';

@@ -35,6 +35,7 @@ trait OctoberViews
         Auth::demand($this->u, 'registrations');
         $this->requireEvent();
         $this->start('Conciliares', 'Registro de participantes en esta edición del Concilio Ministerial.');
+        if (Auth::can($this->u, 'seats')) $this->link('seats', 'Administrar bloqueo de asientos', [], 'button secondary');
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" method="get" data-registrations-filter><input type="hidden" name="page" value="registrations"><input type="hidden" name="edition" value="'.$this->edition.'">';
         $this->field('q', 'Nombre o COM', $_GET['q'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos','ministro' => 'Ministro','diacono' => 'Diácono','obrero' => 'Obrero','misionero' => 'Misionero','invitado' => 'Invitado'], $_GET['grade'] ?? '');

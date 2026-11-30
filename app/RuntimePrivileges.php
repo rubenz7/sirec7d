@@ -28,6 +28,7 @@ final class RuntimePrivileges
                 'correos_evento' => 'SELECT,INSERT,UPDATE(estado,intentos,ultimo_error,enviado_el)',
                 'registration_documents' => 'SELECT,INSERT,UPDATE(approved,fecha_eliminacion,eliminado_por)',
                 'documentos_miembro' => 'SELECT,INSERT,UPDATE(fecha_eliminacion,eliminado_por)',
+                'minutas_concilio' => 'SELECT,INSERT,UPDATE(retirado_el,retirado_por,autorizado_por_1,autorizado_por_2)',
                 'papelera' => 'SELECT,INSERT,UPDATE(estado,resuelto_el,resuelto_por)',
                 'recuperaciones_acceso' => 'SELECT,INSERT,UPDATE(consumido_el)',
                 'codigos_acceso' => 'SELECT,INSERT,UPDATE(intentos,consumido_el)',

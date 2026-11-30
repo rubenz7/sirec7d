@@ -34,21 +34,29 @@ final class Elections
     {
         Auth::demand($u, 'elections');
         Kernel::require($u['district'] === null, 'Requiere alcance nacional.', 403);
-        $method = $d['method'] ?? '';
+        $processType = (string)($d['process_type'] ?? 'administradores');
+        Kernel::require(in_array($processType, ['administradores','general'], true), 'Tipo de proceso inválido.');
+        $method = $processType === 'general' ? 'ratification' : ($d['method'] ?? '');
         Kernel::require(in_array($method, ['majority','plurality','ratification'], true), 'Método inválido.');
         $event = (new Events($this->k))->edition($edition);
         Kernel::require($event['estado_evento'] !== 'cancelado', 'La edición está cancelada.');
         $settings = $event['settings'];
-        $d['title'] = $settings['election_process_name'] ?? ('Elección de Administradores '.substr($event['starts_on'], 0, 4));
+        $d['title'] = $processType === 'general' ? ($settings['general_process_name'] ?? ('Votación general '.substr($event['starts_on'], 0, 4))) : ($settings['election_process_name'] ?? ('Elección de Administradores '.substr($event['starts_on'], 0, 4)));
         $rules = ['approved' => false,'denominator' => 'cast','privacy' => 'identifiable','max_choices' => $method === 'plurality' ? (int)($settings['default_max_choices'] ?? 1) : 1,'seats' => 1,'total_winners' => 1,'district' => null,'attendance_date' => null,'threshold' => $settings['default_threshold'] ?? 'absolute','threshold_basis_points' => (int)round((float)($settings['default_threshold_percentage'] ?? 75) * 100),'tie' => 'runoff','ratification_scope' => 'slate'];
-        return $this->k->tx(function () use ($u, $edition, $d, $method, $rules) {
+        $rules['process_type'] = $processType;
+        if ($processType === 'general') {
+            $rules['subject'] = Kernel::text($d, 'subject', 190);
+            $rules['general_options'] = (string)($d['general_options'] ?? 'si_no');
+            Kernel::require(in_array($rules['general_options'], ['si_no','favor_contra'], true), 'Opciones de votación inválidas.');
+        }
+        return $this->k->tx(function () use ($u, $edition, $d, $method, $rules, $processType) {
             $positionId = (int)($d['position_id'] ?? 0);
-            $position = $this->k->one('SELECT id,title FROM positions WHERE id=? AND active=1 FOR UPDATE', [$positionId]);
-            Kernel::require($position !== null, 'Selecciona un cargo activo.');
-            if (preg_match('/sobreveedor.*(?:dto|distrito)/iu', $position['title'])) {
+            $position = $processType === 'general' ? null : $this->k->one('SELECT id,title FROM positions WHERE id=? AND active=1 FOR UPDATE', [$positionId]);
+            Kernel::require($processType === 'general' || $position !== null, 'Selecciona un cargo activo.');
+            if ($position && preg_match('/sobreveedor.*(?:dto|distrito)/iu', $position['title'])) {
                 Kernel::require(!$this->k->one("SELECT id FROM elections WHERE edition_id=? AND position_id=? AND status='closed' LIMIT 1", [$edition,$positionId]), 'Ya existe una elección cerrada para este cargo en la edición. Archiva la anterior con doble autorización antes de crear otra.', 409);
             }
-            $this->k->run('INSERT INTO elections(edition_id,position_id,title,method,rules,public_token,created_by) VALUES(?,?,?,?,?,?,?)', [$edition,(int)$d['position_id'],Kernel::text($d, 'title'),$method,Kernel::json($rules),bin2hex(random_bytes(24)),$u['id']]);
+            $this->k->run('INSERT INTO elections(edition_id,position_id,title,method,rules,public_token,created_by) VALUES(?,?,?,?,?,?,?)', [$edition,$processType === 'general' ? null : $positionId,Kernel::text($d, 'title'),$method,Kernel::json($rules),bin2hex(random_bytes(24)),$u['id']]);
             $id = $this->k->id();
             $this->k->audit((int)$u['id'], 'election.create', 'election:'.$id);
             return $id;
@@ -82,6 +90,8 @@ final class Elections
         $district = empty($d['district']) ? null : (int)$d['district'];
         Kernel::require($district === null || $district >= 1 && $district <= 7, 'Selecciona un distrito del 1 al 7.');
         $r = ['approved' => !empty($d['approved']),'approval_reference' => mb_substr(trim((string)($d['approval_reference'] ?? '')), 0, 500),'denominator' => $base,'privacy' => $privacy,'max_choices' => $max,'seats' => $seats,'district' => $district,'attendance_date' => $day,'threshold' => $threshold,'threshold_basis_points' => $percentBasis,'fixed_votes' => $fixed,'allow_abstain' => !empty($d['allow_abstain']),'tie' => 'no_declaration','ratification_scope' => $d['ratification_scope'] ?? 'person'];
+        $previousRules = json_decode($e['rules'], true) ?: [];
+        foreach (['process_type','subject','general_options'] as $key) if (isset($previousRules[$key])) $r[$key] = $previousRules[$key];
         Kernel::require(in_array($r['ratification_scope'], ['person','slate'], true), 'Modalidad de ratificación inválida.');
         $r['total_winners'] = $e['method'] === 'plurality' ? $seats : max(1, min(100, (int)($d['total_winners'] ?? 1)));
         $r['source_election'] = empty($d['source_election']) ? null : (int)$d['source_election'];
@@ -105,6 +115,7 @@ final class Elections
         $this->k->tx(function () use ($u, $id, $d) {
             $e = $this->k->one('SELECT * FROM elections WHERE id=? FOR UPDATE', [$id]);
             Kernel::require($e['status'] !== 'archived' && !$this->k->one("SELECT id FROM rounds WHERE election_id=? AND status='open'", [$id]), 'Candidaturas bloqueadas durante la ronda.');
+            Kernel::require((json_decode($e['rules'], true)['process_type'] ?? '') !== 'general', 'Las votaciones generales no usan candidaturas.');
             $cid = (int)($d['candidate_id'] ?? 0);
             if ($cid) {
                 $this->k->run('UPDATE candidates SET bio=?,active=? WHERE id=? AND election_id=?', [Kernel::text($d, 'bio', 10000),(int)!empty($d['active']),$cid,$id]);
@@ -160,7 +171,13 @@ final class Elections
             $rules['quorum_attendance'] = $quorumCount;
             $available = $this->k->all('SELECT c.id,c.member_id,c.bio,m.com,m.grade,p.first_name,p.last_name,p.photo,p.country,p.district FROM candidates c JOIN members m ON m.id=c.member_id JOIN persons p ON p.id=m.person_id WHERE c.election_id=? AND c.active=1 ORDER BY c.id', [$id]);
             $ids = array_values(array_unique(array_map('intval', $selected)));
-            Kernel::require(count($ids) > 0, 'Selecciona las candidaturas de esta ronda.');
+            $general = ($rules['process_type'] ?? '') === 'general';
+            if ($general) {
+                $lastResult = $this->k->one("SELECT result FROM rounds WHERE election_id=? AND status='closed' ORDER BY number DESC LIMIT 1", [$id]);
+                $previousOutcome = $lastResult ? (json_decode($lastResult['result'], true)['outcome'] ?? '') : '';
+                Kernel::require(!in_array($previousOutcome, ['ratified','rejected'], true), 'Esta consulta ya fue resuelta; crea otra si necesitas una nueva votación.', 409);
+            }
+            Kernel::require($general ? count($ids) === 0 : count($ids) > 0, $general ? 'La consulta general no admite candidaturas.' : 'Selecciona las candidaturas de esta ronda.');
             $candidates = array_values(array_filter($available, fn ($c) => in_array((int)$c['id'], $ids, true)));
             Kernel::require(count($candidates) === count($ids), 'Candidatura ajena o inactiva.');
             if (!empty($rules['source_election'])) {
@@ -180,8 +197,8 @@ final class Elections
             $awarded = array_map('intval', array_column($awards, 'candidate_id'));
             Kernel::require(count($awards) < (int)($rules['total_winners'] ?? 1), 'Ya se resolvieron todos los puestos de esta elección.');
             Kernel::require(!array_intersect($ids, $awarded), 'Una candidatura ya electa no participa de nuevo en el mismo proceso.');
-            Kernel::require($rules['max_choices'] <= count($candidates) && $rules['seats'] <= count($candidates), 'Puestos o selecciones exceden las candidaturas.');
-            if ($e['method'] === 'ratification' && $rules['ratification_scope'] === 'person') {
+            Kernel::require($general || $rules['max_choices'] <= count($candidates) && $rules['seats'] <= count($candidates), 'Puestos o selecciones exceden las candidaturas.');
+            if (!$general && $e['method'] === 'ratification' && $rules['ratification_scope'] === 'person') {
                 Kernel::require(count($candidates) === 1, 'La ratificación individual requiere una candidatura.');
             }
             $params = [$e['edition_id'],$rules['attendance_date']];
@@ -329,7 +346,10 @@ final class Elections
         $runoff = [];
         $remaining = 0;
         if ($rules['method'] === 'ratification') {
-            if ($yes >= $threshold) {
+            if ($yes >= $threshold && $no >= $threshold) {
+                $outcome = 'tie';
+                $tie = true;
+            } elseif ($yes >= $threshold) {
                 $winners = array_column($candidates, 'id');
                 $outcome = 'ratified';
             } elseif ($no >= $threshold) {
@@ -416,13 +436,18 @@ final class Elections
             unset($v['com'],$v['member_id'],$v['district'],$v['country']);
             $awards[] = $v;
         }$position = $this->k->one('SELECT title FROM positions WHERE id=?', [$e['position_id']]);
-        $out = ['id' => $id,'title' => $e['title'],'position_title' => $position['title'] ?? '','method' => $e['method'],'elected' => $awards,'round' => null];
+        $baseRules = json_decode($e['rules'], true) ?: [];
+        $out = ['id' => $id,'title' => $e['title'],'position_title' => $position['title'] ?? ($baseRules['subject'] ?? ''),'process_type' => $baseRules['process_type'] ?? 'administradores','general_options' => $baseRules['general_options'] ?? 'si_no','method' => $e['method'],'elected' => $awards,'round' => null];
         if (!$r) {
             $preview = $this->k->all('SELECT c.id,c.bio,p.first_name,p.last_name,p.photo,m.grade FROM candidates c JOIN members m ON m.id=c.member_id JOIN persons p ON p.id=m.person_id WHERE c.election_id=? AND c.active=1 ORDER BY c.id', [$id]);
             $out['round'] = ['id' => 0,'number' => 0,'status' => 'presentation','closes_at' => null,'candidates' => $preview,'eligible' => 0,'voted' => 0,'can_vote' => false,'has_voted' => false,'max_choices' => 0,'allow_null' => false,'allow_abstain' => false,'privacy' => 'identifiable','snapshot_hash' => null,'result' => null];
             return $out;
         }
         $rules = json_decode($r['rules_snapshot'], true);
+        if (($rules['process_type'] ?? '') === 'general') {
+            $out['position_title'] = $rules['subject'];
+            $out['general_options'] = $rules['general_options'] ?? 'si_no';
+        }
         $c = json_decode($r['candidates_snapshot'], true);
         foreach ($c as &$candidate) {
             unset($candidate['member_id'],$candidate['com'],$candidate['country'],$candidate['district']);
@@ -480,6 +505,31 @@ final class Elections
             $this->k->run("UPDATE elections SET status='archived',public_enabled=0 WHERE id=?", [$id]);
             $this->k->audit((int)$u['id'], 'archive.approve', 'election:'.$id, ['approval' => $approval,'reason' => $reason]);
             return $approval;
+        });
+    }
+    public function archiveTogether(array $u, int $id, #[\SensitiveParameter] array $data): void
+    {
+        $this->access($u, $id);
+        $reason = trim((string)($data['reason'] ?? ''));
+        Kernel::require($reason !== '' && mb_strlen($reason) <= 500, 'Documenta el motivo (máximo 500 caracteres).');
+        $verifier = new DualAuthorization($this->k);
+        $first = $verifier->verify((string)($data['username_first'] ?? ''), (string)($data['password_first'] ?? ''), 'elections');
+        $second = $verifier->verify((string)($data['username_second'] ?? ''), (string)($data['password_second'] ?? ''), 'elections');
+        Kernel::require((int)$first['id'] !== (int)$second['id'], 'Se requieren dos administradores distintos.', 403);
+        $this->expire();
+        $this->k->tx(function () use ($u, $id, $reason, $first, $second) {
+            $e = $this->k->one('SELECT * FROM elections WHERE id=? FOR UPDATE', [$id]);
+            Kernel::require($e !== null && $e['status'] === 'closed' && !$this->k->one("SELECT id FROM rounds WHERE election_id=? AND status='open' FOR UPDATE", [$id]), 'Sólo se puede archivar una elección cerrada.', 409);
+            $ids = [(int)$first['id'],(int)$second['id']]; sort($ids);
+            foreach ($ids as $accountId) {
+                $a = $this->k->one('SELECT * FROM accounts WHERE id=? FOR UPDATE', [$accountId]);
+                $verified = $accountId === (int)$first['id'] ? $first : $second;
+                Kernel::require($a && $a['active'] && !$a['must_reset'] && $a['district'] === null && Auth::can($a, 'elections') && hash_equals($verified['password_hash'], $a['password_hash']), 'La autorización cambió. Vuelve a verificar las credenciales.', 409);
+            }
+            $this->k->run('INSERT INTO archive_approvals(election_id,requested_by,approved_by,reason,approved_at) VALUES(?,?,?,?,UTC_TIMESTAMP())', [$id,$first['id'],$second['id'],$reason]);
+            $approval = $this->k->id();
+            $this->k->run("UPDATE elections SET status='archived',public_enabled=0 WHERE id=?", [$id]);
+            $this->k->audit((int)$u['id'], 'archive.dual', 'election:'.$id, ['approval'=>$approval,'first'=>(int)$first['id'],'second'=>(int)$second['id'],'reason'=>$reason]);
         });
     }
 }

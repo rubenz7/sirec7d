@@ -403,7 +403,7 @@ function draw(s) {
   });
   screen.append(grid);
   if (r.result && s.method === "ratification")
-    screen.append(el("p", "Sí: " + r.result.yes + " · No: " + r.result.no));
+    screen.append(el("p", (s.general_options === "favor_contra" ? "A favor: " : "Sí: ") + r.result.yes + (s.general_options === "favor_contra" ? " · En contra: " : " · No: ") + r.result.no));
   if (r.has_voted) {
     savePendingVote(null);
     screen.append(
@@ -418,8 +418,8 @@ function draw(s) {
     const options =
       s.method === "ratification"
         ? [
-            ["yes", "Sí, ratificar"],
-            ["no", "No ratificar"],
+            ["yes", s.process_type === "general" ? (s.general_options === "favor_contra" ? "A favor" : "Sí") : "Sí, ratificar"],
+            ["no", s.process_type === "general" ? (s.general_options === "favor_contra" ? "En contra" : "No") : "No ratificar"],
           ]
         : [["valid", "Votar candidaturas seleccionadas"]];
     if (r.allow_abstain) options.push(["abstain", "Abstención"]);

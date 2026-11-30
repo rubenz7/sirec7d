@@ -85,6 +85,12 @@ final class Controller
             case 'voter_restriction':
                 $this->elections->restrictVoter($u, $id, !empty($d['restricted']), (string)($d['reason'] ?? ''));
                 return ['page'=>'registration','id'=>$id,'edition'=>$ed,'message'=>'Restricción de voto actualizada para futuras rondas.'];
+            case 'minutes_upload':
+                (new Minutes($this->k))->upload($u, $ed, (string)($d['minute_date'] ?? ''), (array)($d['minute_file'] ?? []));
+                return ['page'=>'reports','edition'=>$ed,'message'=>'Minuta guardada.'];
+            case 'minutes_remove':
+                (new Minutes($this->k))->remove($u, $id, $d);
+                return ['page'=>'reports','edition'=>$ed,'message'=>'Minuta retirada con dos autorizaciones; se conserva su historial.'];
             case 'screen_command':
                 $change = (new ScreenDisplay($this->k))->command($u, $ed, $id, (string)($d['mode'] ?? ''), isset($d['candidate_id']) ? (int)$d['candidate_id'] : null, isset($d['revision']) ? (int)$d['revision'] : null);
                 return $change + ['message' => 'Pantalla actualizada.'];
@@ -238,6 +244,8 @@ final class Controller
                 return $this->elections->vote($u, (int)$d['round_id'], (string)($d['kind'] ?? ''), (array)($d['choices'] ?? []), (string)($d['request_key'] ?? ''));
             case 'archive':$this->elections->archive($u, $id, (string)($d['password'] ?? ''), (string)($d['reason'] ?? ''), empty($d['approval_id']) ? null : (int)$d['approval_id']);
                 break;
+            case 'archive_together':$this->elections->archiveTogether($u, $id, $d);
+                return ['page'=>'elections','edition'=>$ed,'message'=>'Elección archivada con dos autorizaciones; se conserva la trazabilidad.'];
             default:throw new Problem('Acción desconocida.', 404);
         }
         return ['page' => $d['return_page'] ?? 'dashboard','id' => $id,'edition' => $ed,'message' => 'Cambios guardados.'];

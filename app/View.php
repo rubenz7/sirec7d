@@ -57,12 +57,12 @@ final class View
     {
         $s = $this->event['settings'] ?? [];
         if (!$this->u && !in_array($_GET['page'] ?? '', ['projection','presentations'], true)) {
-            echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>SIREC 7D · Acceso</title><link rel="stylesheet" href="assets/app.css?v=20261127-2"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><script src="assets/app.js?v=20261113-1" defer></script><script src="assets/admin-ux.js?v=20261127-2" defer></script><script src="assets/revision-20261026.js?v=20261127-2" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=7" defer></script></head><body class="login-page"><div class="shell"><div class="workspace"><main><header class="login-brand"><div class="system-logo-window"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D · Sistema de Registro y Elecciones del Concilio"></div></header>';
+            echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>SIREC 7D · Acceso</title><link rel="stylesheet" href="assets/app.css?v=20261127-2"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><script src="assets/app.js?v=20261127-3" defer></script><script src="assets/admin-ux.js?v=20261129-1" defer></script><script src="assets/revision-20261026.js?v=20261127-2" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="login-page"><div class="shell"><div class="workspace"><main><header class="login-brand"><div class="system-logo-window"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D · Sistema de Registro y Elecciones del Concilio"></div></header>';
             return;
         }
         $title = self::e($title);
         $brand = $this->event['title'] ?? 'Concilio Ministerial';
-        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>'.$title.' · SIREC 7D</title><link rel="stylesheet" href="assets/app.css?v=20261127-2"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><link rel="stylesheet" href="?page=theme&amp;edition='.$this->edition.'"><script src="assets/zxing.min.js" defer></script><script src="assets/app.js?v=20261113-1" defer></script><script src="assets/admin-ux.js?v=20261127-2" defer></script><script src="assets/revision-20261026.js?v=20261127-2" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=7" defer></script></head><body class="'.(in_array($_GET['page'] ?? '', ['projection','presentation','participation','presentations'], true) ? 'projection-mode ' : '').(($_GET['page'] ?? '') === 'participation' ? 'participation-mode' : '').'"><div class="shell"><aside class="sidebar"><a class="brand" href="?page=home"><img src="assets/images/logos/institucion.png" alt="Iglesia de Dios"><span>SIREC 7D<small>Sistema de Registro y Elecciones del Concilio Ministerial</small></span></a><div class="nav-caption">PLATAFORMA INSTITUCIONAL</div><button type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="sidebar-navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i> Menú</button><nav id="sidebar-navigation" aria-label="Navegación principal">';
+        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>'.$title.' · SIREC 7D</title><link rel="stylesheet" href="assets/app.css?v=20261127-2"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><link rel="stylesheet" href="?page=theme&amp;edition='.$this->edition.'"><script src="assets/zxing.min.js" defer></script><script src="assets/app.js?v=20261127-3" defer></script><script src="assets/admin-ux.js?v=20261129-1" defer></script><script src="assets/revision-20261026.js?v=20261127-2" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="'.(in_array($_GET['page'] ?? '', ['projection','presentation','participation','presentations'], true) ? 'projection-mode ' : '').(($_GET['page'] ?? '') === 'participation' ? 'participation-mode' : '').'"><div class="shell"><aside class="sidebar"><a class="brand" href="?page=home"><img src="assets/images/logos/institucion.png" alt="Iglesia de Dios"><span>SIREC 7D<small>Sistema de Registro y Elecciones del Concilio Ministerial</small></span></a><div class="nav-caption">PLATAFORMA INSTITUCIONAL</div><button type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="sidebar-navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i> Menú</button><nav id="sidebar-navigation" aria-label="Navegación principal">';
         $this->platformNavigation();
         echo '</nav><div class="sidebar-bottom"><span class="status-dot"></span> Historial por edición<small>Una plataforma. Cada encuentro.</small></div></aside><div class="workspace"><header class="topbar"><a class="top-system-logo system-logo-window" href="?page=dashboard"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D"></a><div class="top-actions">';
         if ($this->u) {
@@ -221,6 +221,28 @@ final class View
         $this->requireEvent();
         $data = (new Reports($this->k))->data($this->u, $this->edition, $_GET);
         $this->start('Reportes', 'Filtros por día, listado completo y descargas con encabezado institucional.');
+        if ($this->u['district'] === null && in_array($this->u['role'], ['admin','superadmin'], true)) {
+            echo '<section class="card"><h2>Minutas del concilio</h2><p>Una minuta por día del evento. Para sustituirla, dos administradores nacionales autorizan primero su retiro.</p>';
+            if ((new DualAuthorization($this->k))->eligibleCount('registrations') < 2) echo '<p class="notice warning">Para retirar una minuta se requieren dos cuentas administrativas nacionales, activas, con usuario propio, con permiso de inscripción y contraseña personal vigente.</p>';
+            $this->form('minutes_upload', 'reports');
+            $this->field('minute_date', 'Fecha de la minuta', $this->event['starts_on'], 'date', true);
+            $this->field('minute_file', 'Archivo de la minuta (PDF o imagen, menos de 5 MB)', '', 'file', true);
+            $this->submit('Cargar minuta');
+            $minuteRows = $this->k->all('SELECT * FROM minutas_concilio WHERE edicion_id=? AND retirado_el IS NULL ORDER BY fecha', [$this->edition]);
+            foreach ($minuteRows as $minute) {
+                echo '<div class="row-actions"><strong>'.self::e($minute['fecha']).'</strong><a class="button secondary" target="_blank" rel="noopener" href="?page=file&amp;name='.self::e($minute['filename']).'">Abrir minuta</a><button type="button" class="secondary" data-open-dialog="minute-remove-'.$minute['id'].'">Retirar minuta</button></div>';
+                echo '<dialog id="minute-remove-'.$minute['id'].'" class="operation-dialog"><h2>Retirar minuta del '.self::e($minute['fecha']).'</h2><p>Dos administradores distintos deben autorizar el retiro.</p>';
+                $this->form('minutes_remove', 'reports', ['id'=>$minute['id']]);
+                $this->field('reason', 'Motivo', '', 'textarea', true);
+                $this->field('username_first', 'Usuario del primer administrador', '', 'text', true);
+                $this->field('password_first', 'Contraseña del primer administrador', '', 'password', true);
+                $this->field('username_second', 'Usuario del segundo administrador', '', 'text', true);
+                $this->field('password_second', 'Contraseña del segundo administrador', '', 'password', true);
+                echo '<div class="form-actions"><button type="submit">Retirar minuta</button><button type="button" class="secondary" data-close-dialog>Cancelar</button></div></form></dialog>';
+            }
+            if (!$minuteRows) echo '<p class="muted">No hay minutas cargadas para esta edición.</p>';
+            echo '</section>';
+        }
         echo '<section class="card"><form method="get" class="form-grid"><input type="hidden" name="page" value="reports"><input type="hidden" name="edition" value="'.$this->edition.'">';
         $this->select('report', 'Tipo de reporte', Reports::TYPES, $_GET['report'] ?? 'registrations');
         $this->select('period', 'Consulta', ['day' => 'Un día','range' => 'Un período'], $_GET['period'] ?? 'day');
@@ -489,6 +511,7 @@ final class View
         $this->select('presentation_all_style', 'Vista de todos los candidatos', ['1'=>'Cuadrícula','2'=>'Tarjetas horizontales','3'=>'Retratos compactos'], $s['presentation_all_style'] ?? '1');
         $this->select('presentation_single_style', 'Vista de candidato individual', ['1'=>'Fotografía a la izquierda','2'=>'Fotografía a la derecha','3'=>'Presentación centrada'], $s['presentation_single_style'] ?? '1');
         $this->field('background_image', 'Fondo del recinto (opcional)', '', 'file');
+        if (!$new) echo '<div class="full" data-settings-seat-link><a class="button secondary" href="'.self::e($this->url('seats')).'">'.Icons::html('chair').' Abrir editor de mesas y asientos</a></div>';
         foreach (Layout::ranges($s) as $grade => $range) {
             $this->field('range_'.$grade.'_from', Layout::GRADES[$grade].' · Desde', $range['from'], 'number');
             $this->field('range_'.$grade.'_to', Layout::GRADES[$grade].' · Hasta', $range['to'], 'number');
@@ -511,6 +534,7 @@ final class View
             $this->check($f, $l, (bool)($e[$f] ?? $s[$f] ?? false));
         }
         $this->field('default_max_choices', 'Elecciones: selecciones por defecto en pluralidad', $s['default_max_choices'] ?? 1, 'number');
+        $this->field('general_process_name', 'Elecciones: nombre de las votaciones generales', $s['general_process_name'] ?? ('Votación general '.substr($e['starts_on'] ?? date('Y-m-d'), 0, 4)));
         $this->select('default_threshold', 'Elecciones: umbral predeterminado', ['absolute'=>'Mayoría absoluta','two_thirds'=>'Dos tercios','three_quarters'=>'75 %','percentage'=>'Porcentaje personalizado'], $s['default_threshold'] ?? 'absolute');
         $this->field('default_threshold_percentage', 'Elecciones: porcentaje predeterminado', $s['default_threshold_percentage'] ?? 75, 'number');
         $this->field('duration_seconds', 'Tiempo de votación (segundos)', $s['duration_seconds'] ?? 300, 'number');
@@ -757,9 +781,12 @@ final class View
         echo '<button type="button" class="secondary" data-new-election-screen="'.$this->edition.'">Iniciar nueva elección · logo del evento</button>';
         echo '<p class="muted">Prepara la pantalla con el logo; después crea o selecciona la siguiente elección. Las rondas y los resultados anteriores se conservan.</p>';
         echo '<section class="card"><h2>Crear elección</h2>';
-        $this->form('election', 'elections');
+        $this->form('election', 'elections', ['general_title_preview'=>$this->event['settings']['general_process_name'] ?? ('Votación general '.substr($this->event['starts_on'], 0, 4)),'admin_title_preview'=>$this->event['settings']['election_process_name'] ?? ('Elección de Administradores '.substr($this->event['starts_on'], 0, 4))]);
+        $this->select('process_type', 'Tipo de proceso', ['administradores'=>'Elección de administradores','general'=>'Votación general'], 'administradores');
+        $this->field('subject', 'Asunto o propuesta de la votación general');
+        $this->select('general_options', 'Opciones de la votación general', ['si_no'=>'Sí / No','favor_contra'=>'A favor / En contra']);
         $this->field('title', 'Nombre del proceso', $this->event['settings']['election_process_name'] ?? ('Elección de Administradores '.substr($this->event['starts_on'], 0, 4)));
-        echo '<p class="full muted">El nombre común se configura en Ajustes → Elecciones. El cargo distingue cada elección.</p>';
+        echo '<p class="full muted">El nombre común se configura en Ajustes → Elecciones. El cargo o el asunto distingue cada proceso.</p>';
         $positions = [];
         foreach ($this->reads->all('position_picker') as $p) {
             $positions[$p['id']] = $p['title'];
@@ -769,7 +796,8 @@ final class View
         echo '</section><section class="card">';
         $rows = [];
         foreach ($this->reads->all('election_list', [$this->edition]) as $e) {
-            $rows[] = [self::e($e['title'].' · '.($e['position_title'] ?? '')),self::status($e['method']),'<span class="tag '.($e['status'] === 'closed' ? 'election-closed' : '').'">'.self::status($e['status']).'</span>','<a href="'.self::e($this->url('election', ['id' => $e['id']])).'">Administrar →</a>'];
+            $erules = json_decode($e['rules'], true) ?: [];
+            $rows[] = [self::e($e['title'].' · '.($e['position_title'] ?? $erules['subject'] ?? '')),self::status($e['method']),'<span class="tag '.($e['status'] === 'closed' ? 'election-closed' : '').'">'.self::status($e['status']).'</span>','<a href="'.self::e($this->url('election', ['id' => $e['id']])).'">Administrar →</a>'];
         }$this->table(['Proceso','Método','Estado','Acción'], $rows);
         echo '</section>';
         $this->end();
@@ -809,7 +837,10 @@ final class View
         $this->check('approved', 'Confirmo que las reglas fueron aprobadas', (bool)$r['approved']);
         $this->check('public_enabled', 'Autorizar proyección pública', (bool)$e['public_enabled']);
         $this->submit('Guardar reglas');
-        echo '</section><section class="card"><h2>Candidaturas</h2>';
+        $general = ($r['process_type'] ?? '') === 'general';
+        echo '</section>';
+        if (!$general) {
+        echo '<section class="card"><h2>Candidaturas</h2>';
         $this->form('candidate', 'election', ['id' => $id]);
         $this->memberSelect();
         $this->field('bio', 'Reseña o currículum', '', 'textarea', true);
@@ -828,7 +859,12 @@ final class View
                 $this->submit('Eliminar candidatura agregada por error');
             }
             echo '</details>';
-        }echo '</section><section class="card"><h2>Iniciar elección / siguiente ronda</h2><p>Selecciona expresamente quiénes participan en esta ronda. El sistema no inventa eliminatorias ni resuelve empates por orden alfabético.</p>';
+        }echo '</section>';
+        } else {
+            $candidates = [];
+            echo '<section class="card"><h2>Asunto sometido a votación</h2><p>'.self::e($r['subject'] ?? '').'</p><p>Opciones: '.self::e(($r['general_options'] ?? '') === 'favor_contra' ? 'A favor / En contra' : 'Sí / No').'.</p></section>';
+        }
+        echo '<section class="card"><h2>Iniciar elección / siguiente ronda</h2><p>'.($general ? 'Se abrirá la votación sobre el asunto indicado.' : 'Selecciona expresamente quiénes participan en esta ronda. El sistema no inventa eliminatorias ni resuelve empates por orden alfabético.').'</p>';
         $this->form('open', 'election', ['id' => $id]);
         foreach ($candidates as $ca) {
             if ($ca['active']) {
@@ -860,12 +896,18 @@ final class View
             } else {
                 $this->electionResult($round);
             }echo '</details>';
-        }echo '</section><section class="card"><h2>Archivar elección</h2><p>Sólo se puede archivar una elección cerrada. Dos administradores distintos confirman desde sus propias sesiones con su contraseña. Los votos y resultados se conservan para auditoría.</p>';
-        $this->form('archive', 'election', ['id' => $id]);
-        $this->field('reason', 'Motivo', '', 'textarea', true);
-        $this->field('password', 'Tu contraseña', '', 'password', true);
-        $this->field('approval_id', 'ID de solicitud a autorizar (vacío = crear solicitud)', '', 'number');
-        $this->submit('Solicitar / autorizar archivo');
+        }echo '</section><section class="card"><h2>Archivar elección</h2><p>Sólo se puede archivar una elección cerrada. Dos administradores nacionales con permiso de elecciones autorizan con su COM y contraseña; los votos y resultados se conservan.</p>';
+        if ((new DualAuthorization($this->k))->eligibleCount('elections') < 2) echo '<p class="notice warning">Se necesitan dos cuentas administrativas nacionales, activas, con usuario propio, con permiso de elecciones y contraseña personal vigente.</p>';
+        if ($e['status'] === 'closed') {
+            echo '<button type="button" class="secondary" data-open-dialog="archive-dual">Archivar con dos autorizaciones</button><dialog id="archive-dual" class="operation-dialog"><h2>Autorización de archivo</h2>';
+            $this->form('archive_together', 'election', ['id'=>$id]);
+            $this->field('reason', 'Motivo', '', 'textarea', true);
+            $this->field('username_first', 'Usuario del primer administrador', '', 'text', true);
+            $this->field('password_first', 'Contraseña del primer administrador', '', 'password', true);
+            $this->field('username_second', 'Usuario del segundo administrador', '', 'text', true);
+            $this->field('password_second', 'Contraseña del segundo administrador', '', 'password', true);
+            echo '<div class="form-actions"><button type="submit">Archivar elección</button><button type="button" class="secondary" data-close-dialog>Cancelar</button></div></form></dialog>';
+        } else echo '<p class="muted">Cierra la elección antes de solicitar su archivo.</p>';
         $rows = [];
         foreach ($this->reads->all('archive_requests', [$id]) as $a) {
             $rows[] = array_map(self::e(...), array_values($a));

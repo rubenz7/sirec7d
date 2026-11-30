@@ -105,11 +105,22 @@ try {
             echo Kernel::json($k->all("SELECT m.id,m.com,m.grade,p.first_name,p.last_name,p.district,EXISTS(SELECT 1 FROM registrations r WHERE r.person_id=m.person_id AND r.edition_id=?) inscrito_edicion FROM members m JOIN persons p ON p.id=m.person_id WHERE m.active=1 AND p.tipo_persona='miembro'".$scope." AND (m.com LIKE ? OR CONCAT_WS(' ',p.first_name,p.last_name) LIKE ?) ORDER BY p.last_name LIMIT 20", array_merge([$edition], $params, ['%'.$q.'%','%'.$q.'%'])));
             exit;
         }
+        if ($api === 'archive_admin') {
+            $capability = ($_GET['purpose'] ?? '') === 'minutes' ? 'registrations' : 'elections';
+            Auth::demand($user, $capability);
+            Kernel::require($user['district'] === null, 'Requiere alcance nacional.', 403);
+            $username = trim((string)($_GET['username'] ?? ''));
+            Kernel::require($username !== '' && mb_strlen($username) <= 100, 'Usuario inválido.');
+            $account = $k->one("SELECT a.*,p.first_name,p.last_name FROM accounts a LEFT JOIN persons p ON p.id=a.person_id WHERE a.username=? AND a.active=1 AND a.fecha_eliminacion IS NULL AND a.must_reset=0 AND a.role IN ('admin','superadmin')", [$username]);
+            $name = $account && $account['district'] === null && Auth::can($account, $capability) ? (trim(($account['first_name'] ?? '').' '.($account['last_name'] ?? '')) ?: $account['username']) : '';
+            echo Kernel::json(['name'=>$name]);
+            exit;
+        }
         if ($api === 'elections') {
             $ed = (int)($_GET['edition'] ?? 0);
             $controller->events->requireCurrent($user, $ed);
             $controller->elections->expire();
-            echo Kernel::json($k->all("SELECT e.id,CONCAT(e.title,' · ',p.title) title,e.method,e.status FROM elections e JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? AND e.status='active' AND EXISTS (SELECT 1 FROM rounds r WHERE r.election_id=e.id AND r.status='open' AND r.closes_at>UTC_TIMESTAMP()) ORDER BY e.id DESC", [$ed]));
+            echo Kernel::json($k->all("SELECT e.id,CONCAT(e.title,' · ',COALESCE(p.title,JSON_UNQUOTE(JSON_EXTRACT(e.rules,'$.subject')),'')) title,e.method,e.status FROM elections e LEFT JOIN positions p ON p.id=e.position_id WHERE e.edition_id=? AND e.status='active' AND EXISTS (SELECT 1 FROM rounds r WHERE r.election_id=e.id AND r.status='open' AND r.closes_at>UTC_TIMESTAMP()) ORDER BY e.id DESC", [$ed]));
             exit;
         }
         if ($api === 'state') {
@@ -254,9 +265,13 @@ try {
             $payment = $k->one('SELECT registration_id FROM payments WHERE receipt=? AND fecha_eliminacion IS NULL', [$name]);
             $doc = $k->one('SELECT registration_id FROM registration_documents WHERE filename=? AND fecha_eliminacion IS NULL', [$name]);
             $memberDoc=$k->one('SELECT miembro_id FROM documentos_miembro WHERE archivo=? AND fecha_eliminacion IS NULL',[$name]);
+            $minute=$k->one('SELECT id FROM minutas_concilio WHERE archivo=? AND retirado_el IS NULL',[$name]);
             if ($payment || $doc) {
                 Kernel::require($user['role'] === 'user' || Auth::can($user, 'registrations') || Auth::can($user, 'payments'), 'No tienes permiso para documentos de inscripción.', 403);
                 $controller->registry->accessible($user, (int)($payment['registration_id'] ?? $doc['registration_id']));
+            } elseif ($minute) {
+                Auth::demand($user, 'registrations');
+                Kernel::require($user['district'] === null && in_array($user['role'], ['admin','superadmin'], true), 'Minuta restringida a administración nacional.', 403);
             } elseif ($memberDoc) {
                 (new Concilio\MemberDocuments($k))->member($user,(int)$memberDoc['member_id']);
             } elseif ($p) {
@@ -307,7 +322,7 @@ try {
         (new View($controller, null))->render('login');
     } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && ($user||in_array($data['action']??'',['recover_request','recover_complete'],true)) && !empty($data['return_page'])) {
         $_SESSION['form_error'] = $message;
-        $_SESSION['failed_values'] = array_diff_key($data, array_flip(['password','password_confirm','temporary_password','current','operator_password','smtp_password','csrf']));
+        $_SESSION['failed_values'] = array_diff_key($data, array_flip(['password','password_first','password_second','password_confirm','temporary_password','current','operator_password','smtp_password','csrf']));
         $_GET['id'] = $data['id'] ?? 0;
         $_GET['page'] = (string)$data['return_page'];
         $_GET['edition'] = $data['edition'] ?? 0;
