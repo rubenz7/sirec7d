@@ -16,7 +16,7 @@ final class MemberProfile
         'fecha_diacono' => ['Fecha nombramiento diácono','date'],'oficiante_diacono' => ['Oficiante nombramiento diácono','text'],'certificado_diacono' => ['No. certificado diácono','text'],
         'fecha_ministro' => ['Fecha nombramiento ministro','date'],'oficiante_ministro' => ['Oficiante nombramiento ministro','text'],'certificado_ministro' => ['No. certificado ministro','text'],
         'fecha_misionero' => ['Fecha nombramiento misionero','date'],'certificado_misionero' => ['No. certificado misionero','text'],
-        'estatus' => ['Estatus',['Dedicado','Medio tiempo','Voluntario','Activo NO pastor','Pensionado','Permiso','Receso','Suspendido','Destituido','Misionero','BAJA']],
+        'estatus' => ['Estatus',['Dedicado','Medio tiempo','Voluntario','Encargado','Activo NO pastor','Pensionado','Permiso','Receso','Suspendido','Destituido','Misionero','BAJA']],
         'finado' => ['Finado','bool'],'fecha_fallecimiento' => ['Fecha de fallecimiento','date'],
         'numero_iglesia' => ['Número de iglesia que pastorea','text'],'nombre_iglesia' => ['Nombre de iglesia / templo','text'],'iglesia_asiste' => ['Iglesia a que asiste','text'],
         'grado_estudios' => ['Grado de estudios',['Ninguno','Primaria','Secundaria','Bachillerato','Licenciatura','Maestría','Posgrado']],
