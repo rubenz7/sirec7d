@@ -42,7 +42,9 @@ trait ProfileViews
             echo '<p class="muted">No hay documentos cargados.</p>';
         }foreach ($documents as $d) {
             echo '<p><a class="button secondary" href="?page=file&amp;name='.self::e($d['filename']).'" target="_blank" rel="noopener">'.Icons::html('eye').' '.self::e($d['nombre']).'</a></p>';
-        }echo '</section></div>';
+        }echo '</section>';
+        $this->pastoralDetails($id);
+        echo '</div>';
         $this->link('members', 'Volver al directorio');
         $this->end();
     }

@@ -19,7 +19,7 @@ final class RegistrationSearch
         $grade = (string)($d['grade'] ?? '');
         if ($grade === 'invitado') {
             $where .= ' AND '.$guest;
-        } elseif (in_array($grade, ['ministro','diacono','obrero','misionero'], true)) {
+        } elseif (isset((new PastoralDirectory($this->k))->grades(true)[$grade])) {
             $where .= ' AND r.grade=? AND NOT '.$guest;
             $params[] = $grade;
         }

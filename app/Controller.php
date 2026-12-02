@@ -79,6 +79,16 @@ final class Controller
         $ed = (int)($d['edition'] ?? 0);
         $id = (int)($d['id'] ?? 0);
         switch ($action) {
+            case 'grade_save': case 'grade_toggle': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle':
+                $saved = (new PastoralDirectory($this->k))->save($u,$action,$d);
+                $page = str_starts_with($action,'grade_') ? 'grades' : 'churches';
+                return ['page'=>$page,'edition'=>$ed,'id'=>$action==='church_toggle' ? 0 : $saved,'message'=>'Cambios guardados.'];
+            case 'pastoral_save':
+                (new PastoralDirectory($this->k))->saveProfile($u,$id,$d);
+                return ['page'=>'member_view','edition'=>$ed,'id'=>$id,'message'=>'Datos pastorales guardados.'];
+            case 'pastoral_experience':
+                (new PastoralDirectory($this->k))->saveExperience($u,$id,$d);
+                return ['page'=>'member_view','edition'=>$ed,'id'=>$id,'message'=>'Experiencia pastoral guardada.'];
             case 'smtp_test':
                 (new SmtpTest($this->k))->send($u, $ed, (string)($d['recipient'] ?? ''));
                 return ['message' => 'El servidor SMTP aceptó el correo de prueba. Revisa la bandeja de entrada y el correo no deseado.'];

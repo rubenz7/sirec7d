@@ -303,7 +303,7 @@ async function refreshDirectory(page = directoryPage) {
       for (const text of [
         member.com,
         member.first_name + " " + member.last_name,
-        member.grade,
+        member.grade_label ?? member.grade,
         member.district ?? "Invitado",
         member.email || "—",
         member.consecutivo ?? "—",

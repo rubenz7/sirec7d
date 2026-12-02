@@ -36,6 +36,8 @@ final class RuntimePrivileges
                 'account_tokens' => 'SELECT,INSERT,UPDATE(consumed_at)',
                 'archive_approvals' => 'SELECT,INSERT,UPDATE(approved_by,approved_at)',
                 'schema_migrations' => 'SELECT',
+                'importaciones_directorio' => 'SELECT',
+                'conflictos_migracion_directorio' => 'SELECT,UPDATE(resuelto_el)',
                 default => 'SELECT,INSERT,UPDATE,DELETE'
             };
             if ($logical !== $table) {

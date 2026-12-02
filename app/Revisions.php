@@ -138,7 +138,9 @@ final class Revisions
         $order = $orders[$sort] ?? 'p.created_at';
         $direction = strtolower((string)($d['direction'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
         $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT 25 OFFSET '.$offset, $params);
+        $gradeLabels = (new PastoralDirectory($this->k))->grades(true);
         foreach ($rows as &$row) {
+            $row['grade_label'] = $gradeLabels[$row['grade']] ?? $row['grade'];
             $row['has_qr'] = Badges::exists($row['com']);
         }unset($row);
         return ['rows' => $rows,'total' => $total,'page' => $page,'pages' => max(1, (int)ceil($total / 25))];

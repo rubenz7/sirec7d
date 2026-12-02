@@ -1053,3 +1053,9 @@ button:hover,
 .election-closed{background:#e9f3ea!important;color:#276443!important;border:1px solid #95c6a6!important}
 
 .participant-clock{padding:12px 16px;background:#102d4d;color:white;border-radius:10px;font-size:1.1rem;font-weight:750;text-align:center}
+
+.directory-source {
+  max-width: 55ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

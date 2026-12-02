@@ -16,9 +16,10 @@ final class Registry
         $hasProfile = array_key_exists('apellido_paterno', $d);
         $profile = $hasProfile ? MemberProfile::validate($d, !$id) : null;
         if ($hasProfile) {
-            $d['last_name'] = trim(($profile['apellido_paterno'] ?? '').' '.($profile['apellido_materno'] ?? ''));
+            $surname = trim(($profile['apellido_paterno'] ?? '').' '.($profile['apellido_materno'] ?? ''));
+            if ($surname !== '' || !$id) $d['last_name'] = $surname;
         }
-        $old = $id ? $this->k->one('SELECT m.*,p.district FROM members m JOIN persons p ON p.id=m.person_id WHERE m.id=?', [$id]) : null;
+        $old = $id ? $this->k->one('SELECT m.*,p.district,p.last_name FROM members m JOIN persons p ON p.id=m.person_id WHERE m.id=?', [$id]) : null;
         if ($id) {
             Kernel::require($old !== null, 'Miembro inexistente.', 404);
             Kernel::require($old['eliminado_definitivo_el'] === null, 'El miembro fue eliminado definitivamente.', 409);
@@ -27,18 +28,20 @@ final class Registry
         if ($old && $u['district'] !== null) {
             Kernel::require((int)$old['district'] === (int)$u['district'], 'Miembro fuera de distrito.', 403);
         }
+        if ($old && $hasProfile && $surname === '') $d['last_name'] = $old['last_name'];
         $district = empty($d['district']) ? null : (int)$d['district'];
         $country = strtoupper(Kernel::text($d, 'country', 2));
         $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
         Kernel::require($countryName !== $country, 'País inválido.');
         $d['country_name'] = $countryName;
         Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country), 'Usa el código ISO del país.');
-        Kernel::require($country !== 'MX' || $district !== null && $district >= 1 && $district <= 7, 'Selecciona un distrito del 1 al 7.');
+        Kernel::require($country !== 'MX' || $district !== null && $district >= 1 && $district <= 17, 'Selecciona un distrito del 1 al 17.');
         if ($u['district'] !== null) {
             Kernel::require($district === (int)$u['district'], 'Distrito fuera de alcance.', 403);
         }
         $grade = $d['grade'] ?? '';
-        Kernel::require(in_array($grade, ['obrero','diacono','ministro','misionero'], true), 'Grado inválido.');
+        $grades = (new PastoralDirectory($this->k))->grades();
+        Kernel::require(isset($grades[$grade]) || $old && $grade === $old['grade'], 'Grado inválido.');
         $email = trim((string)($d['email'] ?? ''));
         Kernel::require($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) !== false, 'Correo inválido.');
         $photo = !empty($d['photo']) ? Upload::store($d['photo'], true, 'fotografias') : null;
@@ -67,6 +70,7 @@ final class Registry
                     $this->k->run('UPDATE persons SET consecutivo_miembro=? WHERE id=?', [$next,$pid]);
                 }
             }
+            if (!empty($d['pastor'])) (new PastoralDirectory($this->k))->assignSequence($id);
             $this->k->run('UPDATE persons SET correo_provisional=? WHERE id=?', [(int)PlaceholderEmail::matches($email),$pid]);
             if ($profile) {
                 $columns = array_keys($profile);
@@ -242,7 +246,7 @@ final class Registry
                 $this->k->run('UPDATE persons SET first_name=?,last_name=?,email=?,phone=? WHERE id=?', [Kernel::text($d, 'first_name', 100),Kernel::text($d, 'last_name', 140),trim((string)($d['email'] ?? '')),mb_substr((string)($d['phone'] ?? ''), 0, 40),$pid]);
                 if (!$staff) {
                     $grade = $d['grade'] ?? 'ministro';
-                    Kernel::require(in_array($grade, ['ministro','diacono','obrero','misionero'], true), 'Grado inválido.');
+                    Kernel::require(isset((new PastoralDirectory($this->k))->grades(true)[$grade]), 'Grado inválido.');
                     $country = strtoupper(Kernel::text($d, 'country', 2));
                     $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
                     Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country) && $countryName !== $country, 'País inválido.');
@@ -259,7 +263,7 @@ final class Registry
                 $pid = $this->accessible($u, $id)['person_id'];
             } else {
                 $grade = $d['grade'] ?? 'ministro';
-                Kernel::require(in_array($grade, ['ministro','diacono','obrero','misionero'], true), 'Grado inválido.');
+                Kernel::require(isset((new PastoralDirectory($this->k))->grades(true)[$grade]), 'Grado inválido.');
                 $country = strtoupper(Kernel::text($d, 'country', 2));
                 $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
                 Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country) && $countryName !== $country, 'País inválido.');
@@ -438,7 +442,7 @@ final class Registry
             $table = Kernel::text($d, 'table_label', 40);
             $disabled = (int)!empty($d['disabled']);
             $grade = trim((string)($d['grado_permitido'] ?? ''));
-            Kernel::require(in_array($grade, ['','ministro','diacono','obrero','misionero'], true), 'Grado de asiento inválido.');
+            Kernel::require($grade==='' || isset((new PastoralDirectory($this->k))->grades()[$grade]), 'Grado de asiento inválido.');
             if ($id) {
                 $currentSeat = $this->k->one('SELECT * FROM seats WHERE id=? AND edition_id=? FOR UPDATE', [$id,$edition]);
                 Kernel::require($currentSeat !== null, 'Asiento fuera de edición.', 403);

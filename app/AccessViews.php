@@ -12,6 +12,7 @@ trait AccessViews
           'Inicio' => [['dashboard','gauge-high','Vista general',null]],
           'Participantes' => [['registrations','clipboard-list','Conciliares','registrations'],['members','address-book','Miembros','members'],['personnel','user-group','Personal','national'],['guests','earth-americas','Invitados','national']],
           'Operación del evento' => [['quorum','people-group','Mesa conciliar','quorum'],['scanner','qrcode','Asistencia y comidas','scan'],['reports','chart-column','Reportes','registrations']],
+          'Directorio pastoral' => [['churches','church','Iglesias y misiones','members'],['grades','certificate','Grados ministeriales','settings'],['directory_review','list-check','Revisión de importación','settings']],
           'Elecciones' => [['elections','check-to-slot','Procesos electorales','elections'],['positions','flag','Cargos','elections']],
           'Administración' => [['users','users-gear','Cuentas y permisos','users'],['settings','sliders','Ediciones y ajustes','settings'],['audit','shield-halved','Auditoría','settings']],
         ];

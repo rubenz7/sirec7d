@@ -243,6 +243,20 @@ try {
         echo $qr;
         exit;
     }
+    if ($page === 'church_file') {
+        Kernel::require($user !== null && !$user['must_reset'], 'Inicia sesión con una cuenta autorizada.',401);
+        Auth::demand($user,'members');
+        $directory = new Concilio\PastoralDirectory($k);
+        $doc = $directory->rows('SELECT * FROM documentos_iglesia WHERE id=? AND activo=1',[(int)($_GET['id']??0)])[0]??null;
+        Kernel::require($doc !== null,'Documento inexistente.',404);
+        $directory->church($user,(int)$doc['iglesia_id']);
+        $path = Concilio\Storage::path($doc['archivo']);
+        Kernel::require(is_file($path),'Archivo inexistente.',404);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="documento-iglesia.pdf"');
+        readfile($path);
+        exit;
+    }
     if ($page === 'file') {
         $name = basename((string)($_GET['name'] ?? ''));
         Kernel::require((bool)preg_match('/^[a-f0-9]{48}\.(jpg|png|webp|pdf)$/', $name), 'Archivo no válido.', 404);

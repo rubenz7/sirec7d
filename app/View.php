@@ -16,6 +16,8 @@ final class View
     use ProfileViews;
     use AccessViews;
     use ScreenViews;
+    use PastoralViews;
+    private static array $gradeNames = [];
     private Kernel $k;
     private ReadModel $reads;
     private int $edition;
@@ -23,6 +25,7 @@ final class View
     public function __construct(private Controller $c, private ?array $u)
     {
         $this->k = $c->k;
+        self::$gradeNames = (new PastoralDirectory($this->k))->grades(true);
         $this->reads = new ReadModel($this->k, $this->u);
         $this->edition = (int)($_GET['edition'] ?? $_SESSION['edition'] ?? 0);
         if ($this->u && $this->u['role'] === 'user') {
@@ -299,7 +302,7 @@ final class View
             }
         } else {
             $this->country($edit['country'] ?? 'MX', $edit['country_name'] ?? 'México');
-            $this->select('grade', 'Grado ministerial', ['ministro' => 'Ministro','diacono' => 'Diácono','obrero' => 'Obrero','misionero' => 'Misionero'], $edit['grade'] ?? 'ministro');
+            $this->select('grade', 'Grado ministerial', self::$gradeNames, $edit['grade'] ?? 'ministro');
         }
         $this->submit();
         echo '</section>';
@@ -315,7 +318,7 @@ final class View
         $this->field('seat_id', 'ID de asiento existente (vacío = nuevo)', '', 'number');
         $this->field('table_label', 'Mesa / sección', '', required:true);
         $this->field('label', 'Etiqueta de silla', '', required:true);
-        $this->select('grado_permitido', 'Grado permitido', ['' => 'Cualquier grado','ministro' => 'Ministro','diacono' => 'Diácono','obrero' => 'Obrero','misionero' => 'Misionero']);
+        $this->select('grado_permitido', 'Grado permitido', ['' => 'Cualquier grado'] + (new PastoralDirectory($this->k))->grades());
         $this->check('disabled', 'Deshabilitar asiento');
         $this->submit('Guardar asiento');
         $rows = [];
@@ -341,6 +344,7 @@ final class View
     }
     public static function status(string $v): string
     {
+        if (isset(self::$gradeNames[$v])) return self::e(self::$gradeNames[$v]);
         if ($v === 'in_progress') {
             return 'En proceso';
         }
@@ -352,6 +356,14 @@ final class View
     public function render(string $page): void
     {
         switch ($page) {
+            case 'churches': $this->churches();
+                break;
+            case 'grades': $this->gradesPage();
+                break;
+            case 'pastoral_credential': $this->pastoralCredential();
+                break;
+            case 'directory_review': $this->directoryReview();
+                break;
             case 'mobile_access':$this->webAccessPage();
                 break;
             case 'trash':$this->trashPage();
@@ -641,7 +653,7 @@ final class View
             $this->select('role', 'Rol', ['admin' => 'Administrador','superadmin' => 'Superadministrador'], $edit['role'] ?? 'admin');
             $this->select('tipo_administrador', 'Tipo de administrador', ['personalizado' => 'Permisos personalizados','administrador' => 'Administrador','secretaria' => 'Secretaría','tesoreria' => 'Tesorería','sobreveedor' => 'Sobreveedor','mesa_conciliar' => 'Mesa conciliar','operador' => 'Operador de lectores'], $edit['tipo_administrador'] ?? 'personalizado');
             $this->personSelect($edit['person_id'] ?? null);
-            $this->select('district', 'Distrito de alcance', ['' => 'Nacional'] + array_combine(range(1, 7), range(1, 7)), $edit['district'] ?? $this->u['district'] ?? '');
+            $this->select('district', 'Distrito de alcance', ['' => 'Nacional'] + array_combine(range(1, 17), range(1, 17)), $edit['district'] ?? $this->u['district'] ?? '');
             $caps = json_decode($edit['capabilities'] ?? '[]', true);
             foreach (['members' => 'Miembros','registrations' => 'Inscripciones','payments' => 'Pagos','secretariat' => 'Validación de secretaría','treasury' => 'Validación de tesorería','seats' => 'Asientos','scan' => 'Lectores QR','elections' => 'Elecciones','vote_identity' => 'Consulta nominal de votos','users' => 'Cuentas','scan_attendance' => 'Lector de asistencia','scan_conciliar' => 'Lector comidas de conciliares','scan_staff' => 'Lector comidas de staff'] as $c => $l) {
                 $this->check('capabilities[]', $l, in_array($c, $caps, true), $c);
@@ -823,7 +835,7 @@ final class View
         $this->select('denominator', 'Base de mayoría', ['' => 'Seleccionar','eligible' => 'Padrón habilitado con asistencia','cast' => 'Votos emitidos (incluye nulos y abstenciones)','valid' => 'Votos válidos (excluye nulos y abstenciones)'], $r['denominator']);
         $this->select('privacy', 'Privacidad', ['' => 'Seleccionar','secret' => 'Sin vínculo nominal consultable (ver límites en documentación)','identifiable' => 'Identificable: consulta nominal restringida'], $r['privacy']);
         echo '<p class="full notice">El padrón se obtiene automáticamente de la asistencia del día en que se abre cada ronda. Se conserva una fotografía para que cambios posteriores no alteren el resultado.</p>';
-        $this->select('district', 'Distrito que vota', ['' => 'Nacional'] + array_combine(range(1, 7), range(1, 7)), $r['district'] ?? '');
+        $this->select('district', 'Distrito que vota', ['' => 'Nacional'] + array_combine(range(1, 17), range(1, 17)), $r['district'] ?? '');
         $this->field('max_choices', 'Máximo de selecciones por votante', $r['max_choices'] ?? 1, 'number');
         $this->field('seats', 'Puestos a elegir en esta ronda', $r['seats'] ?? 1, 'number');
         $this->select('threshold', 'Umbral', ['absolute' => 'Mayoría absoluta: ⌊N/2⌋ + 1','two_thirds' => 'Al menos dos tercios','three_quarters' => 'Al menos 75 %','percentage' => 'Porcentaje personalizado','fixed' => 'Número fijo aprobado'], $r['threshold'] ?? 'absolute');

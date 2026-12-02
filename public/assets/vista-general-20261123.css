@@ -17,7 +17,7 @@
 .overview-grades .summary-chips a strong{font-size:17px;color:#142b46}
 .district-card .section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .district-card .district-badge{display:inline-flex;white-space:nowrap;align-items:center;padding:7px 10px;border-radius:999px;background:#eef5fa;color:#45657c;font-size:12px;font-weight:700}
-.district-card .district-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1vw,16px);align-items:stretch;max-width:none;min-width:0;height:auto;padding:0;margin:0;border:0;overflow:visible}
+.district-card .district-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:clamp(6px,1vw,16px);align-items:stretch;max-width:none;min-width:0;height:auto;padding:0;margin:0;border:0;overflow:visible}
 .district-card .chart-column{display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:none;padding:0;border-radius:10px;color:#425a72;text-decoration:none}
 .district-card .chart-plot{height:205px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;border-bottom:1px solid #dbe7f0;background:repeating-linear-gradient(to top,transparent 0,transparent 50px,#edf3f7 51px,#edf3f7 52px)}
 .district-card .chart-count{font-size:13px;font-weight:750;color:#31516b;line-height:1}

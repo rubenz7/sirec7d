@@ -202,8 +202,8 @@ trait RevisionViews
         $next = (int)$this->k->one("SELECT numero AS valor FROM consecutivos WHERE nombre='com'")['valor'] + 1;
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" data-directory-filter>';
         $this->field('q', 'Nombre o clave COM', $_GET['q'] ?? '');
-        $this->select('district', 'Distrito', ['' => 'Todos'] + array_combine(range(1, 7), range(1, 7)), $_GET['district'] ?? '');
-        $this->select('grade', 'Grado', ['' => 'Todos','ministro' => 'Ministro','diacono' => 'Diácono','obrero' => 'Obrero','misionero' => 'Misionero'], $_GET['grade'] ?? '');
+        $this->select('district', 'Distrito', ['' => 'Todos'] + array_combine(range(1, 17), range(1, 17)), $_GET['district'] ?? '');
+        $this->select('grade', 'Grado', ['' => 'Todos'] + self::$gradeNames, $_GET['grade'] ?? '');
         echo '<button>Buscar</button><a class="button secondary" href="?page=members">Ver lista</a></form><button type="button" data-open-dialog="member-dialog">'.Icons::html('user-plus').' Agregar miembro</button></div><div class="table-wrap" data-server-list><table><thead><tr><th>COM</th><th>Nombre</th><th>Grado</th><th>Distrito</th><th>Correo</th><th>Consecutivo</th><th>Acciones</th></tr></thead><tbody data-directory-rows></tbody></table></div><div class="pagination" data-directory-pagination></div><p role="status" data-directory-status></p></section>';
         echo '<dialog id="member-dialog" class="wide-dialog member-dialog" '.($id || isset($_GET['new']) ? 'data-open-on-load' : '').'><header><h2>'.($id ? 'Editar miembro' : 'Agregar miembro').'</h2><button class="secondary" type="button" data-close-dialog aria-label="Cerrar">'.Icons::html('xmark').'</button></header>';
         $this->form('member', 'members', ['id' => $id]);
@@ -214,14 +214,16 @@ trait RevisionViews
         }
         $this->profileFields(['apellido_paterno','apellido_materno','fecha_nacimiento','lugar_nacimiento'], $profile, !$id);
         echo '<label>Consecutivo<input readonly value="'.self::e($edit['consecutivo'] ?? ($id ? 'Pendiente de verificar' : $next)).'"></label>';
-        $this->select('grade', 'Grado ministerial', ['obrero' => 'Obrero','diacono' => 'Diácono','ministro' => 'Ministro','misionero' => 'Misionero'], $edit['grade'] ?? 'obrero');
+        $options = (new PastoralDirectory($this->k))->grades();
+        if (!empty($edit['grade']) && isset(self::$gradeNames[$edit['grade']])) $options += [$edit['grade']=>self::$gradeNames[$edit['grade']]];
+        $this->select('grade', 'Grado ministerial', $options, $edit['grade'] ?? 'obrero');
         echo '<h3 class="full">Datos personales, familiares y contacto</h3>';
         $this->profileFields(['estado_civil','nombre_esposa'], $profile, !$id);
         $this->field('email', 'Correo electrónico', $edit['email'] ?? '', 'email');
         $this->field('phone', 'Teléfono', $edit['phone'] ?? '');
         $this->profileFields(['direccion_actual','colonia','ciudad','estado','codigo_postal'], $profile, !$id);
         $this->country($edit['country'] ?? 'MX', $edit['country_name'] ?? 'México');
-        $this->select('district', 'Distrito', array_combine(range(1, 7), range(1, 7)), $edit['district'] ?? $this->u['district'] ?? 1);
+        $this->select('district', 'Distrito', array_combine(range(1, 17), range(1, 17)), $edit['district'] ?? $this->u['district'] ?? 1);
         $this->profileFields(['sector'], $profile, !$id);
         $this->field('photo', 'Fotografía', '', 'file');
         echo '<h3 class="full">Bautismo y nombramientos ministeriales</h3>';
