@@ -204,11 +204,16 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $ids[$com] = $id;
         $profile = ['miembro_id'=>$id];
         foreach ($profileMap as $source=>[$target,$limit]) {
+            if (in_array($target,['fecha_nacimiento','fecha_bautismo','fecha_diacono','fecha_ministro'],true)) continue;
             $v = $limit ? value($row[$source],$limit) : fecha($row[$source]);
             if ($v !== null) $profile[$target] = $v;
         }
         if (!empty($profile['fecha_bautismo'])) $profile['bautizado'] = 1;
         $profile += AccessMemberFields::mapped($row);
+        foreach (['fecha_bautismo','fecha_diacono','fecha_ministro'] as $event) {
+            if (isset($profile['fecha_nacimiento'],$profile[$event]) && $profile[$event]<$profile['fecha_nacimiento']) unset($profile[$event]);
+        }
+        if (!empty($profile['fecha_bautismo'])) $profile['bautizado'] = 1;
         if ($row['finado'] !== null) $profile['finado'] = (int)(bool)$row['finado'];
         if ($statusEntry) $profile['estatus'] = $statusEntry[1] === 'Medio Tiempo' ? 'Medio tiempo' : ($statusEntry[1] === 'Activo NO Pastor' ? 'Activo NO pastor' : $statusEntry[1]);
         $before = run($pdo,'SELECT * FROM fichas_miembro WHERE miembro_id=?',[$id])->fetch();

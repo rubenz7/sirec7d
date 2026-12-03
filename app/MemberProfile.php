@@ -10,7 +10,7 @@ final class MemberProfile
         'apellido_paterno' => ['Apellido paterno','text'], 'apellido_materno' => ['Apellido materno','text'],
         'fecha_nacimiento' => ['Fecha de nacimiento','date'], 'bautizado' => ['Bautizado','bool'],
         'fecha_bautismo' => ['Fecha de bautismo','date'],'lugar_bautismo' => ['Lugar de bautismo','text'],'certificado_bautismo' => ['No. certificado de bautismo','text'],
-        'lugar_nacimiento' => ['Lugar de nacimiento','text'],'estado_civil' => ['Estado civil',['Soltero','Casado','Divorciado','Viudo','No casado']],
+        'lugar_nacimiento' => ['Lugar de nacimiento','text'],'estado_civil' => ['Estado civil',['Sin especificar','Soltero','Casado','Divorciado','Viudo']],
         'nombre_esposa' => ['Nombre de esposa','text'],'direccion_actual' => ['Dirección actual','text'],'colonia' => ['Colonia','text'],'ciudad' => ['Ciudad','text'],'estado' => ['Estado','text'],'codigo_postal' => ['Código postal','text'],'sector' => ['Sector','text'],
         'fecha_obrero' => ['Fecha nombramiento obrero','date'],'oficiante_obrero' => ['Oficiante nombramiento obrero','text'],'certificado_obrero' => ['No. certificado obrero','text'],
         'fecha_diacono' => ['Fecha nombramiento diácono','date'],'oficiante_diacono' => ['Oficiante nombramiento diácono','text'],'certificado_diacono' => ['No. certificado diácono','text'],

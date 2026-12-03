@@ -14,7 +14,7 @@ trait ProfileViews
         $s->execute([$id]);
         $profile = $s->fetch() ?: [];
         $this->start($r['first_name'].' '.$r['last_name'], 'Consulta de miembro · '.$r['com']);
-        echo '<section class="card member-readonly profile-hero"><div class="record-person"><img class="record-photo" src="'.self::e($r['photo'] ? '?page=file&name='.$r['photo'] : 'assets/images/design/user-placeholder.svg').'" alt="Fotografía del miembro" data-photo-view><div><span class="profile-caption">EXPEDIENTE DE MIEMBRO · CONSULTA</span><h2>'.self::e($r['com']).'</h2><p>'.self::status($r['grade']).' · Distrito '.self::e($r['district']).'</p><span class="profile-badge">'.($r['active'] ? 'Miembro activo' : 'En papelera / inactivo').'</span></div></div></section><div class="profile-sections">';
+        echo '<section class="card member-readonly profile-hero"><div class="record-person"><img class="record-photo" src="'.self::e($r['photo'] ? '?page=file&name='.$r['photo'] : 'assets/images/design/user-placeholder.svg').'" alt="Fotografía del miembro" data-photo-view><div><span class="profile-caption">EXPEDIENTE DE MIEMBRO · CONSULTA</span><h2>'.self::e($r['com']).'</h2><p>'.self::status($r['grade']).' · Distrito '.self::e($r['district']).'</p><span class="profile-badge">'.($r['active'] ? 'Miembro activo' : 'Miembro inactivo').'</span></div></div></section><div class="profile-sections">';
         if (!$profile) {
             echo '<p class="notice">Se muestran los datos básicos guardados. Este miembro aún no tiene ficha ampliada capturada.</p>';
         }

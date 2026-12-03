@@ -314,6 +314,7 @@ async function refreshDirectory(page = directoryPage) {
         member.district ?? "Invitado",
         member.email || "—",
         member.consecutivo ?? "—",
+        Number(member.active) ? "Activo" : "Inactivo",
       ])
         row.append(revisionText("td", text));
       const qr = document.createElement("a");

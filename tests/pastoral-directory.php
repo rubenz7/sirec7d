@@ -66,6 +66,13 @@ try {
         Concilio\AccessMemberFields::date('00/00/00')===null,'Fechas de Access con validación de calendario');
     ensure(Concilio\AccessMemberFields::experienceDates(['Desde'=>'01/04/06','Hasta'=>'01/01/01'])===['2006-04-01',null],
         'Se conserva el inicio cuando la salida de relleno es anterior');
+    ensure(Concilio\AccessMemberFields::memberDate('08/02/52')==='1952-02-08'
+        && Concilio\AccessMemberFields::memberDate('08/09/90')==='1990-09-08'
+        && Concilio\AccessMemberFields::memberDate('01/01/01')===null,'Fechas ministeriales con año abreviado y valor de relleno');
+    $revisions = new Concilio\Revisions($k);
+    $inactive = $revisions->directory($admin,['q'=>'BANJ5202080511']);
+    ensure($inactive['total']===1 && (int)$inactive['rows'][0]['active']===0,'La búsqueda por COM incluye a miembros inactivos');
+    ensure($revisions->directory($admin,['q'=>'BANJ5202080511','member_status'=>'active'])['total']===0,'El filtro de activos sigue excluyendo bajas');
 } finally {
     $k->db->rollBack();
 }

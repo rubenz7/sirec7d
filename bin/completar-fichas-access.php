@@ -19,16 +19,23 @@ $pdo = $k->db;
 $fingerprint = $pdo->prepare('SELECT 1 FROM importaciones_directorio WHERE huella=?');
 $fingerprint->execute([hash('sha256',$bytes)]);
 if (!$fingerprint->fetchColumn()) throw new RuntimeException('La fuente no coincide con la empleada en la fusión de este directorio.');
-$summary = ['fichas_completadas'=>0,'fechas_recuperadas'=>0,'asignaciones_actualizadas'=>0,'estudios_sin_clasificar'=>0,'fechas_sin_resolver'=>0];
+$summary = ['fichas_completadas'=>0,'fechas_de_miembros'=>[],'fechas_recuperadas'=>0,'asignaciones_actualizadas'=>0,'estudios_sin_clasificar'=>0,'fechas_sin_resolver'=>0];
 $pdo->beginTransaction();
 try {
-    $profiles = $pdo->query('SELECT d.datos_origen,f.miembro_id,f.estado_civil,f.grado_estudios,f.ocupacion,f.fecha_obrero,f.oficiante_obrero,f.certificado_obrero FROM datos_pastorales d JOIN fichas_miembro f ON f.miembro_id=d.miembro_id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
+    $profiles = $pdo->query('SELECT d.datos_origen,f.* FROM datos_pastorales d JOIN fichas_miembro f ON f.miembro_id=d.miembro_id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
     foreach ($profiles->fetchAll() as $row) {
         $original = json_decode($row['datos_origen'],true,512,JSON_THROW_ON_ERROR);
         $mapped = AccessMemberFields::mapped($original);
         if (trim((string)($original['Escolaridad']??''))!=='' && !isset($mapped['grado_estudios']) && empty($row['grado_estudios'])) $summary['estudios_sin_clasificar']++;
         $updates = array_filter($mapped,static fn($key)=>empty($row[$key]),ARRAY_FILTER_USE_KEY);
+        $birth = $row['fecha_nacimiento'] ?? $updates['fecha_nacimiento'] ?? null;
+        foreach (['fecha_bautismo','fecha_diacono','fecha_ministro'] as $event) {
+            if ($birth && isset($updates[$event]) && $updates[$event]<$birth) unset($updates[$event]);
+        }
         if (!$updates) continue;
+        foreach (['fecha_nacimiento','fecha_bautismo','fecha_diacono','fecha_ministro'] as $field) {
+            if (isset($updates[$field])) $summary['fechas_de_miembros'][$field] = ($summary['fechas_de_miembros'][$field]??0)+1;
+        }
         $assign = implode(',',array_map(static fn($field)=>"`$field`=?",array_keys($updates)));
         $pdo->prepare("UPDATE fichas_miembro SET $assign WHERE miembro_id=?")->execute([...array_values($updates),$row['miembro_id']]);
         $summary['fichas_completadas']++;

@@ -116,7 +116,13 @@ final class Revisions
     {
         Auth::demand($u, 'members');
         [$scope,$params] = Auth::scope($u, 'p');
-        $where = "p.tipo_persona='miembro' AND m.active=1".$scope;
+        $where = "p.tipo_persona='miembro' AND m.eliminado_definitivo_el IS NULL
+            AND NOT EXISTS (SELECT 1 FROM papelera t WHERE t.tipo='miembro' AND t.objeto_id=m.id AND t.estado='pendiente')".$scope;
+        $status = (string)($d['member_status']??'');
+        if (in_array($status,['active','inactive'],true)) {
+            $where .= ' AND m.active=?';
+            $params[] = (int)($status==='active');
+        }
         $q = mb_substr(trim((string)($d['q'] ?? '')), 0, 100);
         if ($q !== '') {
             $where .= " AND (m.com LIKE ? OR CONCAT_WS(' ',p.first_name,p.last_name) LIKE ?)";
@@ -137,7 +143,7 @@ final class Revisions
         $sort = (string)($d['sort'] ?? '');
         $order = $orders[$sort] ?? 'p.created_at';
         $direction = strtolower((string)($d['direction'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
-        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT 25 OFFSET '.$offset, $params);
+        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,m.active,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT 25 OFFSET '.$offset, $params);
         $gradeLabels = (new PastoralDirectory($this->k))->grades(true);
         foreach ($rows as &$row) {
             $row['grade_label'] = $gradeLabels[$row['grade']] ?? $row['grade'];

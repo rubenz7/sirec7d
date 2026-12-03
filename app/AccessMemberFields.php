@@ -39,9 +39,23 @@ final class AccessMemberFields
         if ($until==='2001-01-01' && $from && $from>$until) $until = null;
         return [$from,$until];
     }
+    public static function memberDate(mixed $value): ?string
+    {
+        $raw = trim((string)$value);
+        if (in_array($raw,['01/01/01','01/01/2001','2001-01-01','2001-01-01 00:00:00'],true)) return null;
+        $date = self::date($raw);
+        if ($date && $date>date('Y-m-d') && preg_match('~/\d{2}$~D',$raw)) {
+            $date = '19'.substr($date,2);
+        }
+        return $date && $date<=date('Y-m-d') ? $date : null;
+    }
     public static function mapped(array $source): array
     {
         $mapped = [
+            'fecha_nacimiento'=>self::memberDate($source['F_Nacimiento']??null),
+            'fecha_bautismo'=>self::memberDate($source['F_Bautismo']??null),
+            'fecha_diacono'=>self::memberDate($source['F_Nombramiento_Diac']??null),
+            'fecha_ministro'=>self::memberDate($source['F_Nombramiento_Min']??null),
             'grado_estudios'=>self::education($source['Escolaridad']??null),
             'ocupacion'=>trim((string)($source['Profesion']??'')),
             'fecha_obrero'=>self::date($source['F_Nombramiento_Oi']??null),
@@ -50,7 +64,7 @@ final class AccessMemberFields
         ];
         if (array_key_exists('Casado',$source) && $source['Casado']!==null) {
             $married = filter_var($source['Casado'],FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE);
-            if ($married!==null) $mapped['estado_civil'] = $married ? 'Casado' : 'No casado';
+            if ($married!==null) $mapped['estado_civil'] = $married ? 'Casado' : 'Sin especificar';
         }
         return array_filter($mapped,static fn($value)=>$value!==null && $value!=='');
     }
