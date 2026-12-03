@@ -64,6 +64,8 @@ try {
     ensure(Concilio\AccessMemberFields::date('29/02/00')==='2000-02-29' &&
         Concilio\AccessMemberFields::date('01/11/97')==='1997-11-01' &&
         Concilio\AccessMemberFields::date('00/00/00')===null,'Fechas de Access con validación de calendario');
+    ensure(Concilio\AccessMemberFields::experienceDates(['Desde'=>'01/04/06','Hasta'=>'01/01/01'])===['2006-04-01',null],
+        'Se conserva el inicio cuando la salida de relleno es anterior');
 } finally {
     $k->db->rollBack();
 }

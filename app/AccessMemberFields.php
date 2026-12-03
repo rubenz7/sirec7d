@@ -31,6 +31,14 @@ final class AccessMemberFields
             default => null,
         };
     }
+    public static function experienceDates(array $source): array
+    {
+        $from = self::date($source['Desde']??null);
+        $until = self::date($source['Hasta']??null);
+        // Access repite este valor de relleno como salida anterior al comienzo.
+        if ($until==='2001-01-01' && $from && $from>$until) $until = null;
+        return [$from,$until];
+    }
     public static function mapped(array $source): array
     {
         $mapped = [

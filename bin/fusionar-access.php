@@ -235,8 +235,9 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $name = value($row['Congregacion'],255);
         $matches = $churchNames[AccessIdentity::name($name,'')] ?? [];
         if (count($matches)!==1) $review('ExperienciaPastoral',(string)$i,'congregacion_por_verificar',$row);
+        [$from,$until] = AccessMemberFields::experienceDates($row);
         save($pdo,'experiencia_pastoral',['miembro_id'=>$ids[$com],'iglesia_id'=>count($matches)===1 ? $matches[0] : null,'congregacion_original'=>$name,
-            'numero_origen'=>$row['Numero'],'fecha_desde'=>fecha($row['Desde']),'fecha_hasta'=>fecha($row['Hasta']),
+            'numero_origen'=>$row['Numero'],'fecha_desde'=>$from,'fecha_hasta'=>$until,
             'motivo_salida'=>value($row['Motivo']),'requiere_revision'=>(int)(count($matches)!==1)]);
         $count('experiencias');
     }

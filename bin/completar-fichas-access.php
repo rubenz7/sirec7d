@@ -43,8 +43,9 @@ try {
     foreach ($links->fetchAll() as $row) {
         $matches = $originals[$key($row['com'],$row['numero_origen'],$row['congregacion_original'],$row['motivo_salida'])]??[];
         if (count($matches)!==1) { $summary['fechas_sin_resolver']++; continue; }
-        $from = $row['fecha_desde'] ?? AccessMemberFields::date($matches[0]['Desde']);
-        $until = $row['fecha_hasta'] ?? AccessMemberFields::date($matches[0]['Hasta']);
+        [$accessFrom,$accessUntil] = AccessMemberFields::experienceDates($matches[0]);
+        $from = $row['fecha_desde'] ?? $accessFrom;
+        $until = $row['fecha_hasta'] ?? $accessUntil;
         if ($from && $until && $from>$until) { $summary['fechas_sin_resolver']++; continue; }
         if (!$from || !$until) $summary['fechas_sin_resolver']++;
         if ($from===$row['fecha_desde'] && $until===$row['fecha_hasta']) continue;
