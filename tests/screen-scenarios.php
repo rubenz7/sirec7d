@@ -130,4 +130,4 @@ $k->db->prepare('INSERT INTO fichas_miembro(miembro_id,apellido_paterno,apellido
 $getBefore=$_GET;$_GET=['page'=>'member_view','id'=>$sm[0],'edition'=>$se];ob_start();(new View(new Controller($k),$u))->render('member_view');$html=ob_get_clean();$_GET=$getBefore;
 check(str_contains($html,'Calle de prueba 123')&&str_contains($html,'1970-05-02')&&str_contains($html,'Morelos'),'Ver miembro muestra datos ampliados realmente guardados');
 $_GET=['page'=>'member_view','id'=>$sm[1],'edition'=>$se];ob_start();(new View(new Controller($k),$u))->render('member_view');$html=ob_get_clean();$_GET=$getBefore;
-check(str_contains($html,'Nombre(s)')&&str_contains($html,'Apellidos completos')&&str_contains($html,'aún no tiene ficha ampliada'),'Ver miembro sin ficha conserva nombres guardados y explica datos no capturados');
+check(str_contains($html,'Nombre(s)')&&str_contains($html,'<dt>Apellidos</dt>')&&str_contains($html,'aún no tiene ficha ampliada'),'Ver miembro sin ficha conserva los datos básicos y explica los campos sin capturar');
