@@ -13,9 +13,9 @@ final class Registry
     {
         Auth::demand($u, 'members');
         $id = (int)($d['id'] ?? 0);
-        $hasProfile = array_key_exists('apellido_paterno', $d);
+        $hasProfile = array_key_exists('fecha_nacimiento', $d) || array_key_exists('apellido_paterno', $d);
         $profile = $hasProfile ? MemberProfile::validate($d, !$id) : null;
-        if ($hasProfile) {
+        if ($hasProfile && !array_key_exists('last_name',$d)) {
             $surname = trim(($profile['apellido_paterno'] ?? '').' '.($profile['apellido_materno'] ?? ''));
             if ($surname !== '' || !$id) $d['last_name'] = $surname;
         }
@@ -28,7 +28,7 @@ final class Registry
         if ($old && $u['district'] !== null) {
             Kernel::require((int)$old['district'] === (int)$u['district'], 'Miembro fuera de distrito.', 403);
         }
-        if ($old && $hasProfile && $surname === '') $d['last_name'] = $old['last_name'];
+        if ($old && isset($surname) && $surname === '') $d['last_name'] = $old['last_name'];
         $district = empty($d['district']) ? null : (int)$d['district'];
         $country = strtoupper(Kernel::text($d, 'country', 2));
         $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
@@ -52,7 +52,10 @@ final class Registry
                 $next = (int)$sequence['valor'] + 1;
                 Kernel::require($next <= 9999, 'Se agotó el consecutivo de cuatro cifras. Solicita una revisión del formato antes de continuar.');
                 $this->k->run("UPDATE consecutivos SET numero=? WHERE nombre='com'", [$next]);
-                $com = MemberProfile::com($profile['apellido_paterno'], $profile['apellido_materno'] ?? '', Kernel::text($d, 'first_name', 100), $profile['fecha_nacimiento'], $next);
+                [$firstSurname,$secondSurname] = !empty($profile['apellido_paterno'])
+                    ? [$profile['apellido_paterno'],$profile['apellido_materno'] ?? '']
+                    : MemberProfile::surnameParts(Kernel::text($d,'last_name',140));
+                $com = MemberProfile::com($firstSurname,$secondSurname,Kernel::text($d,'first_name',100),$profile['fecha_nacimiento'],$next);
             }
             $p = [Kernel::text($d, 'first_name', 100),Kernel::text($d, 'last_name', 140),$country,Kernel::text($d, 'country_name', 100),$district,mb_substr((string)($d['phone'] ?? ''), 0, 40),$email];
             if ($old) {
@@ -73,6 +76,7 @@ final class Registry
             if (!empty($d['pastor'])) (new PastoralDirectory($this->k))->assignSequence($id);
             $this->k->run('UPDATE persons SET correo_provisional=? WHERE id=?', [(int)PlaceholderEmail::matches($email),$pid]);
             if ($profile) {
+                if (!array_key_exists('apellido_paterno',$d)) unset($profile['apellido_paterno'],$profile['apellido_materno']);
                 $columns = array_keys($profile);
                 $statement = $this->k->db->prepare('INSERT INTO fichas_miembro(miembro_id,'.implode(',', $columns).') VALUES('.implode(',', array_fill(0, count($columns) + 1, '?')).') ON DUPLICATE KEY UPDATE '.implode(',', array_map(static fn ($c) => $c.'=VALUES('.$c.')', $columns)));
                 $statement->execute(array_merge([$id], array_values($profile)));

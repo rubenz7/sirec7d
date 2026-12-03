@@ -177,7 +177,10 @@ trait RevisionViews
             if ($type === 'bool') {
                 $this->check($key, $label, (bool)($profile[$key] ?? false));
             } elseif (is_array($type)) {
-                $this->select($key, $label, ['' => 'Seleccionar…'] + array_combine($type, $type), $profile[$key] ?? '');
+                $choices = ['' => 'Seleccionar…'] + array_combine($type, $type);
+                $selected = $profile[$key] ?? '';
+                if (!isset($choices[$selected]) && $key==='grado_estudios') $choices[$selected] = $selected;
+                $this->select($key, $label, $choices, $selected);
             } else {
                 $this->field($key, $label, $profile[$key] ?? '', $type, $new && in_array($key, MemberProfile::REQUIRED, true));
             }
@@ -195,9 +198,6 @@ trait RevisionViews
             $s = $this->k->db->prepare('SELECT * FROM fichas_miembro WHERE miembro_id=?');
             $s->execute([$id]);
             $profile = $s->fetch() ?: [];
-            if (!$profile) {
-                $profile['apellido_paterno'] = $edit['last_name'];
-            }
         }
         $next = (int)$this->k->one("SELECT numero AS valor FROM consecutivos WHERE nombre='com'")['valor'] + 1;
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" data-directory-filter>';
@@ -208,35 +208,13 @@ trait RevisionViews
         echo '<dialog id="member-dialog" class="wide-dialog member-dialog" '.($id || isset($_GET['new']) ? 'data-open-on-load' : '').'><header><h2>'.($id ? 'Editar miembro' : 'Agregar miembro').'</h2><button class="secondary" type="button" data-close-dialog aria-label="Cerrar">'.Icons::html('xmark').'</button></header>';
         $this->form('member', 'members', ['id' => $id]);
         echo '<label>Clave COM<input name="com" data-com-preview data-existing="'.$id.'" data-consecutive="'.$next.'" readonly value="'.self::e($edit['com'] ?? 'Se calculará automáticamente').'"><small>La clave definitiva se asigna al guardar; las claves existentes no cambian.</small></label>';
-        $this->field('first_name', 'Nombre(s)', $edit['first_name'] ?? '', required:true);
+        $this->memberFields($edit ?? [],$profile,true);
         if ($id && !Badges::exists($edit['com'])) {
             echo '<button class="secondary" type="button" data-member-qr="'.$id.'">Generar QR faltante</button>';
         }
-        $this->profileFields(['apellido_paterno','apellido_materno','fecha_nacimiento','lugar_nacimiento'], $profile, !$id);
-        echo '<label>Consecutivo<input readonly value="'.self::e($edit['consecutivo'] ?? ($id ? 'Pendiente de verificar' : $next)).'"></label>';
-        $options = (new PastoralDirectory($this->k))->grades();
-        if (!empty($edit['grade']) && isset(self::$gradeNames[$edit['grade']])) $options += [$edit['grade']=>self::$gradeNames[$edit['grade']]];
-        $this->select('grade', 'Grado ministerial', $options, $edit['grade'] ?? 'obrero');
-        echo '<h3 class="full">Datos personales, familiares y contacto</h3>';
-        $this->profileFields(['estado_civil','nombre_esposa'], $profile, !$id);
-        $this->field('email', 'Correo electrónico', $edit['email'] ?? '', 'email');
-        $this->field('phone', 'Teléfono', $edit['phone'] ?? '');
-        $this->profileFields(['direccion_actual','colonia','ciudad','estado','codigo_postal'], $profile, !$id);
-        $this->country($edit['country'] ?? 'MX', $edit['country_name'] ?? 'México');
-        $this->select('district', 'Distrito', array_combine(range(1, 17), range(1, 17)), $edit['district'] ?? $this->u['district'] ?? 1);
-        $this->profileFields(['sector'], $profile, !$id);
-        $this->field('photo', 'Fotografía', '', 'file');
-        echo '<h3 class="full">Bautismo y nombramientos ministeriales</h3>';
-        $this->profileFields(['bautizado','fecha_bautismo','lugar_bautismo','certificado_bautismo','fecha_obrero','oficiante_obrero','certificado_obrero','fecha_diacono','oficiante_diacono','certificado_diacono','fecha_ministro','oficiante_ministro','certificado_ministro','fecha_misionero','certificado_misionero'], $profile, !$id);
-        echo '<h3 class="full">Servicio ministerial e iglesias</h3>';
-        $this->profileFields(['estatus'], $profile, !$id);
-        $this->check('pastor', 'Es pastor', (bool)($edit['pastor'] ?? false));
-        $this->profileFields(['numero_iglesia','nombre_iglesia','iglesia_asiste','finado','fecha_fallecimiento'], $profile, !$id);
-        $this->check('active', 'Miembro activo', (bool)($edit['active'] ?? true));
-        echo '<h3 class="full">Estudios, ocupación y datos adicionales</h3>';
-        $this->profileFields(['grado_estudios','ocupacion','profesion','discapacidad','tipo_discapacidad','diezma','frecuencia_diezmo','numero_imss','observaciones'], $profile, !$id);
         $this->memberDocumentsEditor($id);
         $this->submit();
+        if ($id) $this->pastoralDetails($id,true);
         echo '</dialog>';
         $this->end();
     }

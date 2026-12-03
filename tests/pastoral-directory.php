@@ -37,8 +37,10 @@ try {
     $id = (int)$service->rows('SELECT miembro_id FROM datos_pastorales p JOIN miembros m ON m.id=p.miembro_id WHERE m.es_pastor=1 LIMIT 1')[0]['miembro_id'];
     $service->saveProfile($admin,$id,['pastoral_church'=>$church,'entrega_credencial'=>'2024-02-29']);
     $service->saveExperience($admin,$id,['experience_church'=>$church,'date_from'=>'2020-02-29','exit_reason'=>'<dato de prueba>']);
-    foreach (['churches'=>$church,'grades'=>0,'directory_review'=>0,'member_view'=>$id,'pastoral_credential'=>$id] as $page=>$target) {
+    $memberHeadings = [];
+    foreach (['churches'=>$church,'grades'=>0,'directory_review'=>0,'member_view'=>$id,'pastoral_credential'=>$id,'members'=>$id] as $page=>$target) {
         $_GET = ['page'=>$page,'id'=>$target];
+        if ($page==='members') $_GET['edit'] = $id;
         ob_start();
         try {
             (new View(new Controller($k),$admin))->render($page);
@@ -47,9 +49,21 @@ try {
             ob_end_clean();
         }
         ensure(strlen($html)>400,"Vista $page");
-        if ($page==='member_view') ensure(str_contains($html,'&lt;dato de prueba&gt;'),'Escape de contenido del historial');
+        if (in_array($page,['member_view','members'],true)) {
+            preg_match_all('~<h[23](?: [^>]*)?>(Identificación|Datos personales, familiares y contacto|Bautismo y nombramientos ministeriales|Servicio ministerial e iglesias|Estudios, ocupación y datos adicionales)</h[23]>~',$html,$sections);
+            $memberHeadings[$page] = $sections[1];
+            ensure(!str_contains($html,'Apellido paterno') && !str_contains($html,'Apellido materno') && str_contains($html,'Apellidos'),'Apellidos en un único campo');
+        }
+        if ($page==='member_view') {
+            ensure(str_contains($html,'&lt;dato de prueba&gt;'),'Escape de contenido del historial');
+            ensure(!str_contains($html,'name="action" value="pastoral_save"') && !str_contains($html,'name="action" value="pastoral_experience"'),'El expediente es de consulta');
+        }
         if ($page==='pastoral_credential') ensure(str_contains($html,'28/02/2026'),'Vigencia con entrega en día bisiesto');
     }
+    ensure(count($memberHeadings['member_view'])===5 && $memberHeadings['member_view']===$memberHeadings['members'],'Mismos grupos y orden en Ver y Editar');
+    ensure(Concilio\AccessMemberFields::date('29/02/00')==='2000-02-29' &&
+        Concilio\AccessMemberFields::date('01/11/97')==='1997-11-01' &&
+        Concilio\AccessMemberFields::date('00/00/00')===null,'Fechas de Access con validación de calendario');
 } finally {
     $k->db->rollBack();
 }

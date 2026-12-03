@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+use Concilio\{AccessIdentity,AccessMemberFields,Kernel};
+if (PHP_SAPI !== 'cli') exit(1);
+require dirname(__DIR__).'/vendor/autoload.php';
+$opts = getopt('', ['archivo:','base:','aplicar']);
+$db = $opts['base']??'';
+if (!preg_match('/^concilioid7(?:_test_[0-9]+)?$/D',$db) || !is_file($opts['archivo']??'')) {
+    throw new RuntimeException('Indica --base y --archivo. Añade --aplicar para confirmar.');
+}
+$bytes = file_get_contents($opts['archivo']);
+$source = json_decode($bytes,true,512,JSON_THROW_ON_ERROR);
+$config = require dirname(__DIR__).'/config/local.php';
+$config['dsn'] = "mysql:host=127.0.0.1;dbname=$db;charset=utf8mb4";
+$config['db_user'] = getenv('CONCILIO_MIGRATION_USER') ?: 'root';
+$config['db_password'] = getenv('CONCILIO_MIGRATION_PASSWORD') ?: '';
+$k = new Kernel($config);
+$pdo = $k->db;
+$fingerprint = $pdo->prepare('SELECT 1 FROM importaciones_directorio WHERE huella=?');
+$fingerprint->execute([hash('sha256',$bytes)]);
+if (!$fingerprint->fetchColumn()) throw new RuntimeException('La fuente no coincide con la empleada en la fusión de este directorio.');
+$summary = ['fichas_completadas'=>0,'fechas_recuperadas'=>0,'asignaciones_actualizadas'=>0,'estudios_sin_clasificar'=>0,'fechas_sin_resolver'=>0];
+$pdo->beginTransaction();
+try {
+    $profiles = $pdo->query('SELECT d.datos_origen,f.miembro_id,f.estado_civil,f.grado_estudios,f.ocupacion,f.fecha_obrero,f.oficiante_obrero,f.certificado_obrero FROM datos_pastorales d JOIN fichas_miembro f ON f.miembro_id=d.miembro_id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
+    foreach ($profiles->fetchAll() as $row) {
+        $original = json_decode($row['datos_origen'],true,512,JSON_THROW_ON_ERROR);
+        $mapped = AccessMemberFields::mapped($original);
+        if (trim((string)($original['Escolaridad']??''))!=='' && !isset($mapped['grado_estudios']) && empty($row['grado_estudios'])) $summary['estudios_sin_clasificar']++;
+        $updates = array_filter($mapped,static fn($key)=>empty($row[$key]),ARRAY_FILTER_USE_KEY);
+        if (!$updates) continue;
+        $assign = implode(',',array_map(static fn($field)=>"`$field`=?",array_keys($updates)));
+        $pdo->prepare("UPDATE fichas_miembro SET $assign WHERE miembro_id=?")->execute([...array_values($updates),$row['miembro_id']]);
+        $summary['fichas_completadas']++;
+    }
+    $key = static fn($com,$number,$name,$reason)=>Kernel::json([AccessIdentity::key($com),(int)$number,trim((string)$name),trim((string)$reason)]);
+    $originals = [];
+    foreach ($source['ExperienciaPastoral'] as $line) {
+        $originals[$key($line['No_Pastor'],$line['Numero'],$line['Congregacion'],$line['Motivo'])][] = $line;
+    }
+    $links = $pdo->query('SELECT e.*,m.com FROM experiencia_pastoral e JOIN miembros m ON m.id=e.miembro_id JOIN datos_pastorales d ON d.miembro_id=m.id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
+    $save = $pdo->prepare('UPDATE experiencia_pastoral SET fecha_desde=?,fecha_hasta=? WHERE id=?');
+    foreach ($links->fetchAll() as $row) {
+        $matches = $originals[$key($row['com'],$row['numero_origen'],$row['congregacion_original'],$row['motivo_salida'])]??[];
+        if (count($matches)!==1) { $summary['fechas_sin_resolver']++; continue; }
+        $from = $row['fecha_desde'] ?? AccessMemberFields::date($matches[0]['Desde']);
+        $until = $row['fecha_hasta'] ?? AccessMemberFields::date($matches[0]['Hasta']);
+        if ($from && $until && $from>$until) { $summary['fechas_sin_resolver']++; continue; }
+        if (!$from || !$until) $summary['fechas_sin_resolver']++;
+        if ($from===$row['fecha_desde'] && $until===$row['fecha_hasta']) continue;
+        $save->execute([$from,$until,$row['id']]);
+        $summary['asignaciones_actualizadas']++;
+        $summary['fechas_recuperadas'] += (int)($from && !$row['fecha_desde'])+(int)($until && !$row['fecha_hasta']);
+    }
+    if (isset($opts['aplicar'])) {
+        if ($summary['fichas_completadas'] || $summary['asignaciones_actualizadas']) $k->audit(null,'directory.access_profile_completion','directory',$summary);
+        $pdo->commit();
+    } else $pdo->rollBack();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    throw $e;
+}
+echo Kernel::json($summary).PHP_EOL;

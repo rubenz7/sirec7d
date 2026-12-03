@@ -251,8 +251,7 @@ document.querySelectorAll("[data-com-preview]").forEach((input) => {
         .normalize("NFD")
         .replace(/\p{Diacritic}/gu, "")
         .toUpperCase();
-    const paternal = clean("apellido_paterno"),
-      maternal = clean("apellido_materno"),
+    const [paternal, maternal] = clean("last_name").split(/\s+/, 2),
       first = clean("first_name"),
       birth = form.elements.namedItem("fecha_nacimiento")?.value;
     if (!paternal || !first || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
@@ -272,11 +271,19 @@ document.querySelectorAll("[data-com-preview]").forEach((input) => {
   };
   for (const name of [
     "first_name",
-    "apellido_paterno",
-    "apellido_materno",
+    "last_name",
     "fecha_nacimiento",
   ])
     form.elements.namedItem(name)?.addEventListener("input", update);
+});
+document.querySelectorAll('#member-dialog input[name="finado"]').forEach((checkbox) => {
+  const date = checkbox.form.elements.namedItem("fecha_fallecimiento");
+  const sync = () => {
+    date.closest("label").hidden = !checkbox.checked;
+    date.required = checkbox.checked;
+  };
+  checkbox.addEventListener("change", sync);
+  sync();
 });
 let directoryPage = 1,
   directoryAbort;

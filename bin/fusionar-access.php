@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use Concilio\{AccessIdentity, Kernel, PlaceholderEmail};
+use Concilio\{AccessIdentity, AccessMemberFields, Kernel, PlaceholderEmail};
 
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -43,10 +43,7 @@ function value(mixed $s, int $limit = 10000): ?string
 }
 function fecha(mixed $s): ?string
 {
-    $date = substr((string)$s, 0, 10);
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) return null;
-    [$y,$m,$d] = array_map('intval', explode('-', $date));
-    return $y >= 1000 && checkdate($m,$d,$y) ? $date : null;
+    return AccessMemberFields::date($s);
 }
 function distrito(mixed $s): ?int
 {
@@ -211,7 +208,7 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
             if ($v !== null) $profile[$target] = $v;
         }
         if (!empty($profile['fecha_bautismo'])) $profile['bautizado'] = 1;
-        if ($row['Casado']) $profile['estado_civil'] = 'Casado';
+        $profile += AccessMemberFields::mapped($row);
         if ($row['finado'] !== null) $profile['finado'] = (int)(bool)$row['finado'];
         if ($statusEntry) $profile['estatus'] = $statusEntry[1] === 'Medio Tiempo' ? 'Medio tiempo' : ($statusEntry[1] === 'Activo NO Pastor' ? 'Activo NO pastor' : $statusEntry[1]);
         $before = run($pdo,'SELECT * FROM fichas_miembro WHERE miembro_id=?',[$id])->fetch();

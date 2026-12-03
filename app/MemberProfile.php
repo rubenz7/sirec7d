@@ -10,20 +10,25 @@ final class MemberProfile
         'apellido_paterno' => ['Apellido paterno','text'], 'apellido_materno' => ['Apellido materno','text'],
         'fecha_nacimiento' => ['Fecha de nacimiento','date'], 'bautizado' => ['Bautizado','bool'],
         'fecha_bautismo' => ['Fecha de bautismo','date'],'lugar_bautismo' => ['Lugar de bautismo','text'],'certificado_bautismo' => ['No. certificado de bautismo','text'],
-        'lugar_nacimiento' => ['Lugar de nacimiento (opcional)','text'],'estado_civil' => ['Estado civil',['Soltero','Casado','Divorciado','Viudo']],
+        'lugar_nacimiento' => ['Lugar de nacimiento','text'],'estado_civil' => ['Estado civil',['Soltero','Casado','Divorciado','Viudo','No casado']],
         'nombre_esposa' => ['Nombre de esposa','text'],'direccion_actual' => ['Dirección actual','text'],'colonia' => ['Colonia','text'],'ciudad' => ['Ciudad','text'],'estado' => ['Estado','text'],'codigo_postal' => ['Código postal','text'],'sector' => ['Sector','text'],
         'fecha_obrero' => ['Fecha nombramiento obrero','date'],'oficiante_obrero' => ['Oficiante nombramiento obrero','text'],'certificado_obrero' => ['No. certificado obrero','text'],
         'fecha_diacono' => ['Fecha nombramiento diácono','date'],'oficiante_diacono' => ['Oficiante nombramiento diácono','text'],'certificado_diacono' => ['No. certificado diácono','text'],
         'fecha_ministro' => ['Fecha nombramiento ministro','date'],'oficiante_ministro' => ['Oficiante nombramiento ministro','text'],'certificado_ministro' => ['No. certificado ministro','text'],
-        'fecha_misionero' => ['Fecha nombramiento misionero','date'],'certificado_misionero' => ['No. certificado misionero','text'],
+        'fecha_misionero' => ['Fecha nombramiento misionero','date'],'oficiante_misionero' => ['Oficiante nombramiento misionero','text'],'certificado_misionero' => ['No. certificado misionero','text'],
         'estatus' => ['Estatus',['Dedicado','Medio tiempo','Voluntario','Encargado','Activo NO pastor','Pensionado','Permiso','Receso','Suspendido','Destituido','Misionero','BAJA']],
         'finado' => ['Finado','bool'],'fecha_fallecimiento' => ['Fecha de fallecimiento','date'],
         'numero_iglesia' => ['Número de iglesia que pastorea','text'],'nombre_iglesia' => ['Nombre de iglesia / templo','text'],'iglesia_asiste' => ['Iglesia a que asiste','text'],
-        'grado_estudios' => ['Grado de estudios',['Ninguno','Primaria','Secundaria','Bachillerato','Licenciatura','Maestría','Posgrado']],
+        'grado_estudios' => ['Grado de estudios',['Ninguna','Primaria','Secundaria','Bachillerato','Carrera técnica','Licenciatura','Maestría','Doctorado']],
         'ocupacion' => ['Ocupación','text'],'profesion' => ['Profesión','text'],'discapacidad' => ['Discapacidad','bool'],'tipo_discapacidad' => ['Tipo de discapacidad','text'],'diezma' => ['Diezma','bool'],
         'frecuencia_diezmo' => ['Frecuencia de diezmo',['Siempre','Ocasional']],'observaciones' => ['Observaciones','textarea'],'numero_imss' => ['No. IMSS','text'],
     ];
-    public const REQUIRED = ['apellido_paterno','fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','numero_imss'];
+    public const REQUIRED = ['fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','numero_imss'];
+
+    public static function surnameParts(string $surname): array
+    {
+        return array_pad(preg_split('/\s+/u',trim($surname),2) ?: [],2,'');
+    }
 
     public static function validate(array $input, bool $new): array
     {
@@ -42,7 +47,8 @@ final class MemberProfile
                 continue;
             }
             if (is_array($type)) {
-                Kernel::require(in_array($value, $type, true), 'Valor inválido: '.$label.'.');
+                $legacy = $key === 'grado_estudios' && !$new && in_array($value,['Ninguno','Posgrado'],true);
+                Kernel::require($legacy || in_array($value, $type, true), 'Valor inválido: '.$label.'.');
             }
             if ($type === 'date') {
                 Kernel::require(preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && date('Y-m-d', strtotime($value)) === $value, 'Fecha inválida: '.$label.'.');

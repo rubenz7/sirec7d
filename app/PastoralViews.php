@@ -30,19 +30,28 @@ trait PastoralViews
         echo '</section>';
         $this->end();
     }
-    private function pastoralDetails(int $id): void
+    private function pastoralDetails(int $id,bool $edit = false): void
     {
         $service = new PastoralDirectory($this->k);
         $r = $service->rows('SELECT * FROM datos_pastorales WHERE miembro_id=?',[$id])[0]??[];
+        echo '<section class="card profile-section"><h2>Datos pastorales</h2>';
+        $statuses = array_column($service->rows('SELECT numero,nombre FROM estatus_ministeriales ORDER BY numero'),'nombre','numero');
+        $dates = ['entrega_credencial'=>'Entrega de credencial','impresion_credencial'=>'Impresión de credencial','primera_dedicacion'=>'Primera dedicación'];
+        if ($edit) {
         $churches = $service->rows('SELECT id,CONCAT(numero_iglesia,\' · \',nombre) etiqueta FROM iglesias WHERE (activo=1 OR id=?)'.($this->u['district']===null?'':' AND distrito=?').' ORDER BY nombre',
             $this->u['district']===null ? [$r['iglesia_id']??0] : [$r['iglesia_id']??0,$this->u['district']]);
-        echo '<section class="card profile-section"><h2>Datos pastorales</h2>';
         $this->form('pastoral_save','member_view',['id'=>$id]);
         $this->select('pastoral_church','Iglesia asignada',[''=>'Sin asignar']+array_column($churches,'etiqueta','id'),$r['iglesia_id']??'');
-        $this->select('pastoral_status','Estatus pastoral',[''=>'Sin asignar']+array_column($service->rows('SELECT numero,nombre FROM estatus_ministeriales ORDER BY numero'),'nombre','numero'),$r['estatus_id']??'');
-        foreach (['entrega_credencial'=>'Entrega de credencial','impresion_credencial'=>'Impresión de credencial','primera_dedicacion'=>'Primera dedicación'] as $key=>$label) $this->field($key,$label,$r[$key]??'','date');
+        $this->select('pastoral_status','Estatus pastoral',[''=>'Sin asignar']+$statuses,$r['estatus_id']??'');
+        foreach ($dates as $key=>$label) $this->field($key,$label,$r[$key]??'','date');
         $this->field('folio_2013','Folio 2013',$r['folio_2013']??'');
         echo '<div class="full">Consecutivo pastoral '.self::e($r['consecutivo']??'Sin asignar').'</div><button>Guardar datos pastorales</button></form>';
+        } else {
+            $assigned = $service->rows("SELECT CONCAT(numero_iglesia,' · ',nombre) etiqueta FROM iglesias WHERE id=?",[$r['iglesia_id']??null])[0]['etiqueta']??null;
+            echo '<dl class="detail-grid">'.$this->profileField('Iglesia asignada',$assigned).$this->profileField('Estatus pastoral',$statuses[$r['estatus_id']??0]??null);
+            foreach ($dates as $key=>$label) echo $this->profileField($label,$r[$key]??null);
+            echo $this->profileField('Folio 2013',$r['folio_2013']??null).$this->profileField('Consecutivo pastoral',$r['consecutivo']??null).'</dl>';
+        }
         if (!empty($r['entrega_credencial']) && !empty($this->k->one('SELECT pastor FROM members WHERE id=?',[$id])['pastor'])) {
             $this->link('pastoral_credential','Ver credencial para imprimir',['id'=>$id]);
         }
@@ -52,11 +61,12 @@ trait PastoralViews
         foreach($service->rows('SELECT e.*,i.nombre iglesia FROM experiencia_pastoral e LEFT JOIN iglesias i ON i.id=e.iglesia_id WHERE e.miembro_id=? ORDER BY e.fecha_desde,e.numero_origen',[$id]) as $line) {
             if ($editing===(int)$line['id']) $selected = $line;
             $values = array_map(self::e(...),[$line['iglesia']??$line['congregacion_original'],$line['fecha_desde'],$line['fecha_hasta'],$line['motivo_salida'],$line['requiere_revision']?'Pendiente de vincular':'Vinculada']);
-            $values[] = '<a class="button secondary" href="'.self::e($this->url('member_view',['id'=>$id,'experience'=>$line['id']])).'#experiencia">Editar</a>';
+            if ($edit) $values[] = '<a class="button secondary" href="'.self::e($this->url('members',['edit'=>$id,'experience'=>$line['id']])).'#experiencia">Editar</a>';
             $history[] = $values;
         }
         echo '<h3 id="experiencia">Experiencia pastoral</h3>';
-        $this->table(['Congregación','Desde','Hasta','Motivo','Vínculo','Acciones'],$history);
+        $this->table($edit?['Congregación','Desde','Hasta','Motivo','Vínculo','Acciones']:['Congregación','Desde','Hasta','Motivo','Vínculo'],$history);
+        if ($edit) {
         echo '<details'.($selected?' open':'').'><summary>'.($selected?'Editar asignación':'Agregar asignación').'</summary>';
         $this->form('pastoral_experience','member_view',['id'=>$id,'experience_id'=>$selected['id']??0]);
         $this->select('experience_church','Iglesia',[''=>'Sin vincular']+array_column($churches,'etiqueta','id'),$selected['iglesia_id']??'');
@@ -65,6 +75,7 @@ trait PastoralViews
         $this->field('date_to','Hasta',$selected['fecha_hasta']??'','date');
         $this->field('exit_reason','Motivo de salida',$selected['motivo_salida']??'','textarea');
         echo '<button>Guardar asignación</button></form></details>';
+        }
         echo '<h3>Folios de nombramiento</h3>';
         $folios = $service->rows('SELECT tipo,folio FROM nombramientos_pastorales WHERE miembro_id=? ORDER BY tipo,folio',[$id]);
         $this->table(['Tipo','Folio'],array_map(static fn($f)=>array_map(self::e(...),$f),$folios));
