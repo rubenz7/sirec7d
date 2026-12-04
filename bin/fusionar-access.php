@@ -222,8 +222,8 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $churchNumber = value($row['No_Iglesia'],60);
         if ($churchNumber && !isset($churches[$churchNumber])) $review('Pastores',$com,'iglesia_no_encontrada',['numero'=>$churchNumber]);
         save($pdo,'datos_pastorales',['miembro_id'=>$id,'iglesia_id'=>$churches[$churchNumber]??null,'estatus_id'=>$statusEntry[0]??null,
-            'consecutivo'=>$usableSequence ? $sequence : null,'entrega_credencial'=>fecha($row['F_Entrega_Cred']),
-            'impresion_credencial'=>fecha($row['F_Impresion_Cred']),'primera_dedicacion'=>fecha($row['F_Primera_Ded']),
+            'consecutivo'=>$usableSequence ? $sequence : null,'entrega_credencial'=>AccessMemberFields::memberDate($row['F_Entrega_Cred']),
+            'impresion_credencial'=>AccessMemberFields::memberDate($row['F_Impresion_Cred']),'primera_dedicacion'=>fecha($row['F_Primera_Ded']),
             'folio_2013'=>value($row['Folio_2013'],100),'datos_origen'=>Kernel::json(array_diff_key($row,array_flip(['Nombre_Com','Categ_Ministerial2','Dom14','Lun15','Mar16','Mie17','Jue18','Vie19','Sab20'])))]);
     }
     foreach (array_diff_key($current,$matched) as $com=>$old) $review('SIREC',(string)$com,'distrito_por_confirmar',['distrito'=>$old['distrito']]);
@@ -260,7 +260,7 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $review('SIREC',(string)$account['id'],'alcance_administrativo',['distrito_anterior'=>$account['distrito']]);
         run($pdo,'UPDATE cuentas SET activo=0,version_sesion=version_sesion+1 WHERE id=?',[$account['id']]);
     }
-    $max = (int)$pdo->query('SELECT COALESCE(MAX(consecutivo),0) FROM miembros')->fetchColumn();
+    $max = (int)$pdo->query('SELECT COALESCE(MAX(consecutivo),0) FROM miembros WHERE consecutivo BETWEEN 1 AND 9999')->fetchColumn();
     run($pdo,"UPDATE consecutivos SET numero=GREATEST(numero,?) WHERE nombre='com'",[$max]);
     save($pdo,'consecutivos',['nombre'=>'pastor','numero'=>max(array_keys($accessSequences) ?: [0])]);
     save($pdo,'importaciones_directorio',['huella'=>$hash,'resultado'=>Kernel::json($report)]);

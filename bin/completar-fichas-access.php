@@ -19,15 +19,24 @@ $pdo = $k->db;
 $fingerprint = $pdo->prepare('SELECT 1 FROM importaciones_directorio WHERE huella=?');
 $fingerprint->execute([hash('sha256',$bytes)]);
 if (!$fingerprint->fetchColumn()) throw new RuntimeException('La fuente no coincide con la empleada en la fusión de este directorio.');
-$summary = ['fichas_completadas'=>0,'fechas_de_miembros'=>[],'fechas_recuperadas'=>0,'asignaciones_actualizadas'=>0,'estudios_sin_clasificar'=>0,'fechas_sin_resolver'=>0];
+$summary = ['fichas_completadas'=>0,'fechas_de_miembros'=>[],'fechas_recuperadas'=>0,'asignaciones_actualizadas'=>0,'estudios_actualizados'=>0,'estudios_sin_clasificar'=>0,'fechas_credencial'=>['impresion_credencial'=>0,'entrega_credencial'=>0],'fechas_sin_resolver'=>0];
 $pdo->beginTransaction();
 try {
-    $profiles = $pdo->query('SELECT d.datos_origen,f.* FROM datos_pastorales d JOIN fichas_miembro f ON f.miembro_id=d.miembro_id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
+    $profiles = $pdo->query('SELECT d.datos_origen,d.impresion_credencial,d.entrega_credencial,f.* FROM datos_pastorales d JOIN fichas_miembro f ON f.miembro_id=d.miembro_id WHERE d.datos_origen IS NOT NULL FOR UPDATE');
     foreach ($profiles->fetchAll() as $row) {
         $original = json_decode($row['datos_origen'],true,512,JSON_THROW_ON_ERROR);
         $mapped = AccessMemberFields::mapped($original);
         if (trim((string)($original['Escolaridad']??''))!=='' && !isset($mapped['grado_estudios']) && empty($row['grado_estudios'])) $summary['estudios_sin_clasificar']++;
         $updates = array_filter($mapped,static fn($key)=>empty($row[$key]),ARRAY_FILTER_USE_KEY);
+        foreach (['impresion_credencial'=>'F_Impresion_Cred','entrega_credencial'=>'F_Entrega_Cred'] as $field=>$sourceField) {
+            $date = AccessMemberFields::memberDate($original[$sourceField]??null);
+            if ($date && !$row[$field]) {
+                $pdo->prepare("UPDATE datos_pastorales SET $field=? WHERE miembro_id=?")->execute([$date,$row['miembro_id']]);
+                $summary['fechas_credencial'][$field]++;
+            }
+        }
+        if ($row['grado_estudios']==='Carrera técnica' && ($mapped['grado_estudios']??null)==='Carrera Técnica') $updates['grado_estudios']='Carrera Técnica';
+        if (isset($updates['grado_estudios'])) $summary['estudios_actualizados']++;
         $birth = $row['fecha_nacimiento'] ?? $updates['fecha_nacimiento'] ?? null;
         foreach (['fecha_bautismo','fecha_diacono','fecha_ministro'] as $event) {
             if ($birth && isset($updates[$event]) && $updates[$event]<$birth) unset($updates[$event]);
@@ -61,7 +70,9 @@ try {
         $summary['fechas_recuperadas'] += (int)($from && !$row['fecha_desde'])+(int)($until && !$row['fecha_hasta']);
     }
     if (isset($opts['aplicar'])) {
-        if ($summary['fichas_completadas'] || $summary['asignaciones_actualizadas']) $k->audit(null,'directory.access_profile_completion','directory',$summary);
+        if ($summary['fichas_completadas'] || $summary['asignaciones_actualizadas'] || array_sum($summary['fechas_credencial'])) {
+            $k->audit(null,'directory.access_profile_completion','directory',$summary);
+        }
         $pdo->commit();
     } else $pdo->rollBack();
 } catch (Throwable $e) {

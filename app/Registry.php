@@ -47,6 +47,17 @@ final class Registry
         $photo = !empty($d['photo']) ? Upload::store($d['photo'], true, 'fotografias') : null;
         return $this->k->tx(function () use ($u, $d, $id, $old, $district, $country, $grade, $email, $photo, $profile) {
             $com = $old['com'] ?? ($profile ? '' : Kernel::text($d, 'com', 60));
+            $church = null;
+            if (!empty($d['ficha_completa']) && !empty($d['pastor'])) {
+                $number = trim((string)($d['numero_iglesia']??''));
+                [$scope,$params] = Auth::scope($u,'i');
+                $statement = $this->k->db->prepare('SELECT id,numero_iglesia,nombre FROM iglesias i WHERE i.numero_iglesia=? AND i.activo=1'.$scope);
+                $statement->execute([$number,...$params]);
+                $church = $statement->fetch();
+                Kernel::require((bool)$church,'Selecciona una iglesia activa del directorio.');
+                $profile['numero_iglesia'] = $church['numero_iglesia'];
+                $profile['nombre_iglesia'] = $church['nombre'];
+            }
             if (!$old && $profile) {
                 $sequence = $this->k->one("SELECT numero AS valor FROM consecutivos WHERE nombre='com' FOR UPDATE");
                 $next = (int)$sequence['valor'] + 1;
@@ -63,6 +74,15 @@ final class Registry
                 $p[] = $pid;
                 $this->k->run('UPDATE persons SET first_name=?,last_name=?,country=?,country_name=?,district=?,phone=?,email=? WHERE id=?', $p);
                 $this->k->run('UPDATE members SET grade=?,pastor=?,active=? WHERE id=?', [$grade,(int)!empty($d['pastor']),(int)!empty($d['active']),$id]);
+                if (!empty($d['ficha_completa']) && !$old['consecutivo']) {
+                    $number = (string)($d['member_sequence']??'');
+                    Kernel::require(ctype_digit($number) && (int)$number>0 && (int)$number<=9999,'Completa el consecutivo con un número del 1 al 9999.');
+                    $this->k->one("SELECT numero AS valor FROM consecutivos WHERE nombre='com' FOR UPDATE");
+                    Kernel::require(!$this->k->one('SELECT id FROM members WHERE consecutivo=? AND id<>?',[(int)$number,$id]),'Ese consecutivo ya está en uso.');
+                    $this->k->run('UPDATE members SET consecutivo=? WHERE id=?',[(int)$number,$id]);
+                    $this->k->run('UPDATE persons SET consecutivo_miembro=? WHERE id=?',[(int)$number,$pid]);
+                    $this->k->run("UPDATE consecutivos SET numero=GREATEST(numero,?) WHERE nombre='com'",[(int)$number]);
+                }
             } else {
                 $this->k->run('INSERT INTO persons(first_name,last_name,country,country_name,district,phone,email) VALUES(?,?,?,?,?,?,?)', $p);
                 $pid = $this->k->id();
@@ -76,10 +96,15 @@ final class Registry
             if (!empty($d['pastor'])) (new PastoralDirectory($this->k))->assignSequence($id);
             $this->k->run('UPDATE persons SET correo_provisional=? WHERE id=?', [(int)PlaceholderEmail::matches($email),$pid]);
             if ($profile) {
+                if (!empty($d['ficha_completa']) && empty($d['pastor'])) unset($profile['numero_iglesia'],$profile['nombre_iglesia']);
                 if (!array_key_exists('apellido_paterno',$d)) unset($profile['apellido_paterno'],$profile['apellido_materno']);
                 $columns = array_keys($profile);
                 $statement = $this->k->db->prepare('INSERT INTO fichas_miembro(miembro_id,'.implode(',', $columns).') VALUES('.implode(',', array_fill(0, count($columns) + 1, '?')).') ON DUPLICATE KEY UPDATE '.implode(',', array_map(static fn ($c) => $c.'=VALUES('.$c.')', $columns)));
                 $statement->execute(array_merge([$id], array_values($profile)));
+            }
+            if ($church) {
+                $link = $this->k->db->prepare('INSERT INTO datos_pastorales(miembro_id,iglesia_id) VALUES(?,?) ON DUPLICATE KEY UPDATE iglesia_id=VALUES(iglesia_id)');
+                $link->execute([$id,$church['id']]);
             }
             if ($photo) {
                 $this->k->run('UPDATE persons SET photo=? WHERE id=?', [$photo,$pid]);

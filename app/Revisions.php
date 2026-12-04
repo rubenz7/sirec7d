@@ -137,19 +137,22 @@ final class Revisions
             $params[] = (string)$d['grade'];
         }
         $total = (int)$this->k->one('SELECT COUNT(*) n FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where, $params)['n'];
-        $page = max(1, min(max(1, (int)ceil($total / 25)), (int)($d['list_page'] ?? 1)));
-        $offset = ($page - 1) * 25;
+        $limit = (int)($d['page_size']??25);
+        if (!in_array($limit,[25,50,100,200],true)) $limit = 25;
+        $pages = max(1,(int)ceil($total/$limit));
+        $page = max(1,min($pages,(int)($d['list_page']??1)));
+        $offset = ($page-1)*$limit;
         $orders = ['com' => 'm.com','name' => "CONCAT_WS(' ',p.first_name,p.last_name)",'grade' => 'm.grade','district' => 'p.district','email' => 'p.email','consecutivo' => 'm.consecutivo'];
         $sort = (string)($d['sort'] ?? '');
         $order = $orders[$sort] ?? 'p.created_at';
         $direction = strtolower((string)($d['direction'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
-        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,m.active,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT 25 OFFSET '.$offset, $params);
+        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,m.active,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT '.$limit.' OFFSET '.$offset, $params);
         $gradeLabels = (new PastoralDirectory($this->k))->grades(true);
         foreach ($rows as &$row) {
             $row['grade_label'] = $gradeLabels[$row['grade']] ?? $row['grade'];
             $row['has_qr'] = Badges::exists($row['com']);
         }unset($row);
-        return ['rows' => $rows,'total' => $total,'page' => $page,'pages' => max(1, (int)ceil($total / 25))];
+        return ['rows'=>$rows,'total'=>$total,'page'=>$page,'pages'=>$pages];
     }
     public function memberCard(array $u, int $id): array
     {

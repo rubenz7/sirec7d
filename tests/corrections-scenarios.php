@@ -11,7 +11,7 @@ check((new Concilio\Auth($k))->current() === null, 'Sesión caduca después de 1
 $_SESSION = $savedSession;
 check(MemberProfile::com('AGUILAR', 'BARRIOS', 'GUILLERMO', '1960-05-27', 250) === 'AUBG6005270250', 'COM reproduce el ejemplo aprobado');
 check(MemberProfile::com('CRUZ', '', 'ANA', '2000-01-02', 1) === 'UXXA0001020001', 'COM usa X para apellido materno ausente y vocal faltante');
-$profile = ['apellido_paterno' => 'AGUILAR','apellido_materno' => 'BARRIOS','first_name' => 'GUILLERMO','fecha_nacimiento' => '1960-05-27','estado_civil' => 'Casado','direccion_actual' => 'Calle 1','colonia' => 'Centro','ciudad' => 'México','numero_imss' => '12345678901','country' => 'MX','district' => 1,'grade' => 'ministro','active' => 1];
+$profile = ['apellido_paterno' => 'AGUILAR','apellido_materno' => 'BARRIOS','first_name' => 'GUILLERMO','fecha_nacimiento' => '1960-05-27','estado_civil' => 'Casado','direccion_actual' => 'Calle 1','colonia' => 'Centro','ciudad' => 'México','estado'=>'Ciudad de México','sector'=>'1','estatus'=>'Voluntario','grado_estudios'=>'Sin especificar','numero_imss' => '12345678901','country' => 'MX','district' => 1,'grade' => 'ministro','active' => 1];
 $jobs = [];
 for ($i = 0;$i < 2;$i++) {
     $jobs[] = ['task' => 'member','user' => $u['id'],'data' => $profile];

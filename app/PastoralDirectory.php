@@ -30,21 +30,26 @@ final class PastoralDirectory
         Kernel::require($u['district'] === null || (int)$u['district'] === (int)$r['distrito'], 'Iglesia fuera de distrito.',403);
         return $r;
     }
+    public function findChurches(array $u,string $q): array
+    {
+        Auth::demand($u,'members');
+        $q = mb_substr(trim($q),0,100);
+        if ($q==='') return [];
+        [$scope,$params] = Auth::scope($u,'i');
+        return $this->rows('SELECT i.numero_iglesia,i.nombre,i.distrito FROM iglesias i WHERE i.activo=1'.$scope.
+            ' AND (i.numero_iglesia LIKE ? OR i.nombre LIKE ?) ORDER BY (i.numero_iglesia=?) DESC,i.nombre LIMIT 12',
+            [...$params,'%'.$q.'%','%'.$q.'%',$q]);
+    }
     public function saveProfile(array $u,int $id,array $d): void
     {
         $member = (new MemberDocuments($this->k))->member($u,$id);
         $this->k->tx(function () use ($u,$id,$d,$member) {
             $churchId = (int)($d['pastoral_church']??0) ?: null;
-            if ($churchId) $this->church($u,$churchId);
+            $priorChurch = $this->rows('SELECT iglesia_id FROM datos_pastorales WHERE miembro_id=?',[$id])[0]['iglesia_id']??null;
+            if ($churchId && $churchId!==(int)$priorChurch) $this->church($u,$churchId);
             $dates = [];
             foreach (['entrega_credencial','impresion_credencial','primera_dedicacion'] as $key) {
-                $date = trim((string)($d[$key]??''));
-                if ($date !== '') {
-                    Kernel::require((bool)preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date),'Fecha inválida.');
-                    [$y,$m,$day]=array_map('intval',explode('-',$date));
-                    Kernel::require($y>=1000 && checkdate($m,$day,$y),'Fecha inválida.');
-                }
-                $dates[] = $date ?: null;
+                $dates[] = MemberProfile::normalizeDate((string)($d[$key]??''),str_replace('_',' ',$key));
             }
             $status = (int)($d['pastoral_status']??0) ?: null;
             $folio = mb_substr(trim((string)($d['folio_2013']??'')),0,100) ?: null;
@@ -73,10 +78,7 @@ final class PastoralDirectory
             Kernel::require($church!==null || $name!==null,'Elige una iglesia o indica la congregación original.');
             $dates = [];
             foreach (['date_from','date_to'] as $field) {
-                $input = trim((string)($d[$field]??''));
-                $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d',$input);
-                Kernel::require($input==='' || $parsed && $parsed->format('Y-m-d')===$input,'Fecha pastoral inválida.');
-                $dates[] = $input ?: null;
+                $dates[] = MemberProfile::normalizeDate((string)($d[$field]??''),$field==='date_from'?'Desde':'Hasta');
             }
             Kernel::require(!$dates[0] || !$dates[1] || $dates[0]<=$dates[1],'La fecha de salida debe ser posterior o igual a la de ingreso.');
             $fields = [$church,$name,...$dates,mb_substr(trim((string)($d['exit_reason']??'')),0,10000) ?: null,(int)($church===null)];
@@ -100,7 +102,7 @@ final class PastoralDirectory
                 $key = (string)($d['grade_key'] ?? '');
                 $old = $this->rows('SELECT * FROM grados_ministeriales WHERE clave=? FOR UPDATE',[$key])[0] ?? null;
                 if ($action === 'grade_toggle') {
-                    Kernel::require($old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente'],true),'El grado forma parte de las reglas del sistema.');
+                    Kernel::require($old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente','ninguno'],true),'El grado forma parte de las reglas del sistema.');
                     $this->rows('UPDATE grados_ministeriales SET activo=1-activo WHERE clave=?',[$key]);
                 } else {
                     Kernel::require((bool)preg_match('/^[a-z][a-z0-9_]{1,39}$/D',$key) && $key!=='pendiente','Clave de grado inválida.');
@@ -113,7 +115,9 @@ final class PastoralDirectory
             }
             if ($id) $this->church($u,$id);
             if ($action === 'church_toggle') {
-                $this->rows('UPDATE iglesias SET activo=1-activo WHERE id=?',[$id]);
+                $target = (string)($d['church_active']??'');
+                Kernel::require($id>0 && in_array($target,['0','1'],true) && ($d['confirmed']??'')==='1','Confirma el cambio de estado de la iglesia.');
+                $this->rows('UPDATE iglesias SET activo=? WHERE id=?',[(int)$target,$id]);
             } elseif ($action === 'church_remove_document') {
                 $this->rows('UPDATE documentos_iglesia SET activo=0 WHERE id=? AND iglesia_id=?',[(int)($d['document_id']??0),$id]);
             } elseif ($action === 'church_document') {

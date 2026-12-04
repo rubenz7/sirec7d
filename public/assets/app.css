@@ -1059,3 +1059,11 @@ button:hover,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.required-mark { color: #b51d36; font-weight: 700; }
+.member-dialog :is(input,select,textarea)[required]:invalid {
+  border-color: #b51d36;
+  background-color: #fff5f6;
+}
+.church-row-actions { display: flex; gap: .45rem; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
+.churches-table :is(th,td) { white-space: nowrap; }
+[data-member-church-field] [data-church-results] { display: grid; gap: .25rem; }

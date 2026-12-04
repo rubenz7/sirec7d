@@ -180,9 +180,11 @@ trait RevisionViews
                 $choices = ['' => 'Seleccionar…'] + array_combine($type, $type);
                 $selected = $profile[$key] ?? '';
                 if (!isset($choices[$selected]) && $key==='grado_estudios') $choices[$selected] = $selected;
-                $this->select($key, $label, $choices, $selected);
+                $this->select($key, $label, $choices, $selected,in_array($key,MemberProfile::REQUIRED,true));
+            } elseif ($type==='date') {
+                $this->memberDateField($key,$label,$profile[$key]??null,in_array($key,MemberProfile::REQUIRED,true));
             } else {
-                $this->field($key, $label, $profile[$key] ?? '', $type, $new && in_array($key, MemberProfile::REQUIRED, true));
+                $this->field($key, $label, $profile[$key] ?? '', $type, in_array($key, MemberProfile::REQUIRED, true));
             }
         }
     }
@@ -205,11 +207,13 @@ trait RevisionViews
         $this->select('district', 'Distrito', ['' => 'Todos'] + array_combine(range(1, 17), range(1, 17)), $_GET['district'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos'] + self::$gradeNames, $_GET['grade'] ?? '');
         $this->select('member_status','Estado del miembro',[''=>'Todos','active'=>'Activos','inactive'=>'Inactivos'],$_GET['member_status']??'');
+        $this->select('page_size','Ver X registros',[25=>'25',50=>'50',100=>'100',200=>'200'],$_GET['page_size']??25);
         echo '<button>Buscar</button><a class="button secondary" href="?page=members">Ver lista</a></form><button type="button" data-open-dialog="member-dialog">'.Icons::html('user-plus').' Agregar miembro</button></div><div class="table-wrap" data-server-list><table><thead><tr><th>COM</th><th>Nombre</th><th>Grado</th><th>Distrito</th><th>Correo</th><th>Consecutivo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody data-directory-rows></tbody></table></div><div class="pagination" data-directory-pagination></div><p role="status" data-directory-status></p></section>';
         echo '<dialog id="member-dialog" class="wide-dialog member-dialog" '.($id || isset($_GET['new']) ? 'data-open-on-load' : '').'><header><h2>'.($id ? 'Editar miembro' : 'Agregar miembro').'</h2><button class="secondary" type="button" data-close-dialog aria-label="Cerrar">'.Icons::html('xmark').'</button></header>';
         $this->form('member', 'members', ['id' => $id]);
-        echo '<label>Clave COM<input name="com" data-com-preview data-existing="'.$id.'" data-consecutive="'.$next.'" readonly value="'.self::e($edit['com'] ?? 'Se calculará automáticamente').'"><small>La clave definitiva se asigna al guardar; las claves existentes no cambian.</small></label>';
+        echo '<label>Clave COM <span class="required-mark" aria-hidden="true">*</span><input name="com" data-com-preview data-existing="'.$id.'" data-consecutive="'.$next.'" readonly value="'.self::e($edit['com'] ?? 'Se calculará automáticamente').'"><small>La clave definitiva se asigna al guardar.</small></label>';
         $this->memberFields($edit ?? [],$profile,true);
+        $this->pastoralFormFields($id);
         if ($id && !Badges::exists($edit['com'])) {
             echo '<button class="secondary" type="button" data-member-qr="'.$id.'">Generar QR faltante</button>';
         }

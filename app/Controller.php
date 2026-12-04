@@ -167,10 +167,23 @@ final class Controller
                 return ['page' => 'settings','edition' => $ed];
             case 'meal':$this->events->meal($u, $ed, $d);
                 break;
-            case 'member':Kernel::require(array_key_exists('apellido_paterno', $d), 'Completa la ficha del miembro.');
+            case 'member':
+                Kernel::require(array_key_exists('last_name',$d) && array_key_exists('fecha_nacimiento',$d), 'Completa la ficha del miembro.');
+                foreach (MemberProfile::REQUIRED as $field) {
+                    Kernel::require(trim((string)($d[$field]??''))!=='','Completa '.MemberProfile::FIELDS[$field][0].'.');
+                }
+                Kernel::require(in_array((string)($d['pastor']??''),['0','1'],true),'Indica si el miembro es pastor.');
+                Kernel::require((int)($d['district']??0)>=1 && (int)($d['district']??0)<=17,'Selecciona un distrito.');
+                $d['ficha_completa'] = true;
                 $this->k->tx(function () use ($u, $d) {
                     $member = $this->registry->member($u, $d);
                     (new MemberDocuments($this->k))->batch($u, $member, $d);
+                    if (array_key_exists('impresion_credencial',$d)) {
+                        $pastoral = new PastoralDirectory($this->k);
+                        $link = $pastoral->rows('SELECT iglesia_id FROM datos_pastorales WHERE miembro_id=?',[$member])[0]['iglesia_id']??null;
+                        $status = $pastoral->rows('SELECT numero FROM estatus_ministeriales WHERE nombre=?',[$d['estatus']])[0]['numero']??null;
+                        $pastoral->saveProfile($u,$member,array_replace($d,['pastoral_church'=>$link,'pastoral_status'=>$status]));
+                    }
                 });
                 return ['page' => 'members','edition' => $ed];
             case 'user':$this->auth->save($u, $d);

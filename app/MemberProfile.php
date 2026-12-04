@@ -19,11 +19,27 @@ final class MemberProfile
         'estatus' => ['Estatus',['Dedicado','Medio tiempo','Voluntario','Encargado','Activo NO pastor','Pensionado','Permiso','Receso','Suspendido','Destituido','Misionero','BAJA']],
         'finado' => ['Finado','bool'],'fecha_fallecimiento' => ['Fecha de fallecimiento','date'],
         'numero_iglesia' => ['Número de iglesia que pastorea','text'],'nombre_iglesia' => ['Nombre de iglesia / templo','text'],'iglesia_asiste' => ['Iglesia a que asiste','text'],
-        'grado_estudios' => ['Grado de estudios',['Ninguna','Primaria','Secundaria','Bachillerato','Carrera técnica','Licenciatura','Maestría','Doctorado']],
+        'grado_estudios' => ['Grado de estudios',['Sin especificar','Ninguna','Primaria','Secundaria','Bachillerato','Carrera Técnica','Licenciatura','Licenciatura (pasante)','Maestría','Doctorado']],
         'ocupacion' => ['Ocupación','text'],'profesion' => ['Profesión','text'],'discapacidad' => ['Discapacidad','bool'],'tipo_discapacidad' => ['Tipo de discapacidad','text'],'diezma' => ['Diezma','bool'],
         'frecuencia_diezmo' => ['Frecuencia de diezmo',['Siempre','Ocasional']],'observaciones' => ['Observaciones','textarea'],'numero_imss' => ['No. IMSS','text'],
     ];
-    public const REQUIRED = ['fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','numero_imss'];
+    public const REQUIRED = ['fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','estado','sector','estatus','grado_estudios'];
+
+    public static function displayDate(?string $value): ?string
+    {
+        if ($value && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$value,$parts)) return "$parts[3]-$parts[2]-$parts[1]";
+        return $value;
+    }
+
+    public static function normalizeDate(string $value, string $label): ?string
+    {
+        $value = trim($value);
+        if ($value==='') return null;
+        if (preg_match('/^(\d{2})-(\d{2})-(\d{4})$/D',$value,$parts)) $value = "$parts[3]-$parts[2]-$parts[1]";
+        $valid = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$value,$parts);
+        Kernel::require((bool)$valid && (int)$parts[1]>=1000 && checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]),'Fecha inválida en '.$label.'. Usa dd-mm-aaaa.');
+        return $value;
+    }
 
     public static function surnameParts(string $surname): array
     {
@@ -47,11 +63,11 @@ final class MemberProfile
                 continue;
             }
             if (is_array($type)) {
-                $legacy = $key === 'grado_estudios' && !$new && in_array($value,['Ninguno','Posgrado'],true);
+                $legacy = $key === 'grado_estudios' && !$new && in_array($value,['Ninguno','Posgrado','Carrera técnica'],true);
                 Kernel::require($legacy || in_array($value, $type, true), 'Valor inválido: '.$label.'.');
             }
             if ($type === 'date') {
-                Kernel::require(preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && date('Y-m-d', strtotime($value)) === $value, 'Fecha inválida: '.$label.'.');
+                $value = self::normalizeDate($value,$label);
             }
             $limit = match($key) {
                 'observaciones' => 10000,'numero_imss' => 20,'codigo_postal' => 12,'sector' => 50,'estado_civil','frecuencia_diezmo' => 20,'estatus','numero_iglesia','grado_estudios' => 30,'apellido_paterno','apellido_materno','certificado_bautismo','certificado_obrero','certificado_diacono','certificado_ministro','certificado_misionero','estado' => 100,'colonia','ciudad','ocupacion','profesion' => 150,'direccion_actual' => 250,default => 200

@@ -35,6 +35,13 @@ trait ProfileViews
     {
         return '<div class="detail-field"><dt>'.self::e($label).'</dt><dd'.($value === null || $value === '' ? ' class="not-recorded"' : '').'>'.self::e($value === null || $value === '' ? 'No registrado' : $value).'</dd></div>';
     }
+    private function memberDateField(string $key,string $label,?string $value = null,bool $required = false): void
+    {
+        $value = (string)($_SESSION['failed_values'][$key]??MemberProfile::displayDate($value)??'');
+        echo '<label><span>'.self::e($label).($required?' <span class="required-mark" aria-hidden="true">*</span>':'').'</span>'.
+            '<input type="text" name="'.self::e($key).'" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" maxlength="10" placeholder="dd-mm-aaaa" title="Formato dd-mm-aaaa" value="'.self::e($value).'"'.
+            ($required?' required':'').'></label>';
+    }
     private function memberFields(array $row,array $profile,bool $edit): void
     {
         $new = empty($row['id']);
@@ -59,11 +66,19 @@ trait ProfileViews
                 if ($key==='fecha_fallecimiento' && !$edit && empty($profile['finado']) && empty($profile[$key])) continue;
                 if (isset(MemberProfile::FIELDS[$key])) {
                     if ($edit) {
-                        $this->profileFields([$key],$profile,$new);
+                        if (in_array($key,['numero_iglesia','nombre_iglesia'],true)) {
+                            echo '<div data-member-church-field>';
+                            $this->field($key,MemberProfile::FIELDS[$key][0],$profile[$key]??'','search');
+                            echo '<div data-church-results role="status"></div></div>';
+                        } else $this->profileFields([$key],$profile,$new);
                     } else {
                         [$label,$type] = MemberProfile::FIELDS[$key];
                         $value = $profile[$key]??null;
-                        echo $this->profileField($label,$type==='bool' && $value!==null ? ($value?'Sí':'No') : $value);
+                        echo $this->profileField($label,match($type) {
+                            'date'=>MemberProfile::displayDate($value),
+                            'bool'=>$value===null ? null : ($value?'Sí':'No'),
+                            default=>$value,
+                        });
                     }
                     if ($key==='grado_estudios' && $educationSource) {
                         echo $edit ? '<p class="full">Escolaridad en Access: '.self::e($educationSource).'</p>'
@@ -85,19 +100,23 @@ trait ProfileViews
                     case 'grade':
                         $grades = (new PastoralDirectory($this->k))->grades();
                         if ($v && isset(self::$gradeNames[$v])) $grades += [$v=>self::$gradeNames[$v]];
-                        $this->select($key,$labels[$key],$grades,$v??'obrero');
+                        $this->select($key,$labels[$key],[''=>'Seleccionar…']+$grades,$v??'',true);
                         break;
                     case 'country':
                         $this->country($v??'MX',$row['country_name']??'México');
                         break;
                     case 'district':
-                        $this->select($key,$labels[$key],[''=>'Sin asignar']+array_combine(range(1,17),range(1,17)),$v??($new ? $this->u['district']??1 : ''));
+                        $this->select($key,$labels[$key],[''=>'Seleccionar…']+array_combine(range(1,17),range(1,17)),$v??($new ? $this->u['district']??'' : ''),true);
                         break;
-                    case 'pastor': case 'active':
+                    case 'pastor':
+                        $this->select($key,$labels[$key],[''=>'Seleccionar…','1'=>'Sí','0'=>'No'],$v===null?'':(int)$v,true);
+                        break;
+                    case 'active':
                         $this->check($key,$labels[$key],(bool)($v??($key==='active')));
                         break;
                     case 'consecutivo':
-                        echo '<label>Consecutivo<input readonly value="'.self::e($v??($new?'Se asignará al guardar':'Pendiente de verificar')).'"></label>';
+                        if (!$v && !$new) $this->field('member_sequence','Consecutivo','','number',true);
+                        else echo '<label>Consecutivo <span class="required-mark" aria-hidden="true">*</span><input readonly value="'.self::e($v??'Se asignará al guardar').'"></label>';
                         break;
                     default:
                         $this->field($key,$labels[$key],$key==='photo'?'':$v,match($key){'photo'=>'file','email'=>'email',default=>'text'},in_array($key,['first_name','last_name'],true));

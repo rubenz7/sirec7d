@@ -27,6 +27,17 @@ try {
     ensure(!isset($service->grades()[$grade]) && isset($service->grades(true)[$grade]),'Archivo de grado conserva referencias');
     $church = $service->save($admin,'church_save',['numero_iglesia'=>$suffix,'nombre'=>'Templo de prueba','church_district'=>17,'latitud'=>'19.5','longitud'=>'-99.1']);
     ensure((int)$service->church($admin,$church)['distrito']===17,'Alta de iglesia y distrito 17');
+    ensure($service->findChurches($admin,$suffix)[0]['nombre']==='Templo de prueba','Búsqueda de iglesia por número');
+    try {
+        $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0']);
+        throw new RuntimeException('El archivo omitió su confirmación');
+    } catch (Problem $error) {
+        ensure((int)$service->church($admin,$church)['activo']===1,'El archivo exige confirmación');
+    }
+    $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0','confirmed'=>'1']);
+    ensure($service->findChurches($admin,$suffix)===[],'La iglesia archivada sale del buscador de asignaciones');
+    $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'1','confirmed'=>'1']);
+    ensure((int)$service->church($admin,$church)['activo']===1,'Reactivación de iglesia');
     $districtAdmin = array_replace($admin,['role'=>'admin','district'=>16,'capabilities'=>'["members"]']);
     try {
         $service->church($districtAdmin,$church);
@@ -73,6 +84,20 @@ try {
     $inactive = $revisions->directory($admin,['q'=>'BANJ5202080511']);
     ensure($inactive['total']===1 && (int)$inactive['rows'][0]['active']===0,'La búsqueda por COM incluye a miembros inactivos');
     ensure($revisions->directory($admin,['q'=>'BANJ5202080511','member_status'=>'active'])['total']===0,'El filtro de activos sigue excluyendo bajas');
+    ensure(count($revisions->directory($admin,['page_size'=>200])['rows'])===200,'Paginación de 200 miembros');
+    (new Controller($k))->action('member',$admin,[
+        'first_name'=>'Persona','last_name'=>'Ensayo '.$suffix,'fecha_nacimiento'=>'29-02-1980',
+        'grade'=>'ninguno','pastor'=>'1','active'=>'1','country'=>'MX','district'=>'17',
+        'estado_civil'=>'Sin especificar','direccion_actual'=>'Domicilio de ensayo','colonia'=>'Colonia',
+        'ciudad'=>'Localidad','estado'=>'Estado','sector'=>'1','estatus'=>'Encargado',
+        'grado_estudios'=>'Licenciatura (pasante)','numero_iglesia'=>$suffix,'nombre_iglesia'=>'Debe tomarse del catálogo',
+        'impresion_credencial'=>'10-11-2026','entrega_credencial'=>'12-11-2026',
+    ]);
+    $saved = $service->rows('SELECT m.grado,m.consecutivo,f.fecha_nacimiento,f.nombre_iglesia,d.impresion_credencial,d.entrega_credencial
+        FROM miembros m JOIN personas p ON p.id=m.persona_id JOIN fichas_miembro f ON f.miembro_id=m.id
+        JOIN datos_pastorales d ON d.miembro_id=m.id WHERE p.apellidos=?',['Ensayo '.$suffix])[0];
+    ensure($saved['grado']==='ninguno' && $saved['fecha_nacimiento']==='1980-02-29' && (int)$saved['consecutivo']>0,'Alta guarda fecha y asigna COM y consecutivo');
+    ensure($saved['nombre_iglesia']==='Templo de prueba' && $saved['impresion_credencial']==='2026-11-10' && $saved['entrega_credencial']==='2026-11-12','Alta vincula la iglesia y guarda ambas fechas de credencial');
 } finally {
     $k->db->rollBack();
 }

@@ -253,8 +253,8 @@ document.querySelectorAll("[data-com-preview]").forEach((input) => {
         .toUpperCase();
     const [paternal, maternal] = clean("last_name").split(/\s+/, 2),
       first = clean("first_name"),
-      birth = form.elements.namedItem("fecha_nacimiento")?.value;
-    if (!paternal || !first || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) {
+      birth = form.elements.namedItem("fecha_nacimiento")?.value.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!paternal || !first || !birth) {
       input.value = "Se calculará automáticamente";
       return;
     }
@@ -266,7 +266,7 @@ document.querySelectorAll("[data-com-preview]").forEach((input) => {
       vowels +
       (maternal[0] ?? "X") +
       first[0] +
-      birth.slice(2).replaceAll("-", "") +
+      birth[3].slice(2) + birth[2] + birth[1] +
       String(input.dataset.consecutive).padStart(4, "0");
   };
   for (const name of [
@@ -275,6 +275,63 @@ document.querySelectorAll("[data-com-preview]").forEach((input) => {
     "fecha_nacimiento",
   ])
     form.elements.namedItem(name)?.addEventListener("input", update);
+});
+document.querySelectorAll('#member-dialog select[name="pastor"]').forEach((pastor) => {
+  const controls = ["numero_iglesia", "nombre_iglesia"].map(name => pastor.form.elements.namedItem(name));
+  const requiredMark = document.createElement("span");
+  requiredMark.className = "required-mark";
+  requiredMark.setAttribute("aria-hidden", "true");
+  requiredMark.textContent = " *";
+  controls[0].closest("label").querySelector("span").append(requiredMark);
+  let request, timer;
+  const clear = () => {
+    clearTimeout(timer);
+    request?.abort();
+    controls.forEach(input => input.closest("[data-member-church-field]").querySelector("[data-church-results]").replaceChildren());
+  };
+  const sync = () => {
+    const enabled = pastor.value === "1";
+    clear();
+    controls.forEach(input => {
+      input.closest("[data-member-church-field]").hidden = !enabled;
+      input.disabled = !enabled;
+    });
+    controls[0].required = enabled;
+    requiredMark.hidden = !enabled;
+  };
+  pastor.addEventListener("change", sync);
+  controls.forEach(input => input.addEventListener("input", () => {
+    clear();
+    const other = controls.find(field => field !== input);
+    other.value = "";
+    const q = input.value.trim();
+    if (!q) return;
+    const results = input.closest("[data-member-church-field]").querySelector("[data-church-results]");
+    timer = setTimeout(async () => {
+      request = new AbortController();
+      try {
+        const response = await fetch("index.php?api=church_search&q=" + encodeURIComponent(q), { signal: request.signal });
+        if (!response.ok) throw new Error("No se pudo consultar el directorio.");
+        const churches = await response.json();
+        for (const church of churches) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary";
+          button.textContent = church.numero_iglesia + " · " + church.nombre + " · Distrito " + (church.distrito ?? "—");
+          button.addEventListener("click", () => {
+            controls[0].value = church.numero_iglesia;
+            controls[1].value = church.nombre;
+            clear();
+          });
+          results.append(button);
+        }
+        if (!churches.length) results.textContent = "Sin iglesias activas que coincidan.";
+      } catch (error) {
+        if (error.name !== "AbortError") results.textContent = error.message;
+      }
+    }, 180);
+  }));
+  sync();
 });
 document.querySelectorAll('#member-dialog input[name="finado"]').forEach((checkbox) => {
   const date = checkbox.form.elements.namedItem("fecha_fallecimiento");

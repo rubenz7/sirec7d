@@ -30,27 +30,32 @@ trait PastoralViews
         echo '</section>';
         $this->end();
     }
+    private function pastoralDateLabels(): array
+    {
+        return ['impresion_credencial'=>'Impresión de credencial','entrega_credencial'=>'Entrega de credencial','primera_dedicacion'=>'Primera dedicación'];
+    }
+    private function pastoralFormFields(int $id): void
+    {
+        $r = $id ? ((new PastoralDirectory($this->k))->rows('SELECT * FROM datos_pastorales WHERE miembro_id=?',[$id])[0]??[]) : [];
+        echo '<h3 class="full">Datos pastorales</h3>';
+        foreach ($this->pastoralDateLabels() as $field=>$label) $this->memberDateField($field,$label,$r[$field]??null);
+        $this->field('folio_2013','Folio 2013',$r['folio_2013']??'');
+    }
     private function pastoralDetails(int $id,bool $edit = false): void
     {
         $service = new PastoralDirectory($this->k);
         $r = $service->rows('SELECT * FROM datos_pastorales WHERE miembro_id=?',[$id])[0]??[];
         echo '<section class="card profile-section"><h2>Datos pastorales</h2>';
         $statuses = array_column($service->rows('SELECT numero,nombre FROM estatus_ministeriales ORDER BY numero'),'nombre','numero');
-        $dates = ['entrega_credencial'=>'Entrega de credencial','impresion_credencial'=>'Impresión de credencial','primera_dedicacion'=>'Primera dedicación'];
+        $dates = $this->pastoralDateLabels();
         if ($edit) {
         $churches = $service->rows('SELECT id,CONCAT(numero_iglesia,\' · \',nombre) etiqueta FROM iglesias WHERE (activo=1 OR id=?)'.($this->u['district']===null?'':' AND distrito=?').' ORDER BY nombre',
             $this->u['district']===null ? [$r['iglesia_id']??0] : [$r['iglesia_id']??0,$this->u['district']]);
-        $this->form('pastoral_save','member_view',['id'=>$id]);
-        $this->select('pastoral_church','Iglesia asignada',[''=>'Sin asignar']+array_column($churches,'etiqueta','id'),$r['iglesia_id']??'');
-        $this->select('pastoral_status','Estatus pastoral',[''=>'Sin asignar']+$statuses,$r['estatus_id']??'');
-        foreach ($dates as $key=>$label) $this->field($key,$label,$r[$key]??'','date');
-        $this->field('folio_2013','Folio 2013',$r['folio_2013']??'');
-        echo '<div class="full">Consecutivo pastoral '.self::e($r['consecutivo']??'Sin asignar').'</div><button>Guardar datos pastorales</button></form>';
         } else {
             $assigned = $service->rows("SELECT CONCAT(numero_iglesia,' · ',nombre) etiqueta FROM iglesias WHERE id=?",[$r['iglesia_id']??null])[0]['etiqueta']??null;
             echo '<dl class="detail-grid">'.$this->profileField('Iglesia asignada',$assigned).$this->profileField('Estatus pastoral',$statuses[$r['estatus_id']??0]??null);
-            foreach ($dates as $key=>$label) echo $this->profileField($label,$r[$key]??null);
-            echo $this->profileField('Folio 2013',$r['folio_2013']??null).$this->profileField('Consecutivo pastoral',$r['consecutivo']??null).'</dl>';
+            foreach ($dates as $key=>$label) echo $this->profileField($label,MemberProfile::displayDate($r[$key]??null));
+            echo $this->profileField('Folio 2013',$r['folio_2013']??null).'</dl>';
         }
         if (!empty($r['entrega_credencial']) && !empty($this->k->one('SELECT pastor FROM members WHERE id=?',[$id])['pastor'])) {
             $this->link('pastoral_credential','Ver credencial para imprimir',['id'=>$id]);
@@ -60,7 +65,7 @@ trait PastoralViews
         $selected = [];
         foreach($service->rows('SELECT e.*,i.nombre iglesia FROM experiencia_pastoral e LEFT JOIN iglesias i ON i.id=e.iglesia_id WHERE e.miembro_id=? ORDER BY e.fecha_desde,e.numero_origen',[$id]) as $line) {
             if ($editing===(int)$line['id']) $selected = $line;
-            $values = array_map(self::e(...),[$line['iglesia']??$line['congregacion_original'],$line['fecha_desde'],$line['fecha_hasta'],$line['motivo_salida'],$line['requiere_revision']?'Pendiente de vincular':'Vinculada']);
+            $values = array_map(self::e(...),[$line['iglesia']??$line['congregacion_original'],MemberProfile::displayDate($line['fecha_desde']),MemberProfile::displayDate($line['fecha_hasta']),$line['motivo_salida'],$line['requiere_revision']?'Pendiente de vincular':'Vinculada']);
             if ($edit) $values[] = '<a class="button secondary" href="'.self::e($this->url('members',['edit'=>$id,'experience'=>$line['id']])).'#experiencia">Editar</a>';
             $history[] = $values;
         }
@@ -71,8 +76,8 @@ trait PastoralViews
         $this->form('pastoral_experience','member_view',['id'=>$id,'experience_id'=>$selected['id']??0]);
         $this->select('experience_church','Iglesia',[''=>'Sin vincular']+array_column($churches,'etiqueta','id'),$selected['iglesia_id']??'');
         $this->field('congregation','Congregación original',$selected['congregacion_original']??'');
-        $this->field('date_from','Desde',$selected['fecha_desde']??'','date');
-        $this->field('date_to','Hasta',$selected['fecha_hasta']??'','date');
+        $this->memberDateField('date_from','Desde',$selected['fecha_desde']??null);
+        $this->memberDateField('date_to','Hasta',$selected['fecha_hasta']??null);
         $this->field('exit_reason','Motivo de salida',$selected['motivo_salida']??'','textarea');
         echo '<button>Guardar asignación</button></form></details>';
         }
@@ -101,7 +106,15 @@ trait PastoralViews
         $id = (int)($_GET['id'] ?? 0);
         $r = $id ? $service->church($this->u,$id) : [];
         $this->start('Iglesias y misiones');
-        if ($id || isset($_GET['add'])) {
+        if ($id && isset($_GET['confirm_state'])) {
+            $target = $r['activo']?'0':'1';
+            $verb = $r['activo']?'Archivar':'Reactivar';
+            echo '<section class="card"><h2>'.self::e($verb).' iglesia</h2><p>Confirma el cambio para '.self::e($r['nombre']).' ('.self::e($r['numero_iglesia']).').</p>';
+            $this->form('church_toggle','churches',['id'=>$id,'church_active'=>$target,'confirmed'=>'1']);
+            echo '<div class="form-actions"><button>Confirmar '.self::e(mb_strtolower($verb)).'</button>';
+            $this->link('churches','Cancelar');
+            echo '</div></form></section>';
+        } elseif ($id || isset($_GET['add'])) {
             echo '<section class="card"><h2>'.($id?'Expediente de iglesia':'Nueva iglesia').'</h2>';
             $this->form('church_save','churches',['id'=>$id]);
             foreach (['numero_iglesia'=>'Número de iglesia','nombre'=>'Nombre','direccion'=>'Dirección','colonia'=>'Colonia','localidad'=>'Localidad','estado'=>'Estado','codigo_postal'=>'Código postal','telefono'=>'Teléfono','latitud'=>'Latitud GPS','longitud'=>'Longitud GPS'] as $key=>$label) {
@@ -138,22 +151,28 @@ trait PastoralViews
             $this->link('churches','Agregar iglesia',['add'=>1]);
             $q = mb_substr(trim((string)($_GET['q']??'')),0,100);
             $page = max(1,min(10000,(int)($_GET['p']??1)));
+            $state = (string)($_GET['church_status']??'');
             [$where,$scope] = Auth::scope($this->u,'i');
             $params = [...$scope,'%'.$q.'%','%'.$q.'%'];
             $base = ' FROM iglesias i WHERE 1=1'.$where.' AND (i.nombre LIKE ? OR i.numero_iglesia LIKE ?)';
+            if (in_array($state,['active','archived'],true)) {
+                $base .= ' AND i.activo=?';
+                $params[] = (int)($state==='active');
+            }
             $total = (int)$service->rows('SELECT COUNT(*) n'.$base,$params)[0]['n'];
             echo '<section class="card"><form method="get" class="form-grid"><input type="hidden" name="page" value="churches">';
             $this->field('q','Número o nombre de iglesia',$q,'search');
-            echo '<button>Buscar</button></form><p>'.self::e($total).' registros</p><div class="table-wrap"><table><thead><tr><th>Número</th><th>Iglesia</th><th>Distrito</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody>';
+            $this->select('church_status','Estado',[''=>'Todas','active'=>'Activas','archived'=>'Archivadas'],$state);
+            echo '<button>Buscar</button></form><p>'.self::e($total).' registros</p><div class="table-wrap" data-no-pagination><table class="churches-table"><thead><tr><th>Número</th><th>Iglesia</th><th>Distrito</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
             foreach($service->rows('SELECT i.*'.$base.' ORDER BY i.distrito,i.nombre,i.id LIMIT 25 OFFSET '.(25*($page-1)),$params) as $church) {
-                echo '<tr><td>'.self::e($church['numero_iglesia']).'</td><td>'.self::e($church['nombre']).'</td><td>'.self::e($church['distrito']??'—').'</td><td>'.($church['es_mision']?'Misión':'Iglesia').'</td><td>';
+                echo '<tr><td>'.self::e($church['numero_iglesia']).'</td><td>'.self::e($church['nombre']).'</td><td>'.self::e($church['distrito']??'—').'</td><td>'.($church['es_mision']?'Misión':'Iglesia').'</td><td>'.($church['activo']?'Activa':'Archivada').'</td><td><div class="church-row-actions">';
                 $this->link('churches','Ver / editar',['id'=>$church['id']]);
-                $this->form('church_toggle','churches',['id'=>$church['id']]);
-                echo '<button class="secondary">'.($church['activo']?'Archivar':'Reactivar').'</button></form></td></tr>';
+                $this->link('churches',$church['activo']?'Archivar':'Reactivar',['id'=>$church['id'],'confirm_state'=>1]);
+                echo '</div></td></tr>';
             }
             echo '</tbody></table></div>';
-            if ($page>1) $this->link('churches','Anterior',['p'=>$page-1,'q'=>$q]);
-            if ($page*25<$total) $this->link('churches','Siguiente',['p'=>$page+1,'q'=>$q]);
+            if ($page>1) $this->link('churches','Anterior',['p'=>$page-1,'q'=>$q,'church_status'=>$state]);
+            if ($page*25<$total) $this->link('churches','Siguiente',['p'=>$page+1,'q'=>$q,'church_status'=>$state]);
             echo '</section>';
         }
         $this->end();
@@ -174,7 +193,7 @@ trait PastoralViews
         foreach($service->rows("SELECT * FROM grados_ministeriales WHERE clave<>'pendiente' ORDER BY nombre") as $grade) {
             echo '<tr><td>'.self::e($grade['nombre']).'</td><td>'.self::e($grade['abreviatura']).'</td><td>'.($grade['activo']?'Activo':'Archivado').'</td><td>';
             $this->link('grades','Editar',['grade_key'=>$grade['clave']]);
-            if (!in_array($grade['clave'],['obrero','diacono','ministro','misionero'],true)) {
+            if (!in_array($grade['clave'],['obrero','diacono','ministro','misionero','ninguno'],true)) {
                 $this->form('grade_toggle','grades',['grade_key'=>$grade['clave']]);
                 echo '<button class="secondary">'.($grade['activo']?'Archivar':'Reactivar').'</button></form>';
             }

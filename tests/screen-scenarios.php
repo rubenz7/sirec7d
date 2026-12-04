@@ -128,6 +128,6 @@ check((int)$k->one('SELECT COUNT(*) n FROM notifications')['n']===$beforeMail,'C
 check((new Concilio\MailEvents($runtime))->enqueue($u,$sr[0],'registration')===null,'No se envían documentos ni confirmaciones a correos provisionales');
 $k->db->prepare('INSERT INTO fichas_miembro(miembro_id,apellido_paterno,apellido_materno,fecha_nacimiento,direccion_actual,estado) VALUES(?,?,?,?,?,?)')->execute([$sm[0],'Apellido guardado','Materno guardado','1970-05-02','Calle de prueba 123','Morelos']);
 $getBefore=$_GET;$_GET=['page'=>'member_view','id'=>$sm[0],'edition'=>$se];ob_start();(new View(new Controller($k),$u))->render('member_view');$html=ob_get_clean();$_GET=$getBefore;
-check(str_contains($html,'Calle de prueba 123')&&str_contains($html,'1970-05-02')&&str_contains($html,'Morelos'),'Ver miembro muestra datos ampliados realmente guardados');
+check(str_contains($html,'Calle de prueba 123')&&str_contains($html,'02-05-1970')&&str_contains($html,'Morelos'),'Ver miembro muestra datos ampliados y fecha con formato día-mes-año');
 $_GET=['page'=>'member_view','id'=>$sm[1],'edition'=>$se];ob_start();(new View(new Controller($k),$u))->render('member_view');$html=ob_get_clean();$_GET=$getBefore;
 check(str_contains($html,'Nombre(s)')&&str_contains($html,'<dt>Apellidos</dt>')&&str_contains($html,'aún no tiene ficha ampliada'),'Ver miembro sin ficha conserva los datos básicos y explica los campos sin capturar');
