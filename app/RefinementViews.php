@@ -45,8 +45,8 @@ trait RefinementViews
             $districtCounts['invitados'] = (int)($counts['invitado'] ?? 0);
         }
         $max = max(1, ...array_values($districtCounts));
-        echo '</div></section><section class="card district-card"><div class="section-heading"><div><span class="overview-kicker">DISTRIBUCIÓN TERRITORIAL</span><h2>Inscritos por distrito</h2><p>Conciliares activos de esta edición</p></div><span class="district-badge">Distritos 1–17</span></div><div class="district-chart" aria-label="Inscritos por distrito">';
-        for ($d = 1;$d <= 17;$d++) {
+        echo '</div></section><section class="card district-card"><div class="section-heading"><div><span class="overview-kicker">DISTRIBUCIÓN TERRITORIAL</span><h2>Inscritos por distrito</h2><p>Conciliares activos de esta edición</p></div><span class="district-badge">Distritos 1–7</span></div><div class="district-chart" aria-label="Inscritos por distrito">';
+        for ($d = 1;$d <= Districts::MAX;$d++) {
             if ($this->u['district'] !== null && $d !== (int)$this->u['district']) {
                 continue;
             }$count = (int)($districtCounts[$d] ?? 0);

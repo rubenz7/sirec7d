@@ -84,7 +84,7 @@ $id = $k->tx(function () use ($k, $data, $manifest, $source, $actor, &$issues) {
             $k->run('INSERT INTO legacy_records(import_id,source_table,source_id,payload,payload_hash) VALUES(?,?,?,?,?)', [$import,$table,(string)$i,$json,hash('sha256', $json)]);
         }
     }
-    $districtMap = [1=>1,2=>1,3=>3,4=>3,5=>3,6=>2,7=>2,8=>4,9=>5,10=>5,11=>4,12=>6,13=>6,14=>4,15=>7,16=>7,17=>4];
+    $districtMap = \Concilio\Districts::LEGACY_MAP;
     $countries = [98 => ['ZZ','País por confirmar'],99 => ['ZZ','País por confirmar']];
     foreach ($data['distritos'] ?? [] as $dist) {
         $n = (int)$dist['numeroDistrito'];

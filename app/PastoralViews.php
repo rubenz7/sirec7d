@@ -124,7 +124,7 @@ trait PastoralViews
             $districts = array_column($service->rows('SELECT numero,descripcion FROM distritos_directorio ORDER BY numero'),'descripcion','numero');
             if ($this->u['district']!==null) $districts = array_intersect_key($districts,[$this->u['district']=>true]);
             $this->select('church_district','Distrito',($this->u['district']===null?[''=>'Sin asignar']:[])+$districts,$r['distrito']??$this->u['district']);
-            $sectors = array_column($service->rows("SELECT id,CONCAT(distrito,' / ',sector) etiqueta FROM sectores_directorio s WHERE 1=1".$where.' ORDER BY distrito,sector',$scope),'etiqueta','id');
+            $sectors = array_column($service->rows("SELECT id,CONCAT(distrito,' / ',sector,CASE WHEN distrito_origen>0 AND EXISTS (SELECT 1 FROM sectores_directorio otro WHERE otro.distrito=s.distrito AND otro.sector=s.sector AND otro.id<>s.id) THEN CONCAT(' (sector del antiguo distrito ',distrito_origen,')') ELSE '' END) etiqueta FROM sectores_directorio s WHERE 1=1".$where.' ORDER BY distrito,sector,distrito_origen',$scope),'etiqueta','id');
             $this->select('sector_id','Sector',[''=>'Sin asignar']+$sectors,$r['sector_id']??'');
             $pastor = $service->rows('SELECT com FROM miembros WHERE id=?',[$r['pastor_id']??0])[0]['com']??'';
             $this->field('pastor_com','COM del pastor asignado',$pastor);

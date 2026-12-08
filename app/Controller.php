@@ -173,7 +173,7 @@ final class Controller
                     Kernel::require(trim((string)($d[$field]??''))!=='','Completa '.MemberProfile::FIELDS[$field][0].'.');
                 }
                 Kernel::require(in_array((string)($d['pastor']??''),['0','1'],true),'Indica si el miembro es pastor.');
-                Kernel::require((int)($d['district']??0)>=1 && (int)($d['district']??0)<=17,'Selecciona un distrito.');
+                Kernel::require((int)($d['district']??0)>=1 && (int)($d['district']??0)<= Districts::MAX,'Selecciona un distrito.');
                 $d['ficha_completa'] = true;
                 $this->k->tx(function () use ($u, $d) {
                     $member = $this->registry->member($u, $d);

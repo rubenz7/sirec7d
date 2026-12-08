@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit(1); }
 require dirname(__DIR__).'/vendor/autoload.php';
 use Concilio\Kernel;
+use Concilio\Districts;
 
 $config = require dirname(__DIR__).'/config/local.php';
 // Credenciales y base alternativas sólo para ejecución administrativa o pruebas.
@@ -11,11 +12,12 @@ if (getenv('SIREC_MIGRATION_DSN')) { $config['dsn'] = getenv('SIREC_MIGRATION_DS
 if (getenv('SIREC_MIGRATION_USER')) { $config['db_user'] = getenv('SIREC_MIGRATION_USER'); $config['db_password'] = getenv('SIREC_MIGRATION_PASSWORD') ?: ''; }
 $k = new Kernel($config);
 $apply = in_array('--apply', $argv, true);
-$map = [1=>1,2=>1,3=>3,4=>3,5=>3,6=>2,7=>2,8=>4,9=>5,10=>5,11=>4,12=>6,13=>6,14=>4,15=>7,16=>7,17=>4];
+$map = Districts::LEGACY_MAP;
 $k->tx(function () use ($k, $map, $apply) {
     // La apertura de rondas también bloquea las elecciones antes de modificar su estado.
     $k->db->query('SELECT id FROM elecciones ORDER BY id FOR UPDATE')->fetchAll();
     Kernel::require(!$k->db->query("SELECT id FROM rondas WHERE estado='open' LIMIT 1")->fetch(), 'Cierra todas las rondas antes de migrar.');
+    Kernel::require(!$k->db->query("SELECT version FROM migraciones WHERE version='034'")->fetchColumn(), 'La base ya utiliza el catálogo de siete distritos.');
     Kernel::require(!$k->one("SELECT id FROM audit_log WHERE action='districts.seven_migration' LIMIT 1"), 'Esta migración ya fue aplicada.');
     $before = [];
     foreach (['personas','inscripciones','cuentas'] as $table) {

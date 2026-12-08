@@ -204,7 +204,7 @@ trait RevisionViews
         $next = (int)$this->k->one("SELECT numero AS valor FROM consecutivos WHERE nombre='com'")['valor'] + 1;
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" data-directory-filter>';
         $this->field('q', 'Nombre o clave COM', $_GET['q'] ?? '');
-        $this->select('district', 'Distrito', ['' => 'Todos'] + array_combine(range(1, 17), range(1, 17)), $_GET['district'] ?? '');
+        $this->select('district', 'Distrito', ['' => 'Todos'] + Districts::options(), $_GET['district'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos'] + self::$gradeNames, $_GET['grade'] ?? '');
         $this->select('member_status','Estado del miembro',[''=>'Todos','active'=>'Activos','inactive'=>'Inactivos'],$_GET['member_status']??'');
         $this->select('page_size','Ver X registros',[25=>'25',50=>'50',100=>'100',200=>'200'],$_GET['page_size']??25);

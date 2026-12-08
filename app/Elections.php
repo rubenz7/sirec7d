@@ -88,7 +88,7 @@ final class Elections
         $fixed = (int)($d['fixed_votes'] ?? 0);
         Kernel::require($threshold !== 'fixed' || $fixed >= 1, 'El umbral fijo debe ser positivo.');
         $district = empty($d['district']) ? null : (int)$d['district'];
-        Kernel::require($district === null || $district >= 1 && $district <= 17, 'Selecciona un distrito del 1 al 17.');
+        Kernel::require($district === null || $district >= 1 && $district <= Districts::MAX, 'Selecciona un distrito del 1 al 7.');
         $r = ['approved' => !empty($d['approved']),'approval_reference' => mb_substr(trim((string)($d['approval_reference'] ?? '')), 0, 500),'denominator' => $base,'privacy' => $privacy,'max_choices' => $max,'seats' => $seats,'district' => $district,'attendance_date' => $day,'threshold' => $threshold,'threshold_basis_points' => $percentBasis,'fixed_votes' => $fixed,'allow_abstain' => !empty($d['allow_abstain']),'tie' => 'no_declaration','ratification_scope' => $d['ratification_scope'] ?? 'person'];
         $previousRules = json_decode($e['rules'], true) ?: [];
         foreach (['process_type','subject','general_options'] as $key) if (isset($previousRules[$key])) $r[$key] = $previousRules[$key];

@@ -175,11 +175,11 @@ final class Auth
         $caps = array_values(array_unique(array_merge($caps, self::profileCaps($profile))));
         $district = empty($d['district']) ? null : (int)$d['district'];
         if ($profile === 'sobreveedor') {
-            Kernel::require($district !== null && $district >= 1 && $district <= 17, 'El sobreveedor requiere distrito del 1 al 17.');
+            Kernel::require($district !== null && $district >= 1 && $district <= Districts::MAX, 'El sobreveedor requiere distrito del 1 al 7.');
         } elseif ($profile !== 'personalizado') {
             $district = null;
         }
-        Kernel::require($district === null || $district >= 1 && $district <= 17, 'Selecciona un distrito del 1 al 17.');
+        Kernel::require($district === null || $district >= 1 && $district <= Districts::MAX, 'Selecciona un distrito del 1 al 7.');
         if ($u['district'] !== null) {
             Kernel::require($district === $u['district'] || $district === (int)$u['district'], 'Distrito fuera de alcance.', 403);
         }

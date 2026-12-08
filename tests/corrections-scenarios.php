@@ -24,7 +24,7 @@ $newId = $created[0]['data']['id'];
 $original = $k->one('SELECT com FROM members WHERE id=?', [$newId])['com'];
 $reg->member($u, $profile + ['id' => $newId,'com' => 'CAMBIO-NO-PERMITIDO']);
 check($k->one('SELECT com FROM members WHERE id=?', [$newId])['com'] === $original, 'La edición de un miembro conserva su COM');
-rejects(fn () => $reg->member($u, array_replace($profile, ['district' => 18])), 'Servidor rechaza distrito fuera de 1 a 17');
+rejects(fn () => $reg->member($u, array_replace($profile, ['district' => 8])), 'Servidor rechaza distrito fuera de 1 a 7');
 $membersBefore = $k->one('SELECT COUNT(*) n FROM members')['n'];
 $guest = $reg->specialPerson($u, $ed, ['first_name' => 'Invitado','last_name' => 'Prueba','country' => 'MX'], false);
 check((int)$k->one('SELECT COUNT(*) n FROM members')['n'] === (int)$membersBefore, 'Invitado se registra sin crear miembro ni COM');

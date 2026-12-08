@@ -129,7 +129,7 @@ final class PastoralDirectory
                 $this->rows('INSERT INTO documentos_iglesia(iglesia_id,nombre,archivo) VALUES(?,?,?)',[$id,$label,$path]);
             } else {
                 $district = (int)($d['church_district']??0) ?: null;
-                Kernel::require($district===null || $district>=1 && $district<=17,'Distrito inválido.');
+                Kernel::require($district===null || $district>=1 && $district<= Districts::MAX,'Distrito inválido.');
                 Kernel::require($u['district']===null || (int)$u['district']===$district,'Iglesia fuera de distrito.',403);
                 $sector = (int)($d['sector_id']??0) ?: null;
                 Kernel::require(!$sector || (bool)$this->rows('SELECT id FROM sectores_directorio WHERE id=? AND distrito=?',[$sector,$district]),'El sector debe corresponder al distrito.');

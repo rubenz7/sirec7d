@@ -106,7 +106,7 @@ trait ProfileViews
                         $this->country($v??'MX',$row['country_name']??'México');
                         break;
                     case 'district':
-                        $this->select($key,$labels[$key],[''=>'Seleccionar…']+array_combine(range(1,17),range(1,17)),$v??($new ? $this->u['district']??'' : ''),true);
+                        $this->select($key,$labels[$key],[''=>'Seleccionar…']+Districts::options(),$v??($new ? $this->u['district']??'' : ''),true);
                         break;
                     case 'pastor':
                         $this->select($key,$labels[$key],[''=>'Seleccionar…','1'=>'Sí','0'=>'No'],$v===null?'':(int)$v,true);

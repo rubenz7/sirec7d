@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use Concilio\{AccessIdentity, AccessMemberFields, Kernel, PlaceholderEmail};
+use Concilio\{AccessIdentity, AccessMemberFields, Districts, Kernel, PlaceholderEmail};
 
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -77,6 +77,7 @@ function recoverPhoto(string $dir, string $com): ?string
 if (!(int)$pdo->query("SELECT GET_LOCK('sirec_fusion_access', 0)")->fetchColumn()) throw new RuntimeException('Hay una fusión en curso.');
 try {
 $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
+    if (!$pdo->query("SELECT version FROM migraciones WHERE version='034'")->fetchColumn()) throw new RuntimeException('Aplica la migración de siete distritos antes de importar.');
     if ($pdo->query('SELECT COUNT(*) FROM importaciones_directorio')->fetchColumn()) throw new RuntimeException('El directorio ya recibió una importación.');
     if ($pdo->query("SELECT COUNT(*) FROM rondas WHERE estado='open'")->fetchColumn()) throw new RuntimeException('Cierra las rondas antes de fusionar el padrón.');
     $report = [];
@@ -85,13 +86,24 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $count('revision_'.$type);
         save($pdo,'conflictos_migracion_directorio',['origen'=>$table,'clave_origen'=>mb_substr($key,0,100),'tipo'=>$type,'detalle'=>Kernel::json($detail)]);
     };
-    foreach ($data['Distritos'] as $row) save($pdo,'distritos_directorio',['numero'=>distrito($row['Distrito']),'descripcion'=>value($row['Estado'],190)],true);
+    $descriptions = [];
+    foreach ($data['Distritos'] as $row) {
+        $original = distrito($row['Distrito']);
+        $label = value($row['Estado'],190);
+        if ($original && $label) $descriptions[Districts::LEGACY_MAP[$original]][$original] = $label;
+    }
+    foreach ($descriptions as $district=>$labels) {
+        ksort($labels);
+        save($pdo,'distritos_directorio',['numero'=>$district,'descripcion'=>value(implode(' / ',$labels),190)],true);
+    }
     $sectors = [];
     foreach ($data['Sectores'] as $i=>$row) {
         $district = distrito($row['Distrito']);
         $sector = value($row['Sector'],80);
         if (!$district || !$sector) { $review('Sectores',(string)$i,'sector_incompleto',$row); continue; }
-        $sectors[$district][$sector] = save($pdo,'sectores_directorio',['distrito'=>$district,'sector'=>$sector,'ciudades'=>value($row['Cuidades'])]);
+        $sectors[$district][$sector] = save($pdo,'sectores_directorio',[
+            'distrito'=>Districts::LEGACY_MAP[$district],'distrito_origen'=>$district,
+            'sector'=>$sector,'ciudades'=>value($row['Cuidades'])]);
         $count('sectores');
     }
     $status = [];
@@ -111,7 +123,7 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $sector = value($row['Sector'],80);
         if (!$district || !$name || ($sector && !isset($sectors[$district][$sector]))) $review('Iglesias',$number,'iglesia_incompleta',$row);
         $id = save($pdo,'iglesias',[
-            'numero_iglesia'=>$number,'nombre'=>$name ?? 'Iglesia '.$number,'distrito'=>$district,'sector_id'=>$sectors[$district][$sector] ?? null,
+            'numero_iglesia'=>$number,'nombre'=>$name ?? 'Iglesia '.$number,'distrito'=>Districts::LEGACY_MAP[$district] ?? null,'sector_id'=>$sectors[$district][$sector] ?? null,
             'direccion'=>value($row['Direccion'],400),'colonia'=>value($row['Colonia'],190),'localidad'=>value($row['Localidad'],190),
             'estado'=>value($row['Estado'],120),'codigo_postal'=>value($row['CP'],20),'telefono'=>value($row['Telefono'],60),
             'observaciones'=>value($row['Observaciones']),'es_mision'=>(int)(bool)$row['Mision'],
@@ -164,7 +176,7 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
         $grade = $grades[AccessIdentity::name($row['Categ_Ministerial'],'')] ?? null;
         if (!$grade) $review('Pastores',$com,'grado_revisar',['origen'=>$row['Categ_Ministerial']]);
         $statusEntry = $status[AccessIdentity::name($row['Status'],'')] ?? null;
-        $person = ['nombres'=>$name,'apellidos'=>$surname,'distrito'=>$district ?? $old['distrito'] ?? null,
+        $person = ['nombres'=>$name,'apellidos'=>$surname,'distrito'=>Districts::LEGACY_MAP[$district] ?? $old['distrito'] ?? null,
             'correo'=>$email ?? $old['correo'] ?? null,'telefono'=>value($row['Telefono'],40) ?? $old['telefono'] ?? null];
         $person['correo_provisional'] = (int)PlaceholderEmail::matches((string)$person['correo']);
         $pastor = (int)($row['Asignado'] ?? $old['es_pastor'] ?? false);
@@ -254,11 +266,6 @@ $report = $kernel->tx(function () use ($pdo,$kernel,$data,$hash,$args) {
             save($pdo,'nombramientos_pastorales',['miembro_id'=>$ids[$com],'tipo'=>$type,'folio'=>$folio,'id_origen'=>(string)$row['Id']]);
             $count('nombramientos');
         }
-    }
-    // El alcance anterior de siete distritos no debe reinterpretarse con el catálogo nuevo.
-    foreach ($pdo->query("SELECT id,distrito FROM cuentas WHERE rol='admin' AND distrito IS NOT NULL AND activo=1") as $account) {
-        $review('SIREC',(string)$account['id'],'alcance_administrativo',['distrito_anterior'=>$account['distrito']]);
-        run($pdo,'UPDATE cuentas SET activo=0,version_sesion=version_sesion+1 WHERE id=?',[$account['id']]);
     }
     $max = (int)$pdo->query('SELECT COALESCE(MAX(consecutivo),0) FROM miembros WHERE consecutivo BETWEEN 1 AND 9999')->fetchColumn();
     run($pdo,"UPDATE consecutivos SET numero=GREATEST(numero,?) WHERE nombre='com'",[$max]);

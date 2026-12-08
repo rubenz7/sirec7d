@@ -39,7 +39,7 @@ trait OctoberViews
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" method="get" data-registrations-filter><input type="hidden" name="page" value="registrations"><input type="hidden" name="edition" value="'.$this->edition.'">';
         $this->field('q', 'Nombre o COM', $_GET['q'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos','invitado' => 'Invitado'] + self::$gradeNames, $_GET['grade'] ?? '');
-        $this->select('district', 'Distrito', ['' => 'Todos'] + array_combine(range(1, 17), range(1, 17)), $_GET['district'] ?? '');
+        $this->select('district', 'Distrito', ['' => 'Todos'] + Districts::options(), $_GET['district'] ?? '');
         $this->select('participation_kind', 'Tipo', ['' => 'Todos','general' => 'General','courtesy' => 'Cortesía','guest' => 'Invitado'], $_GET['participation_kind'] ?? '');
         echo '<button type="button" class="secondary" data-clear-registrations>Ver lista</button></form><button type="button" class="new-conciliar" data-open-dialog="enrollment-dialog">'.Icons::html('user-plus').' Nuevo conciliar</button></div>';
         $data = $this->registrationResults();

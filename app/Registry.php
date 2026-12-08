@@ -35,7 +35,7 @@ final class Registry
         Kernel::require($countryName !== $country, 'País inválido.');
         $d['country_name'] = $countryName;
         Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country), 'Usa el código ISO del país.');
-        Kernel::require($country !== 'MX' || $district !== null && $district >= 1 && $district <= 17, 'Selecciona un distrito del 1 al 17.');
+        Kernel::require($country !== 'MX' || $district !== null && $district >= 1 && $district <= Districts::MAX, 'Selecciona un distrito del 1 al 7.');
         if ($u['district'] !== null) {
             Kernel::require($district === (int)$u['district'], 'Distrito fuera de alcance.', 403);
         }

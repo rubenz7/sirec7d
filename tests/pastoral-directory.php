@@ -25,8 +25,8 @@ try {
     ensure(isset($service->grades()[$grade]),'Alta de un grado');
     $service->save($admin,'grade_toggle',['grade_key'=>$grade]);
     ensure(!isset($service->grades()[$grade]) && isset($service->grades(true)[$grade]),'Archivo de grado conserva referencias');
-    $church = $service->save($admin,'church_save',['numero_iglesia'=>$suffix,'nombre'=>'Templo de prueba','church_district'=>17,'latitud'=>'19.5','longitud'=>'-99.1']);
-    ensure((int)$service->church($admin,$church)['distrito']===17,'Alta de iglesia y distrito 17');
+    $church = $service->save($admin,'church_save',['numero_iglesia'=>$suffix,'nombre'=>'Templo de prueba','church_district'=>7,'latitud'=>'19.5','longitud'=>'-99.1']);
+    ensure((int)$service->church($admin,$church)['distrito']===7,'Alta de iglesia y distrito 7');
     ensure($service->findChurches($admin,$suffix)[0]['nombre']==='Templo de prueba','Búsqueda de iglesia por número');
     try {
         $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0']);
@@ -38,7 +38,7 @@ try {
     ensure($service->findChurches($admin,$suffix)===[],'La iglesia archivada sale del buscador de asignaciones');
     $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'1','confirmed'=>'1']);
     ensure((int)$service->church($admin,$church)['activo']===1,'Reactivación de iglesia');
-    $districtAdmin = array_replace($admin,['role'=>'admin','district'=>16,'capabilities'=>'["members"]']);
+    $districtAdmin = array_replace($admin,['role'=>'admin','district'=>6,'capabilities'=>'["members"]']);
     try {
         $service->church($districtAdmin,$church);
         throw new RuntimeException('Rechazo de acceso fuera del distrito');
@@ -87,7 +87,7 @@ try {
     ensure(count($revisions->directory($admin,['page_size'=>200])['rows'])===200,'Paginación de 200 miembros');
     (new Controller($k))->action('member',$admin,[
         'first_name'=>'Persona','last_name'=>'Ensayo '.$suffix,'fecha_nacimiento'=>'29-02-1980',
-        'grade'=>'ninguno','pastor'=>'1','active'=>'1','country'=>'MX','district'=>'17',
+        'grade'=>'ninguno','pastor'=>'1','active'=>'1','country'=>'MX','district'=>'7',
         'estado_civil'=>'Sin especificar','direccion_actual'=>'Domicilio de ensayo','colonia'=>'Colonia',
         'ciudad'=>'Localidad','estado'=>'Estado','sector'=>'1','estatus'=>'Encargado',
         'grado_estudios'=>'Licenciatura (pasante)','numero_iglesia'=>$suffix,'nombre_iglesia'=>'Debe tomarse del catálogo',
