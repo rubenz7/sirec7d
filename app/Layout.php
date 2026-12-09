@@ -64,6 +64,34 @@ final class Layout
                 Kernel::require(!$k->one('SELECT mesa FROM mesas_evento WHERE edicion_id=? AND activo=1 AND columna<? AND columna+ancho>? AND fila<? AND fila+alto>?', [$edition,$x + $width,$x,$y + $height,$y]), 'El área de la mesa coincide con otra mesa.', 409);
                 Kernel::require(!$k->one('SELECT id FROM seats WHERE edition_id=? AND visible=1 AND x>=? AND x<? AND y>=? AND y<?', [$edition,$x,$x + $width,$y,$y + $height]), 'El área de la mesa contiene sillas. Mueve esas sillas primero.', 409);
                 $k->run('INSERT INTO mesas_evento(edicion_id,mesa,fila,columna,ancho,alto,forma) VALUES(?,?,?,?,?,?,?)', [$edition,$table,$y,$x,$width,$height,$shape]);
+                if (!empty($d['with_chairs'])) {
+                    $points = [[$x-1,$y+intdiv($height-1,2)],[$x+$width,$y+intdiv($height-1,2)]];
+                    for ($column=$x;$column<$x+$width;$column++) {
+                        $points[] = [$column,$y-1];
+                        $points[] = [$column,$y+$height];
+                    }
+                    $number = (int)$k->one('SELECT COALESCE(MAX(CAST(label AS UNSIGNED)),0) n FROM seats WHERE edition_id=?',[$edition])['n'];
+                    foreach ($points as [$column,$row]) {
+                        Kernel::require($column>=1 && $column<=34 && $row>=1 && $row<=54,'La mesa necesita espacio alrededor para las sillas.');
+                        Kernel::require(!$k->one('SELECT id FROM seats WHERE edition_id=? AND visible=1 AND x=? AND y=?',[$edition,$column,$row])
+                            && !$k->one('SELECT mesa FROM mesas_evento WHERE edicion_id=? AND activo=1 AND columna<=? AND columna+ancho>? AND fila<=? AND fila+alto>?',[$edition,$column,$column,$row,$row]),
+                            'Una de las sillas caería en una casilla ocupada.',409);
+                        $k->run('INSERT INTO seats(edition_id,table_label,label,x,y) VALUES(?,?,?,?,?)',[$edition,$table,(string)++$number,$column,$row]);
+                    }
+                    self::apply($k,$edition,self::ranges((new Events($k))->edition($edition)['settings']));
+                }
+            } elseif ($kind === 'resize_table') {
+                $position = $k->one('SELECT fila,columna FROM mesas_evento WHERE edicion_id=? AND mesa=? AND activo=1',[$edition,$table]);
+                Kernel::require($position !== null,'Mesa no encontrada.',404);
+                $width = (int)($d['width']??0);
+                $height = (int)($d['height']??0);
+                $x = (int)$position['columna'];
+                $y = (int)$position['fila'];
+                Kernel::require($width>=1 && $height>=1 && $x+$width<=35 && $y+$height<=55,'Mesa fuera del plano.');
+                Kernel::require(!$k->one('SELECT mesa FROM mesas_evento WHERE edicion_id=? AND activo=1 AND mesa<>? AND columna<? AND columna+ancho>? AND fila<? AND fila+alto>?',[$edition,$table,$x+$width,$x,$y+$height,$y])
+                    && !$k->one('SELECT id FROM seats WHERE edition_id=? AND visible=1 AND x>=? AND x<? AND y>=? AND y<?',[$edition,$x,$x+$width,$y,$y+$height]),
+                    'La mesa cubriría otro elemento. Mueve las sillas o mesas que estén en el área.',409);
+                $k->run('UPDATE mesas_evento SET ancho=?,alto=?,forma=? WHERE edicion_id=? AND mesa=?',[$width,$height,$width===$height?'cuadrada':'rectangular',$edition,$table]);
             } elseif ($kind === 'add_seat') {
                 $label = (int)($d['label'] ?? 0);
                 $x = (int)($d['column'] ?? 1);

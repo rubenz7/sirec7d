@@ -60,12 +60,12 @@ final class View
     {
         $s = $this->event['settings'] ?? [];
         if (!$this->u && !in_array($_GET['page'] ?? '', ['projection','presentations'], true)) {
-            echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>SIREC 7D · Acceso</title><link rel="stylesheet" href="assets/app.css?v=20261204-1"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><script src="assets/app.js?v=20261127-3" defer></script><script src="assets/admin-ux.js?v=20261129-1" defer></script><script src="assets/revision-20261026.js?v=20261204-1" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="login-page"><div class="shell"><div class="workspace"><main><header class="login-brand"><div class="system-logo-window"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D · Sistema de Registro y Elecciones del Concilio"></div></header>';
+            echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>SIREC 7D · Acceso</title><link rel="stylesheet" href="assets/app.css?v=20261209"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><script src="assets/app.js?v=20261209" defer></script><script src="assets/admin-ux.js?v=20261209" defer></script><script src="assets/revision-20261026.js?v=20261209" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="login-page"><div class="shell"><div class="workspace"><main><header class="login-brand"><div class="system-logo-window"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D · Sistema de Registro y Elecciones del Concilio"></div></header>';
             return;
         }
         $title = self::e($title);
         $brand = $this->event['title'] ?? 'Concilio Ministerial';
-        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>'.$title.' · SIREC 7D</title><link rel="stylesheet" href="assets/app.css?v=20261204-1"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><link rel="stylesheet" href="?page=theme&amp;edition='.$this->edition.'"><script src="assets/zxing.min.js" defer></script><script src="assets/app.js?v=20261127-3" defer></script><script src="assets/admin-ux.js?v=20261129-1" defer></script><script src="assets/revision-20261026.js?v=20261204-1" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="'.(in_array($_GET['page'] ?? '', ['projection','presentation','participation','presentations'], true) ? 'projection-mode ' : '').(($_GET['page'] ?? '') === 'participation' ? 'participation-mode' : '').'"><div class="shell"><aside class="sidebar"><a class="brand" href="?page=home"><img src="assets/images/logos/institucion.png" alt="Iglesia de Dios"><span>SIREC 7D<small>Sistema de Registro y Elecciones del Concilio Ministerial</small></span></a><div class="nav-caption">PLATAFORMA INSTITUCIONAL</div><button type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="sidebar-navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i> Menú</button><nav id="sidebar-navigation" aria-label="Navegación principal">';
+        echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf-token" content="'.self::e($_SESSION['csrf']).'"><title>'.$title.' · SIREC 7D</title><link rel="stylesheet" href="assets/app.css?v=20261209"><link rel="stylesheet" href="assets/corrections.css?v=20261029"><link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css"><link rel="stylesheet" href="assets/revision-20261026.css?v=20261029"><link rel="stylesheet" href="assets/observaciones-20261027.css?v=20261112-1"><link rel="stylesheet" href="assets/vista-general-20261123.css?v=4"><link rel="stylesheet" href="assets/operacion-20261028.css?v=20261102-3"><link rel="stylesheet" href="?page=theme&amp;edition='.$this->edition.'"><script src="assets/zxing.min.js" defer></script><script src="assets/app.js?v=20261209" defer></script><script src="assets/admin-ux.js?v=20261209" defer></script><script src="assets/revision-20261026.js?v=20261209" defer></script><script src="assets/observaciones-20261027.js?v=20261102-3" defer></script><script src="assets/operacion-20261028.js?v=20261102-3" defer></script><script src="assets/revision-20261030.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/revision-20261030.css?v=20261102-3"><script src="assets/continuidad.js?v=20261102-3" defer></script><link rel="stylesheet" href="assets/continuidad.css?v=20261102-3"><link rel="stylesheet" href="assets/accesos-20261102.css?v=2"><link rel="stylesheet" href="assets/personal-20261104.css?v=1"><link rel="stylesheet" href="assets/pantalla-20261103.css?v=5"><script src="assets/pantalla-20261103.js?v=8" defer></script></head><body class="'.(in_array($_GET['page'] ?? '', ['projection','presentation','participation','presentations'], true) ? 'projection-mode ' : '').(($_GET['page'] ?? '') === 'participation' ? 'participation-mode' : '').'"><div class="shell"><aside class="sidebar"><a class="brand" href="?page=home"><img src="assets/images/logos/institucion.png" alt="Iglesia de Dios"><span>SIREC 7D<small>Sistema de Registro y Elecciones del Concilio Ministerial</small></span></a><div class="nav-caption">PLATAFORMA INSTITUCIONAL</div><button type="button" class="mobile-nav-toggle" aria-expanded="false" aria-controls="sidebar-navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i> Menú</button><nav id="sidebar-navigation" aria-label="Navegación principal">';
         $this->platformNavigation();
         echo '</nav><div class="sidebar-bottom"><span class="status-dot"></span> Historial por edición<small>Una plataforma. Cada encuentro.</small></div></aside><div class="workspace"><header class="topbar"><a class="top-system-logo system-logo-window" href="?page=dashboard"><img src="assets/images/logos/sirec-7d.png" alt="SIREC 7D"></a><div class="top-actions">';
         if ($this->u) {
@@ -274,7 +274,7 @@ final class View
         Kernel::require($this->u['district'] === null, 'Requiere alcance nacional.', 403);
         $this->requireEvent();
         $page = $staff ? 'personnel' : 'guests';
-        $this->start($staff ? 'Personal' : 'Invitados', $staff ? 'Equipo de apoyo y cuentas de lectores QR.' : 'Invitados con clave temporal y exención de pago.');
+        $this->start($staff ? 'Staff Concilio' : 'Invitados', $staff ? 'Equipo de apoyo y cuentas de lectores QR.' : 'Invitados con clave temporal y exención de pago.');
         $list = $this->k->all("SELECT r.*,p.first_name,p.last_name,p.email,p.phone,p.country_name,p.clave_personal FROM registrations r JOIN persons p ON p.id=r.person_id WHERE r.edition_id=? AND ".($staff ? "r.participant_type='staff'" : "p.tipo_persona='invitado'").' ORDER BY r.created_at DESC,r.id DESC', [$this->edition]);
         $id = (int)($_GET['edit'] ?? 0);
         $edit = [];
@@ -465,7 +465,7 @@ final class View
         }
         if ($page === 'login') {
             $s = $this->event['settings'] ?? [];
-            echo '<details class="password-help"><summary>¿Olvidaste tu contraseña?</summary><a class="button secondary" href="?page=recover_access">Recuperar acceso de conciliar</a><p>Solicita al superadministrador una contraseña temporal. Por seguridad, deberás cambiarla al ingresar.</p>';
+            echo '<details class="password-help"><summary>¿Olvidaste tu contraseña?</summary><a class="button secondary" href="?page=recover_access">Recuperar acceso de conciliar</a><p>Comunícate a Iglesia7d para solicitar una contraseña de administración temporal. Por seguridad, deberás cambiarla al ingresar.</p>';
             if (!empty($s['contact_email']) && filter_var($s['contact_email'], FILTER_VALIDATE_EMAIL)) {
                 echo '<a href="mailto:'.self::e($s['contact_email']).'?subject=Solicitud%20de%20restablecimiento%20SIREC%207D">Contactar a administración</a>';
             }
@@ -513,7 +513,9 @@ final class View
         }
         $s = $e['settings'] ?? [];
         $this->start($new ? 'Nueva edición' : 'Configuración de la edición', 'La identidad y las reglas operativas del encuentro, en un solo lugar.');
+        echo '<div class="section-action">';
         $this->link('settings', 'Nueva edición', ['new' => 1]);
+        echo '</div>';
         echo '<section class="card">';
         $this->form('edition', 'settings', ['id' => $e['id'] ?? 0,'template_id' => $templateId]);
         $this->field('title', 'Título', $e['title'] ?? '', required:true);
@@ -563,6 +565,7 @@ final class View
         }
         $this->check('show_income', 'Mostrar ingresos a Secretaría y Tesorería', (bool)($s['show_income'] ?? true));
         $this->check('participant_print_badge', 'Permitir que el conciliar imprima su acreditación', (bool)($s['participant_print_badge'] ?? false));
+        $this->check('participant_attendance_meals', 'Mostrar asistencia y comidas en el expediente del conciliar', (bool)($s['participant_attendance_meals'] ?? false));
         $this->field('privacy_url', 'Vínculo del aviso de privacidad', $s['privacy_url'] ?? '', 'url');
         echo '<p class="full muted">En el pie izquierdo puedes usar {year} para actualizar el año automáticamente.</p>';
         foreach (['venue' => 'Lugar','address' => 'Dirección','contact_phone' => 'Teléfono de contacto','contact_email' => 'Correo de contacto','footer_left' => 'Pie izquierdo','footer_right' => 'Pie derecho'] as $f => $l) {
@@ -578,6 +581,7 @@ final class View
         if (!$new) {
             echo '<div class="full" data-smtp-test><h3>Probar correo SMTP</h3><p>Guarda primero los ajustes. Se enviará un mensaje de prueba con la configuración guardada de esta edición.</p><label>Correo de destino<input type="email" data-smtp-recipient autocomplete="email" placeholder="correo@ejemplo.com"></label><button type="button" class="secondary" data-smtp-send>Enviar correo de prueba</button><p data-smtp-status role="status" aria-live="polite"></p></div>';
         }
+        $this->readerSettingsFields($s);
         $this->settingsOctoberBlocks($s, $e);
         $this->submit($new ? 'Crear edición' : 'Guardar ajustes');
         echo '</section>';
@@ -592,18 +596,6 @@ final class View
                 $this->field('reason', 'Motivo de cancelación', '', required:true);
                 $this->submit('Cancelar esta edición');
             }
-            echo '</section>';
-            echo '<section class="card"><h2>Horarios de comidas</h2>';
-            $this->form('meal', 'settings');
-            $this->field('title', 'Servicio', '', required:true);
-            $this->select('audience', 'Participantes', ['conciliar' => 'Conciliares','staff' => 'Personal']);
-            $this->field('starts_at', 'Abre', '', 'datetime-local', true);
-            $this->field('ends_at', 'Cierra', '', 'datetime-local', true);
-            $this->submit('Agregar servicio');
-            $rows = [];
-            foreach ($this->reads->all('meal_services', [$this->edition]) as $m) {
-                $rows[] = array_map(self::e(...), [$m['title'],$m['audience'],Refinements::local($m['starts_at']).' CDMX',Refinements::local($m['ends_at']).' CDMX']);
-            }$this->table(['Servicio','Público','Inicio','Fin'], $rows);
             echo '</section>';
         }$this->end();
     }
@@ -731,7 +723,9 @@ final class View
             if (!$position['is_active']) {
                 continue;
             }$number = $position['table_number'];
-            echo '<div class="auditorium-table table-id-'.$number.'" '.(!$r && $this->u['role'] === 'superadmin' ? 'draggable="true" data-drag-table="'.$number.'" data-edition="'.$this->edition.'"' : '').'>MESA '.$number.'</div>';
+            echo '<div class="auditorium-table table-id-'.$number.'" '.(!$r && $this->u['role'] === 'superadmin' ? 'draggable="true" data-drag-table="'.$number.'" data-edition="'.$this->edition.'"' : '') .'>MESA '.$number;
+            if (!$r && $this->u['role'] === 'superadmin') echo '<button type="button" class="table-resize" data-table-resize aria-label="Redimensionar mesa '.$number.'" title="Arrastra para redimensionar">'.Icons::html('arrows-up-down-left-right').'</button>';
+            echo '</div>';
         }
         echo '</div></div></div><link rel="stylesheet" href="?page=seatstyle&amp;edition='.$this->edition.'">';
         if ($modal) {
@@ -744,13 +738,17 @@ final class View
         Auth::demand($this->u, 'scan');
         $this->requireEvent();
         $this->start('Lector de acreditaciones', 'Asistencia y comidas · cada registro se valida en el servidor.');
+        $mode = (string)($_GET['reader'] ?? '');
+        echo '<section class="card"><div class="row-actions">';
+        foreach (EventReaders::MODES as $key=>$label) {
+            if (EventReaders::allowed($this->u,$key)) $this->link('scanner',$label,['reader'=>$key],$key === $mode ? 'button' : 'button secondary');
+        }
+        echo '</div></section>';
+        if ($mode === '') { $this->end(); return; }
+        Kernel::require(EventReaders::allowed($this->u,$mode), 'Tu cuenta no tiene acceso a este lector.',403);
         echo '<section class="card narrow"><div class="scanner-view"><video id="qr-video" muted playsinline></video><span>'.Icons::html('qrcode').'</span></div><button type="button" id="start-camera">Activar cámara</button><p class="muted">La cámara requiere HTTPS o localhost. También puedes usar un lector USB.</p>';
-        $this->form('scan', 'scanner');
+        $this->form('scan', 'scanner', ['reader_mode'=>$mode]);
         $this->field('token', 'Código QR', '', required:true);
-        $options = [0 => 'Asistencia del día'];
-        foreach ($this->reads->all('meal_services_scanner', [$this->edition]) as $s) {
-            $options[$s['id']] = $s['title'].' · '.$s['audience'].' · '.Refinements::local($s['starts_at']).' CDMX';
-        }$this->select('service_id', 'Servicio', $options);
         $this->submit('Validar acreditación');
         echo '<div id="scan-feedback" role="status"></div></section>';
         $this->end();
@@ -773,9 +771,9 @@ final class View
         $rows = [];
         foreach ($this->reads->all('position_list') as $p) {
             ob_start();
-            if ($p['active']) { $this->form('position_remove', 'positions', ['id'=>$p['id']]); echo '<button class="secondary danger" type="submit">'.Icons::html('trash-can').' Eliminar</button></form>'; }
+            if ($p['active']) { $this->form('position_remove', 'positions', ['id'=>$p['id']]); echo '<button class="button secondary action-button danger" type="submit">'.Icons::html('trash-can').' Eliminar</button></form>'; }
             $remove = ob_get_clean();
-            $rows[] = [self::e($p['title']),self::e($p['duracion_meses'] === null ? 'Sin definir' : $p['duracion_meses'].' meses'),self::e($p['active'] ? 'Activo' : 'Archivado'),'<div class="row-actions"><a class="secondary" href="'.self::e($this->url('positions', ['edit' => $p['id']])).'">'.Icons::html('pen-to-square').' Editar</a> '.$remove.'</div>'];
+            $rows[] = [self::e($p['title']),self::e($p['duracion_meses'] === null ? 'Sin definir' : $p['duracion_meses'].' meses'),self::e($p['active'] ? 'Activo' : 'Archivado'),'<div class="row-actions"><a class="button secondary action-button" href="'.self::e($this->url('positions', ['edit' => $p['id']])).'">'.Icons::html('pen-to-square').' Editar</a> '.$remove.'</div>'];
         }$this->table(['Cargo','Duración','Estado','Acción'], $rows);
         echo '</section>';
         $this->qualificationPanel();

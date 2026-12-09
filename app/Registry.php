@@ -51,7 +51,7 @@ final class Registry
             if (!empty($d['ficha_completa']) && !empty($d['pastor'])) {
                 $number = trim((string)($d['numero_iglesia']??''));
                 [$scope,$params] = Auth::scope($u,'i');
-                $statement = $this->k->db->prepare('SELECT id,numero_iglesia,nombre FROM iglesias i WHERE i.numero_iglesia=? AND i.activo=1'.$scope);
+                $statement = $this->k->db->prepare('SELECT id,numero_iglesia,nombre FROM iglesias i WHERE i.numero_iglesia=? AND i.activo=1 AND i.eliminado_definitivo_el IS NULL'.PastoralDirectory::outsideTrash().Schema::sql($scope));
                 $statement->execute([$number,...$params]);
                 $church = $statement->fetch();
                 Kernel::require((bool)$church,'Selecciona una iglesia activa del directorio.');
@@ -135,7 +135,8 @@ final class Registry
             $e = $this->k->one('SELECT * FROM editions WHERE id=? FOR UPDATE', [$edition]);
             Kernel::require($e !== null, 'Edición inexistente.', 404);
             $s = json_decode($e['settings'], true);
-            Kernel::require((bool)$e['registration_enabled'] && time() >= strtotime($e['registration_start'].' UTC') && time() <= strtotime($e['registration_end'].' UTC'), 'El registro no está abierto.');
+            $notice = Events::registrationNotice($e);
+            Kernel::require($notice === null, $notice ?? '');
             Kernel::require(!$self || (bool)$e['self_registration'], 'El registro individual está desactivado.', 403);
             $m = $this->k->one('SELECT m.*,p.first_name,p.last_name,p.country,p.country_name,p.district,p.email,p.phone,p.photo FROM members m JOIN persons p ON p.id=m.person_id WHERE m.id=? AND m.active=1', [$member]);
             Kernel::require($m !== null, 'Miembro activo no encontrado.');
@@ -518,26 +519,33 @@ final class Registry
             $this->k->audit((int)$u['id'], 'seat.assign', 'registration:'.$reg, ['seat' => $seat]);
         });
     }
-    public function scan(array $u, int $edition, string $token, ?int $service): array
+    public function scan(array $u, int $edition, string $token, ?int $service, ?string $mode = null): array
     {
         Auth::demand($u, 'scan');
-        return $this->k->tx(function () use ($u, $edition, $token, $service) {
+        return $this->k->tx(function () use ($u, $edition, $token, $service, $mode) {
+            if ($mode !== null) $this->k->one('SELECT id FROM editions WHERE id=? FOR UPDATE', [$edition]);
             $r = $this->k->one("SELECT r.* FROM registrations r JOIN persons p ON p.id=r.person_id LEFT JOIN members m ON m.person_id=p.id WHERE r.edition_id=? AND (m.com=? OR p.clave_personal=? OR r.qr_token=?) FOR UPDATE", [$edition,$token,$token,$token]);
             Kernel::require($r !== null, 'QR no válido para esta edición.', 404);
             $this->accessible($u, (int)$r['id']);
             Kernel::require($r['participant_type'] === 'staff' ? $r['status'] !== 'cancelled' : $r['status'] === 'approved', 'La inscripción no está habilitada.');
-            $date = date('Y-m-d');
+            $now = new \DateTimeImmutable();
+            $date = $now->format('Y-m-d');
             $e = (new Events($this->k))->edition($edition);
             Kernel::require($e['estado_evento'] !== 'cancelado', 'La edición está cancelada.');
             Kernel::require($date >= $e['starts_on'] && $date <= $e['ends_on'], 'Fuera de las fechas del evento.');
+            if ($mode !== null) {
+                Kernel::require(EventReaders::allowed($u,$mode), 'Tu cuenta no tiene acceso a este lector.', 403);
+                Kernel::require($r['participant_type'] === ($mode === 'staff' ? 'staff' : 'conciliar'), 'Este lector corresponde a otro tipo de participante.');
+                $service = EventReaders::resolve($this->k,$u,$e,$mode,$now);
+            }
             if ($service) {
                 $s = $this->k->one('SELECT * FROM meal_services WHERE id=? AND edition_id=?', [$service,$edition]);
                 $caps = json_decode($u['capabilities'], true);
                 $restricted = (bool)array_intersect($caps, ['scan_attendance','scan_staff','scan_conciliar']);
                 Kernel::require(!$restricted || $u['role'] === 'superadmin' || in_array('scan_'.($s['audience'] ?? ''), $caps, true), 'Tu cuenta no tiene acceso a este lector de comidas.', 403);
                 Kernel::require($s !== null && $s['audience'] === $r['participant_type'], 'Servicio no válido para este participante.');
-                Kernel::require(time() >= strtotime($s['starts_at'].' UTC'), 'El horario de '.$s['title'].' aún no comienza.');
-                Kernel::require(time() <= strtotime($s['ends_at'].' UTC'), 'El horario de '.$s['title'].' ha terminado.');
+                Kernel::require($mode !== null || time() >= strtotime($s['starts_at'].' UTC'), 'El horario de '.$s['title'].' aún no comienza.');
+                Kernel::require($mode !== null || time() <= strtotime($s['ends_at'].' UTC'), 'El horario de '.$s['title'].' ha terminado.');
                 $n = $this->k->run('INSERT IGNORE INTO meal_claims(service_id,registration_id,edition_id,scanned_by) VALUES(?,?,?,?)', [$service,$r['id'],$edition,$u['id']]);
             } else {
                 $caps = json_decode($u['capabilities'], true);

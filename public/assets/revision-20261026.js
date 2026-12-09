@@ -371,7 +371,7 @@ async function refreshDirectory(page = directoryPage) {
         member.district ?? "Invitado",
         member.email || "—",
         member.consecutivo ?? "—",
-        Number(member.active) ? "Activo" : "Inactivo",
+        member.estatus_miembro || "Sin especificar",
       ])
         row.append(revisionText("td", text));
       const qr = document.createElement("a");
@@ -698,3 +698,81 @@ document.querySelectorAll("select[name=period]").forEach((select) => {
   select.addEventListener("change", update);
   update();
 });
+document.querySelectorAll("[data-church-directory]").forEach((directory) => {
+  const form = directory.querySelector("[data-church-search]");
+  const results = directory.querySelector("[data-church-list]");
+  const error = directory.querySelector("[data-church-error]");
+  const sectors = JSON.parse(form.elements.sector.dataset.churchSectors || "{}");
+  let pending;
+  let debounce;
+  function url() {
+    const target = new URL(location.href);
+    target.search = new URLSearchParams(new FormData(form)).toString();
+    return target;
+  }
+  async function load(target) {
+    pending?.abort();
+    const request = new AbortController();
+    pending = request;
+    error.hidden = true;
+    try {
+      const response = await fetch(target, {signal: request.signal});
+      if (!response.ok) throw new Error("No se pudo consultar el directorio.");
+      const documentCopy = new DOMParser().parseFromString(await response.text(), "text/html");
+      const list = documentCopy.querySelector("[data-church-list]");
+      if (!list) throw new Error("No se pudo consultar el directorio.");
+      if (request.signal.aborted) return;
+      results.replaceChildren(...list.childNodes);
+      history.replaceState(history.state, "", target);
+    } catch (failure) {
+      if (failure.name === "AbortError") return;
+      error.textContent = failure.message;
+      error.hidden = false;
+    }
+  }
+  function refresh() {
+    clearTimeout(debounce);
+    load(url());
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    refresh();
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target === form.elements.district) {
+      const district = event.target.value;
+      const select = form.elements.sector;
+      select.replaceChildren(new Option("Todos", ""));
+      for (const [id, label] of sectors[district] ?? []) select.add(new Option(label,id));
+      select.disabled = !district;
+    }
+    refresh();
+  });
+  form.elements.q.addEventListener("input", () => {
+    clearTimeout(debounce);
+    pending?.abort();
+    debounce = setTimeout(refresh,240);
+  });
+  results.addEventListener("click", (event) => {
+    const link = event.target.closest(".pagination a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    clearTimeout(debounce);
+    load(link.href);
+  });
+});
+
+const churchNumber = document.querySelector("[data-church-number]");
+if (churchNumber) {
+  const numbers = JSON.parse(churchNumber.dataset.churchNumbers || "{}");
+  const district = churchNumber.form.elements.church_district;
+  if (Object.keys(numbers).length) district.addEventListener("change", () => {
+    churchNumber.value = numbers[district.value] || "Sin números disponibles";
+  });
+}
+
+document.querySelectorAll("[data-confirm-grade]").forEach((button) =>
+  button.addEventListener("click", (event) => {
+    if (!confirm("¿Eliminar este grado ministerial?")) event.preventDefault();
+  }),
+);

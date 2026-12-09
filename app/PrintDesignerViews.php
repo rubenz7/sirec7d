@@ -45,6 +45,7 @@ trait PrintDesignerViews
                     $ctx['values']['grado'] = 'Personal';
                 }
             }
+            if (isset(PrintLayouts::RECEIPTS[$slot])) $ctx['images']['logo_institucional'] = ['url'=>PrintLayouts::RECEIPT_LOGO,'background'=>'transparent'];
             $this->renderPrintDesigner($s, $e, $ctx, $list, $slot, $title, isset(PrintLayouts::RECEIPTS[$slot]) ? PrintLayouts::fields() : BadgeLayouts::FIELDS);
         }
     }

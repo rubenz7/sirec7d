@@ -6,6 +6,20 @@ namespace Concilio;
 
 trait SettingsOctoberViews
 {
+    private function readerSettingsFields(array $settings): void
+    {
+        echo '<section class="full settings-workshop" data-settings-target="Lectores QR"><h3>Horarios diarios de lectores</h3><p>Hora local de la instalación. Los lectores se habilitan en las fechas de esta edición y buscan el servicio del día automáticamente.</p>';
+        $windows = $settings['reader_windows'] ?? EventReaders::DEFAULTS;
+        foreach (EventReaders::DEFAULTS as $key=>$defaults) {
+            $parts = explode('_',$key,2);
+            $label = $key === 'attendance' ? EventReaders::MODES[$key] : EventReaders::MEALS[$parts[1]].' · '.($parts[0] === 'staff' ? 'Staff Concilio' : 'Conciliares');
+            echo '<fieldset class="reader-window"><legend>'.self::e($label).'</legend>';
+            $this->field('reader_'.$key.'_start','Desde',$windows[$key][0],'time',true);
+            $this->field('reader_'.$key.'_end','Hasta',$windows[$key][1],'time',true);
+            echo '</fieldset>';
+        }
+        echo '</section>';
+    }
     private function settingsOctoberBlocks(array $s, array $e): void
     {
         echo '<section class="full settings-workshop" data-settings-target="Registro y pagos"><h3>Documentos solicitados</h3><p>Define cuántos documentos se solicitan y sus títulos. Los documentos anteriores permanecen en el historial.</p><input type="hidden" name="document_definitions" value="'.self::e(Kernel::json(DocumentRules::definitions($s))).'"><div data-document-editor></div><button type="button" class="secondary" data-add-document>'.Icons::html('plus').' Añadir documento</button></section>';

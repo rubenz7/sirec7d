@@ -149,6 +149,10 @@ try {
     $snapshot = $k->one('SELECT * FROM rounds WHERE id=?', [$round]);
     check(json_decode($snapshot['rules_snapshot'], true)['eligible_count'] === 3, 'Padrón: México, ministros, asistencia; incluye todos los distritos');
     $hash = $snapshot['snapshot_hash'];
+    $k->run("UPDATE persons SET tipo_persona='invitado' WHERE id=?",[$users[0]['person_id']]);
+    check(!$elect->state($e,$users[0])['round']['can_vote'],'Invitados sólo observan incluso si figuraban en el padrón');
+    rejects(fn()=>$elect->vote($users[0],$round,'valid',[$candidates[0]],'guest-vote-attempt-0001'),'El servidor impide el voto de un invitado',403);
+    $k->run("UPDATE persons SET tipo_persona='miembro' WHERE id=?",[$users[0]['person_id']]);
     $k->run("UPDATE persons SET country='US' WHERE id=?", [$users[0]['person_id']]);
     check($k->one('SELECT snapshot_hash FROM rounds WHERE id=?', [$round])['snapshot_hash'] === $hash, 'Cambios posteriores no alteran la fotografía');
     rejects(fn () => $elect->rules($u, $e, $rules), 'Reglas bloqueadas durante ronda');

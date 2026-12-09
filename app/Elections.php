@@ -205,7 +205,7 @@ final class Elections
             $grades = ['ministro'];
             if ($rules['allow_deacons']) $grades[] = 'diacono';
             if ($rules['allow_workers']) $grades[] = 'obrero';
-            $sql = "SELECT a.id account_id,r.id registration_id,r.grade,r.country,r.district,p.first_name,p.last_name,m.com FROM registrations r JOIN persons p ON p.id=r.person_id JOIN members m ON m.person_id=p.id JOIN accounts a ON a.person_id=p.id JOIN attendance atd ON atd.registration_id=r.id AND atd.attended_on=? WHERE r.edition_id=? AND r.status='approved' AND r.participant_type='conciliar' AND r.country='MX' AND r.voto_prohibido=0 AND r.grade IN (".implode(',', array_fill(0, count($grades), '?')).")";
+            $sql = "SELECT a.id account_id,r.id registration_id,r.grade,r.country,r.district,p.first_name,p.last_name,m.com FROM registrations r JOIN persons p ON p.id=r.person_id JOIN members m ON m.person_id=p.id JOIN accounts a ON a.person_id=p.id JOIN attendance atd ON atd.registration_id=r.id AND atd.attended_on=? WHERE r.edition_id=? AND r.status='approved' AND r.participant_type='conciliar' AND r.country='MX' AND p.tipo_persona='miembro' AND r.voto_prohibido=0 AND r.grade IN (".implode(',', array_fill(0, count($grades), '?')).")";
             $params = array_merge([$rules['attendance_date'],$e['edition_id']], $grades);
             if ($rules['district'] !== null) {
                 $sql .= ' AND r.district=?';
@@ -270,6 +270,8 @@ final class Elections
                 return ['receipt' => $receipt['receipt'],'replayed' => true];
             }
             Kernel::require($r['status'] === 'open' && time() < strtotime($r['closes_at'].' UTC'), 'La ronda está cerrada.', 409);
+            $person = $this->k->one('SELECT p.tipo_persona FROM accounts a JOIN persons p ON p.id=a.person_id WHERE a.id=?', [$u['id']]);
+            Kernel::require(($person['tipo_persona'] ?? null) !== 'invitado', 'Los invitados sólo pueden observar la votación.', 403);
             $rules = json_decode($r['rules_snapshot'], true);
             $c = json_decode($r['candidates_snapshot'], true);
             $ids = array_column($c, 'id');
@@ -452,7 +454,7 @@ final class Elections
         foreach ($c as &$candidate) {
             unset($candidate['member_id'],$candidate['com'],$candidate['country'],$candidate['district']);
         }unset($candidate);
-        $v = $u ? $this->k->one('SELECT voted_at FROM round_voters WHERE round_id=? AND account_id=?', [$r['id'],$u['id']]) : null;
+        $v = $u ? $this->k->one("SELECT v.voted_at FROM round_voters v JOIN accounts a ON a.id=v.account_id JOIN persons p ON p.id=a.person_id WHERE v.round_id=? AND v.account_id=? AND p.tipo_persona<>'invitado'", [$r['id'],$u['id']]) : null;
         $count = $this->k->one('SELECT COUNT(*) total,COUNT(voted_at) voted FROM round_voters WHERE round_id=?', [$r['id']]);
         $out['round'] = ['id' => $r['id'],'number' => $r['number'],'status' => $r['status'],'closes_at' => $r['closes_at'].'Z','candidates' => $c,'eligible' => (int)$count['total'],'voted' => (int)$count['voted'],'can_vote' => $v !== null && !$v['voted_at'] && $r['status'] === 'open','has_voted' => $v !== null && (bool)$v['voted_at'],'max_choices' => $rules['max_choices'],'allow_null' => $rules['allow_null'],'allow_abstain' => $rules['allow_abstain'],'privacy' => $rules['privacy'],'snapshot_hash' => $r['snapshot_hash'],'result' => $r['status'] === 'closed' ? json_decode($r['result'], true) : null];
         if ($u && $v) {

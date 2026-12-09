@@ -36,6 +36,7 @@ final class PrintLayouts
             }$lines[] = $line;
         }return$lines;
     }
+    public const RECEIPT_LOGO = 'assets/images/logos/institucion.png';
     public const RECEIPTS = ['receipt_payment' => 'Recibo de pago','receipt_cash' => 'Comprobante de efectivo','receipt_exempt' => 'Recibo de exención'];
     public const FIELDS = ['titulo_recibo' => 'Tipo de recibo','folio' => 'Folio','fecha' => 'Fecha de pago','concepto' => 'Concepto','referencia' => 'Referencia','importe' => 'Importe','pago' => 'Número de pago','forma_pago' => 'Forma de pago','estado_pago' => 'Estado del pago'];
     public static function fields(): array
@@ -83,6 +84,7 @@ final class PrintLayouts
             }
         }
         if (isset(self::RECEIPTS[$slot])) {
+            $ctx['images']['logo_institucional'] = ['url'=>self::RECEIPT_LOGO,'background'=>'transparent'];
             $ctx['values'] += ['titulo_recibo' => self::RECEIPTS[$slot],'folio' => 'S7D-'.$edition.'-'.($id ?? 'EJEMPLO'),'fecha' => date('d/m/Y H:i').' CDMX','concepto' => 'Inscripción al '.$ctx['values']['edicion'],'referencia' => 'DEPÓSITO 12345','importe' => '$500.00 MXN','pago' => '1','forma_pago' => $slot === 'receipt_cash' ? 'Efectivo' : 'Depósito / transferencia','estado_pago' => 'Pendiente'];
             if ($id) {
                 $p = $k->one('SELECT id FROM payments WHERE registration_id=? AND fecha_eliminacion IS NULL ORDER BY id DESC LIMIT 1', [$id]);

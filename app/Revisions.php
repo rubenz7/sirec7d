@@ -119,9 +119,14 @@ final class Revisions
         $where = "p.tipo_persona='miembro' AND m.eliminado_definitivo_el IS NULL
             AND NOT EXISTS (SELECT 1 FROM papelera t WHERE t.tipo='miembro' AND t.objeto_id=m.id AND t.estado='pendiente')".$scope;
         $status = (string)($d['member_status']??'');
+        $from = ' FROM members m JOIN persons p ON p.id=m.person_id LEFT JOIN datos_pastorales dp ON dp.miembro_id=m.id LEFT JOIN estatus_ministeriales em ON em.numero=dp.estatus_id LEFT JOIN fichas_miembro fm ON fm.miembro_id=m.id';
+        $memberStatus = "COALESCE(em.nombre,NULLIF(fm.estatus,''))";
         if (in_array($status,['active','inactive'],true)) {
             $where .= ' AND m.active=?';
             $params[] = (int)($status==='active');
+        } elseif ($status !== '') {
+            $where .= ' AND '.$memberStatus.'=?';
+            $params[] = $status;
         }
         $q = mb_substr(trim((string)($d['q'] ?? '')), 0, 100);
         if ($q !== '') {
@@ -136,7 +141,7 @@ final class Revisions
             $where .= ' AND m.grade=?';
             $params[] = (string)$d['grade'];
         }
-        $total = (int)$this->k->one('SELECT COUNT(*) n FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where, $params)['n'];
+        $total = (int)$this->k->one('SELECT COUNT(*) n'.$from.' WHERE '.$where, $params)['n'];
         $limit = (int)($d['page_size']??25);
         if (!in_array($limit,[25,50,100,200],true)) $limit = 25;
         $pages = max(1,(int)ceil($total/$limit));
@@ -146,7 +151,7 @@ final class Revisions
         $sort = (string)($d['sort'] ?? '');
         $order = $orders[$sort] ?? 'p.created_at';
         $direction = strtolower((string)($d['direction'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
-        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,m.active,p.first_name,p.last_name,p.district,p.country,p.photo,p.email FROM members m JOIN persons p ON p.id=m.person_id WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT '.$limit.' OFFSET '.$offset, $params);
+        $rows = $this->k->all('SELECT m.id,m.com,m.grade,m.consecutivo,m.active,p.first_name,p.last_name,p.district,p.country,p.photo,p.email,'.$memberStatus.' estatus_miembro'.$from.' WHERE '.$where.' ORDER BY '.$order.' '.$direction.',m.id '.$direction.' LIMIT '.$limit.' OFFSET '.$offset, $params);
         $gradeLabels = (new PastoralDirectory($this->k))->grades(true);
         foreach ($rows as &$row) {
             $row['grade_label'] = $gradeLabels[$row['grade']] ?? $row['grade'];

@@ -79,10 +79,10 @@ final class Controller
         $ed = (int)($d['edition'] ?? 0);
         $id = (int)($d['id'] ?? 0);
         switch ($action) {
-            case 'grade_save': case 'grade_toggle': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle':
+            case 'grade_save': case 'grade_toggle': case 'grade_delete': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle': case 'church_trash': case 'church_observations':
                 $saved = (new PastoralDirectory($this->k))->save($u,$action,$d);
                 $page = str_starts_with($action,'grade_') ? 'grades' : 'churches';
-                return ['page'=>$page,'edition'=>$ed,'id'=>$action==='church_toggle' ? 0 : $saved,'message'=>'Cambios guardados.'];
+                return ['page'=>$page,'edition'=>$ed,'id'=>in_array($action,['church_toggle','church_trash'],true) ? 0 : $saved,'message'=>'Cambios guardados.'];
             case 'pastoral_save':
                 (new PastoralDirectory($this->k))->saveProfile($u,$id,$d);
                 return ['page'=>'member_view','edition'=>$ed,'id'=>$id,'message'=>'Datos pastorales guardados.'];
@@ -165,8 +165,6 @@ final class Controller
                 return ['page' => $action === 'personnel' ? 'personnel' : 'guests','edition' => $ed,'message' => 'Registro guardado correctamente.'];
             case 'edition':$ed = $this->events->save($u, $d);
                 return ['page' => 'settings','edition' => $ed];
-            case 'meal':$this->events->meal($u, $ed, $d);
-                break;
             case 'member':
                 Kernel::require(array_key_exists('last_name',$d) && array_key_exists('fecha_nacimiento',$d), 'Completa la ficha del miembro.');
                 foreach (MemberProfile::REQUIRED as $field) {
@@ -220,7 +218,7 @@ final class Controller
                 break;
             case 'seat':$this->registry->seat($u, $id, (int)$d['seat_id']);
                 break;
-            case 'scan':return $this->registry->scan($u, $ed, (string)($d['token'] ?? ''), empty($d['service_id']) ? null : (int)$d['service_id']);
+            case 'scan':return $this->registry->scan($u, $ed, (string)($d['token'] ?? ''), null, (string)($d['reader_mode'] ?? ''));
             case 'position':Auth::demand($u, 'elections');
                 Kernel::require($u['district'] === null, 'Requiere alcance nacional.', 403);
                 $this->k->tx(function () use ($u, $id, $d) {

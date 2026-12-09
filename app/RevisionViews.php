@@ -57,7 +57,7 @@ trait RevisionViews
         Auth::demand($this->u, 'registrations');
         Kernel::require($this->u['district'] === null, 'Requiere alcance nacional.', 403);
         $this->requireEvent();
-        $this->start('Personal', 'Voluntarios del evento · clave propia y QR permanente.');
+        $this->start('Staff Concilio', 'Voluntarios del evento · clave propia y QR permanente.');
         $this->link('areas', 'Administrar áreas y funciones');
         $this->link('personnel', isset($_GET['archived']) ? 'Ver equipo activo' : 'Ver personal retirado', isset($_GET['archived']) ? [] : ['archived' => 1]);
         $id = (int)($_GET['edit'] ?? 0);
@@ -174,7 +174,13 @@ trait RevisionViews
     {
         foreach ($keys as $key) {
             [$label,$type] = MemberProfile::FIELDS[$key];
-            if ($type === 'bool') {
+            if ($key === 'estatus') {
+                $names = array_column((new PastoralDirectory($this->k))->rows('SELECT nombre FROM estatus_ministeriales ORDER BY nombre'),'nombre');
+                $choices = [''=>'Seleccionar…']+array_combine($names,$names);
+                $value = $profile[$key]??'';
+                if ($value && !isset($choices[$value])) $choices[$value] = $value;
+                $this->select($key,$label,$choices,$value,true);
+            } elseif ($type === 'bool') {
                 $this->check($key, $label, (bool)($profile[$key] ?? false));
             } elseif (is_array($type)) {
                 $choices = ['' => 'Seleccionar…'] + array_combine($type, $type);
@@ -206,9 +212,10 @@ trait RevisionViews
         $this->field('q', 'Nombre o clave COM', $_GET['q'] ?? '');
         $this->select('district', 'Distrito', ['' => 'Todos'] + Districts::options(), $_GET['district'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos'] + self::$gradeNames, $_GET['grade'] ?? '');
-        $this->select('member_status','Estado del miembro',[''=>'Todos','active'=>'Activos','inactive'=>'Inactivos'],$_GET['member_status']??'');
+        $statusNames = array_column((new PastoralDirectory($this->k))->rows('SELECT nombre FROM estatus_ministeriales ORDER BY nombre'),'nombre');
+        $this->select('member_status','Estatus',[''=>'Todos']+array_combine($statusNames,$statusNames),$_GET['member_status']??'');
         $this->select('page_size','Ver X registros',[25=>'25',50=>'50',100=>'100',200=>'200'],$_GET['page_size']??25);
-        echo '<button>Buscar</button><a class="button secondary" href="?page=members">Ver lista</a></form><button type="button" data-open-dialog="member-dialog">'.Icons::html('user-plus').' Agregar miembro</button></div><div class="table-wrap" data-server-list><table><thead><tr><th>COM</th><th>Nombre</th><th>Grado</th><th>Distrito</th><th>Correo</th><th>Consecutivo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody data-directory-rows></tbody></table></div><div class="pagination" data-directory-pagination></div><p role="status" data-directory-status></p></section>';
+        echo '<button>Buscar</button><a class="button secondary" href="?page=members">Ver lista</a></form><button type="button" data-open-dialog="member-dialog">'.Icons::html('user-plus').' Agregar miembro</button></div><div class="table-wrap" data-server-list><table><thead><tr><th>COM</th><th>Nombre</th><th>Grado</th><th>Distrito</th><th>Correo</th><th>Consecutivo</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody data-directory-rows></tbody></table></div><div class="pagination" data-directory-pagination></div><p role="status" data-directory-status></p></section>';
         echo '<dialog id="member-dialog" class="wide-dialog member-dialog" '.($id || isset($_GET['new']) ? 'data-open-on-load' : '').'><header><h2>'.($id ? 'Editar miembro' : 'Agregar miembro').'</h2><button class="secondary" type="button" data-close-dialog aria-label="Cerrar">'.Icons::html('xmark').'</button></header>';
         $this->form('member', 'members', ['id' => $id]);
         echo '<label>Clave COM <span class="required-mark" aria-hidden="true">*</span><input name="com" data-com-preview data-existing="'.$id.'" data-consecutive="'.$next.'" readonly value="'.self::e($edit['com'] ?? 'Se calculará automáticamente').'"><small>La clave definitiva se asigna al guardar.</small></label>';
@@ -258,8 +265,10 @@ trait RevisionViews
             $this->field('table', 'Número de mesa', $max + 1, 'number', true);
             $this->field('row', 'Fila del plano (1–54)', 45, 'number', true);
             $this->field('column', 'Columna (1–34)', 2, 'number', true);
-            $this->field('width', 'Ancho en casillas', 6, 'number', true);
-            $this->field('height', 'Alto en casillas', 1, 'number', true);
+            $standard = SeatPlan::reference()['tables'][20];
+            $this->field('width', 'Ancho en casillas', $standard['column_end']-$standard['column'], 'number', true);
+            $this->field('height', 'Alto en casillas', $standard['row_end']-$standard['row'], 'number', true);
+            $this->check('with_chairs','Añadir sillas alrededor de la mesa',false);
             $this->select('shape', 'Forma', ['rectangular' => 'Rectangular','cuadrada' => 'Cuadrada']);
             echo '<div class="full"><p>Dibuja arrastrando sobre la cuadrícula; la vista previa actualiza posición y tamaño antes de añadir la mesa.</p><svg class="table-drawing" data-table-draw viewBox="0 0 34 54" aria-label="Dibujar mesa sobre la cuadrícula"><defs><pattern id="table-grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M 1 0 L 0 0 0 1" fill="none" stroke="#c7d7e8" stroke-width=".05"/></pattern></defs><path d="M0 0H34V54H0Z" fill="url(#table-grid)"/><rect x="1" y="44" width="6" height="1" fill="#2b9aad" fill-opacity=".6" stroke="#10334d" stroke-width=".1"/></svg></div>';
             $this->submit('Añadir mesa');

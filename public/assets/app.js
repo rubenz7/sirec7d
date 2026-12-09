@@ -95,7 +95,7 @@ if (scanner) {
       const r = await request("scan", data);
       feedback.className = "notice scanner-welcome";
       feedback.textContent =
-        (data.service_id === "0" ? "Bienvenido/a, " : "Buen provecho, ") +
+        (data.reader_mode === "attendance" ? "Bienvenido/a, " : "Buen provecho, ") +
         r.name +
         " · " +
         (r.duplicate ? "Ya estaba registrado." : "Registro aceptado.");

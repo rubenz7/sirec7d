@@ -32,6 +32,7 @@ final class PaymentReceipt extends \FPDF
         $slot = $cashProof ? 'receipt_cash' : ($p ? 'receipt_payment' : 'receipt_exempt');
         if (isset($e['settings'][$slot])) {
             $context = BadgeLayouts::context($k, $u, (int)$r['edition_id'], $id);
+            $context['images']['logo_institucional'] = ['url'=>PrintLayouts::RECEIPT_LOGO,'background'=>'transparent'];
             $context['values'] = array_replace($context['values'], ['titulo_recibo' => PrintLayouts::RECEIPTS[$slot],'folio' => 'S7D-'.$r['edition_id'].'-'.$id.'-'.($payment ?: 'EXENTO'),'fecha' => Refinements::local($p['created_at'] ?? $r['created_at']).' CDMX','concepto' => $concept,'referencia' => $p['reference'] ?? 'No aplica','importe' => '$'.number_format(($p['amount_cents'] ?? 0) / 100, 2).' MXN','pago' => (string)$number,'forma_pago' => $p ? (($p['metodo_pago'] ?? 'deposito') === 'efectivo' ? 'Efectivo' : 'Depósito / transferencia') : 'No aplica','estado_pago' => $p ? View::status($p['status']) : 'Exento de pago']);
             return PrintLayouts::pdf($e['settings'][$slot], $context);
         }
@@ -42,7 +43,7 @@ final class PaymentReceipt extends \FPDF
         $pdf->AddPage();
         $pdf->SetFillColor(16, 46, 78);
         $pdf->Rect(0, 0, 139.7, 31, 'F');
-        $pdf->Image(dirname(__DIR__).'/public/assets/images/logos/institucion.png', 12, 8, 55);
+        $pdf->Image(dirname(__DIR__).'/public/'.PrintLayouts::RECEIPT_LOGO, 12, 8, 55);
         $pdf->SetXY(75, 10);
         $pdf->SetFont('Helvetica', 'B', 10);
         $pdf->SetTextColor(255);

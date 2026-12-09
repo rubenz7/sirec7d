@@ -24,16 +24,6 @@ final class CatalogSearch
                 array_push($params, '%'.$q.'%', '%'.$q.'%');
             }$select = 'a.*';
             $order = 'a.nombre,a.id';
-        } elseif ($kind === 'guests') {
-            $base = ' FROM persons p LEFT JOIN registrations r ON r.person_id=p.id AND r.edition_id=? LEFT JOIN members m ON m.person_id=p.id LEFT JOIN areas_personal a ON a.id=r.area_personal_id';
-            $params[] = $edition;
-            $where = "p.tipo_persona='invitado' AND ((r.id IS NOT NULL AND r.eliminado_definitivo_el IS NULL AND r.status<>'cancelled') OR (r.id IS NULL AND p.country='ZZ'))";
-            if ($q !== '') {
-                $where .= " AND (COALESCE(m.com,p.clave_personal) LIKE ? OR CONCAT_WS(' ',p.first_name,p.last_name) LIKE ?)";
-                array_push($params, '%'.$q.'%', '%'.$q.'%');
-            }
-            $select = 'r.id,r.status,m.id miembro_catalogo_id,COALESCE(m.com,p.clave_personal) clave_personal,p.first_name,p.last_name,p.photo,p.country_name,a.nombre area';
-            $order = 'r.created_at DESC,p.last_name,p.id';
         } else {
             $base = ' FROM registrations r JOIN persons p ON p.id=r.person_id LEFT JOIN members m ON m.person_id=p.id LEFT JOIN areas_personal a ON a.id=r.area_personal_id';
             $where = 'r.edition_id=? AND r.eliminado_definitivo_el IS NULL';

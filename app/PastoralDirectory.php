@@ -22,10 +22,59 @@ final class PastoralDirectory
     {
         return array_column($this->rows('SELECT clave,nombre FROM grados_ministeriales'.($all ? '' : ' WHERE activo=1').' ORDER BY nombre'),'nombre','clave');
     }
-    public function church(array $u,int $id): array
+    public static function outsideTrash(): string
+    {
+        return " AND NOT EXISTS (SELECT 1 FROM papelera t WHERE t.tipo='iglesia' AND t.objeto_id=i.id AND t.estado='pendiente')";
+    }
+    public function nextChurchNumber(int $district): ?string
+    {
+        $prefix = sprintf('%02d',$district);
+        $last = (int)$this->rows('SELECT MAX(CAST(RIGHT(numero_iglesia,3) AS UNSIGNED)) ultimo FROM iglesias WHERE numero_iglesia REGEXP ?',
+            ['^'.$prefix.'[0-9]{3}$'])[0]['ultimo'];
+        return $last < 999 ? $prefix.sprintf('%03d',$last+1) : null;
+    }
+    private function sectorId(array $data, ?int $district, ?array $existing): ?int
+    {
+        if (!array_key_exists('church_sector',$data)) return $existing && $district === (int)$existing['distrito'] ? $existing['sector_id'] : null;
+        $name = trim((string)$data['church_sector']);
+        if ($name === '') return null;
+        Kernel::require($district && mb_strlen($name)<=80,'Captura un sector de hasta 80 caracteres y selecciona su distrito.');
+        $sectors = $this->rows('SELECT id FROM sectores_directorio WHERE distrito=? AND sector=? ORDER BY (id=?) DESC,distrito_origen,id',
+            [$district,$name,$existing['sector_id']??0]);
+        if ($sectors) return (int)$sectors[0]['id'];
+        $this->rows('INSERT INTO sectores_directorio(distrito,sector) VALUES(?,?)',[$district,$name]);
+        return $this->k->id();
+    }
+    public function churchListing(array $u,array $data): array
     {
         Auth::demand($u,'members');
-        $r = $this->rows('SELECT * FROM iglesias WHERE id=?',[$id])[0] ?? null;
+        [$scope,$params] = Auth::scope($u,'i');
+        $query = mb_substr(trim((string)($data['q']??'')),0,100);
+        $district = (int)($data['district']??0);
+        $base = ' FROM iglesias i LEFT JOIN miembros m ON m.id=i.pastor_id LEFT JOIN personas p ON p.id=m.persona_id WHERE i.eliminado_definitivo_el IS NULL'
+            .self::outsideTrash().Schema::sql($scope).' AND (i.numero_iglesia LIKE ? OR i.nombre LIKE ?)';
+        array_push($params,'%'.$query.'%','%'.$query.'%');
+        if (in_array($data['has_pastor']??'', ['yes','no'],true)) {
+            $base .= $data['has_pastor']==='yes' ? ' AND i.pastor_id IS NOT NULL' : ' AND i.pastor_id IS NULL';
+        }
+        if ($district) {
+            $base .= ' AND i.distrito=?';
+            $params[] = $district;
+            if (!empty($data['sector'])) {
+                $base .= ' AND i.sector_id=?';
+                $params[] = (int)$data['sector'];
+            }
+        }
+        $total = (int)$this->rows('SELECT COUNT(*) n'.$base,$params)[0]['n'];
+        $pages = max(1,(int)ceil($total/25));
+        $page = min($pages,max(1,(int)($data['p']??1)));
+        $rows = $this->rows("SELECT i.*,CONCAT_WS(' ',p.nombres,p.apellidos) pastor_nombre".$base.' ORDER BY i.distrito,i.nombre,i.id LIMIT 25 OFFSET '.(25*($page-1)),$params);
+        return compact('total','pages','page','rows');
+    }
+    public function church(array $u,int $id,bool $inTrash = false): array
+    {
+        Auth::demand($u,'members');
+        $r = $this->rows("SELECT * FROM iglesias i WHERE id=? AND eliminado_definitivo_el IS NULL".($inTrash ? '' : self::outsideTrash()),[$id])[0] ?? null;
         Kernel::require($r !== null, 'Iglesia inexistente.',404);
         Kernel::require($u['district'] === null || (int)$u['district'] === (int)$r['distrito'], 'Iglesia fuera de distrito.',403);
         return $r;
@@ -36,7 +85,7 @@ final class PastoralDirectory
         $q = mb_substr(trim($q),0,100);
         if ($q==='') return [];
         [$scope,$params] = Auth::scope($u,'i');
-        return $this->rows('SELECT i.numero_iglesia,i.nombre,i.distrito FROM iglesias i WHERE i.activo=1'.$scope.
+        return $this->rows('SELECT i.numero_iglesia,i.nombre,i.distrito FROM iglesias i WHERE i.activo=1'.self::outsideTrash().Schema::sql($scope).
             ' AND (i.numero_iglesia LIKE ? OR i.nombre LIKE ?) ORDER BY (i.numero_iglesia=?) DESC,i.nombre LIMIT 12',
             [...$params,'%'.$q.'%','%'.$q.'%',$q]);
     }
@@ -97,11 +146,16 @@ final class PastoralDirectory
         Auth::demand($u,'members');
         $id = (int)($d['id'] ?? 0);
         return $this->k->tx(function () use ($u,$action,$d,$id) {
-            if ($action === 'grade_save' || $action === 'grade_toggle') {
+            if (str_starts_with($action,'grade_')) {
                 Kernel::require($u['role']==='superadmin','Sólo superadministración puede administrar grados.',403);
                 $key = (string)($d['grade_key'] ?? '');
+                if ($action === 'grade_save' && $key === '') $key = 'grado_'.bin2hex(random_bytes(8));
                 $old = $this->rows('SELECT * FROM grados_ministeriales WHERE clave=? FOR UPDATE',[$key])[0] ?? null;
-                if ($action === 'grade_toggle') {
+                if ($action === 'grade_delete') {
+                    Kernel::require(($d['confirmed']??'')==='1' && $old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente','ninguno'],true),'No se puede eliminar este grado.');
+                    Kernel::require(!$this->k->one('SELECT grado FROM miembros WHERE grado=? UNION ALL SELECT grado FROM inscripciones WHERE grado=? UNION ALL SELECT grado_permitido FROM asientos WHERE grado_permitido=? LIMIT 1', [$key,$key,$key]),'El grado está en uso. Archívalo para conservar sus referencias.',409);
+                    $this->rows('DELETE FROM grados_ministeriales WHERE clave=?',[$key]);
+                } elseif ($action === 'grade_toggle') {
                     Kernel::require($old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente','ninguno'],true),'El grado forma parte de las reglas del sistema.');
                     $this->rows('UPDATE grados_ministeriales SET activo=1-activo WHERE clave=?',[$key]);
                 } else {
@@ -113,8 +167,16 @@ final class PastoralDirectory
                 $this->k->audit((int)$u['id'],$action,'grade:'.$key);
                 return 0;
             }
-            if ($id) $this->church($u,$id);
-            if ($action === 'church_toggle') {
+            $old = $id ? $this->church($u,$id) : null;
+            if ($action === 'church_trash') {
+                Kernel::require($old && ($d['confirmed']??'')==='1','Confirma el envío de la iglesia a la papelera.');
+                $old = $this->rows('SELECT * FROM iglesias WHERE id=? FOR UPDATE',[$id])[0];
+                (new TrashBin($this->k))->remember($u,'iglesia',$id,$old);
+                $this->rows('UPDATE iglesias SET activo=0 WHERE id=?',[$id]);
+            } elseif ($action === 'church_observations') {
+                Kernel::require($old !== null,'Iglesia inexistente.',404);
+                $this->rows('UPDATE iglesias SET observaciones=? WHERE id=?',[mb_substr(trim((string)($d['observaciones']??'')),0,10000),$id]);
+            } elseif ($action === 'church_toggle') {
                 $target = (string)($d['church_active']??'');
                 Kernel::require($id>0 && in_array($target,['0','1'],true) && ($d['confirmed']??'')==='1','Confirma el cambio de estado de la iglesia.');
                 $this->rows('UPDATE iglesias SET activo=? WHERE id=?',[(int)$target,$id]);
@@ -131,8 +193,9 @@ final class PastoralDirectory
                 $district = (int)($d['church_district']??0) ?: null;
                 Kernel::require($district===null || $district>=1 && $district<= Districts::MAX,'Distrito inválido.');
                 Kernel::require($u['district']===null || (int)$u['district']===$district,'Iglesia fuera de distrito.',403);
-                $sector = (int)($d['sector_id']??0) ?: null;
-                Kernel::require(!$sector || (bool)$this->rows('SELECT id FROM sectores_directorio WHERE id=? AND distrito=?',[$sector,$district]),'El sector debe corresponder al distrito.');
+                Kernel::require($id || $district !== null,'Selecciona un distrito para generar el número de iglesia.');
+                if ($district) $this->rows('SELECT numero FROM distritos_directorio WHERE numero=? FOR UPDATE',[$district]);
+                $sector = $this->sectorId($d,$district,$old);
                 $coords = [];
                 foreach (['latitud'=>90,'longitud'=>180] as $label=>$limit) {
                     $v = trim((string)($d[$label]??''));
@@ -145,12 +208,14 @@ final class PastoralDirectory
                     $pastor = $this->k->one('SELECT m.id,p.district FROM members m JOIN persons p ON m.person_id=p.id WHERE m.com=? AND m.active=1',[$d['pastor_com']]);
                     Kernel::require($pastor && ($u['district']===null || (int)$u['district']===(int)$pastor['district']),'COM inexistente o fuera de distrito.');
                 }
-                $fields = ['numero_iglesia'=>Kernel::text($d,'numero_iglesia',60),'nombre'=>Kernel::text($d,'nombre'),
+                $fields = ['numero_iglesia'=>$old['numero_iglesia'] ?? $this->nextChurchNumber($district),'nombre'=>Kernel::text($d,'nombre'),
                     'distrito'=>$district,'sector_id'=>$sector,'es_mision'=>(int)!empty($d['es_mision']),
                     'latitud'=>$coords[0],'longitud'=>$coords[1],'pastor_id'=>$pastor['id']??null];
-                foreach (['direccion'=>400,'colonia'=>190,'localidad'=>190,'estado'=>120,'codigo_postal'=>20,'telefono'=>60,'observaciones'=>10000] as $key=>$max) {
+                Kernel::require($fields['numero_iglesia'] !== null,'Se agotaron los números de iglesia de este distrito.',409);
+                foreach (['direccion'=>400,'colonia'=>190,'localidad'=>190,'estado'=>120,'codigo_postal'=>20,'telefono'=>60] as $key=>$max) {
                     $fields[$key] = mb_substr(trim((string)($d[$key]??'')),0,$max) ?: null;
                 }
+                if (!$id) $fields['observaciones'] = mb_substr(trim((string)($d['observaciones']??'')),0,10000) ?: null;
                 $legal = [];
                 foreach (self::LEGAL as $field=>$label) $legal[$field] = mb_substr(trim((string)($d['legal_'.$field]??'')),0,2000);
                 $fields['datos_juridicos'] = Kernel::json($legal);

@@ -97,6 +97,8 @@ final class Events
         }
         $s['show_income'] = !empty($d['show_income']);
         $s['participant_print_badge'] = !empty($d['participant_print_badge']);
+        $s['participant_attendance_meals'] = !empty($d['participant_attendance_meals']);
+        if (isset($d['reader_attendance_start'])) $s['reader_windows'] = EventReaders::settings($d);
         foreach (['presentation_all_style','presentation_single_style'] as $field) {
             $value = (string)($d[$field] ?? $s[$field] ?? '1');
             Kernel::require(in_array($value, ['1','2','3'], true), 'Diseño de presentación inválido.');
@@ -172,6 +174,13 @@ final class Events
             $this->k->run('INSERT INTO historial_edicion(edicion_id,accion,datos,cuenta_id) VALUES(?,?,?,?)', [$id,'cancelacion',Kernel::json(['motivo' => $reason]),$u['id']]);
             $this->k->audit((int)$u['id'], 'edition.cancel', 'edition:'.$id, ['reason' => $reason]);
         });
+    }
+    public static function registrationNotice(array $edition): ?string
+    {
+        if (time() < strtotime($edition['registration_start'].' UTC')) return 'El período de registro aún no está abierto.';
+        if (time() > strtotime($edition['registration_end'].' UTC')) return 'El período de registro ya terminó.';
+        if (empty($edition['registration_enabled'])) return 'El registro está deshabilitado para esta edición.';
+        return null;
     }
     public static function cents(string $value): int
     {

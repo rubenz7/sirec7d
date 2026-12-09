@@ -11,7 +11,7 @@ final class TrashBin
     }
     public function remember(array $u, string $kind, int $id, array $before): void
     {
-        Kernel::require(in_array($kind, ['miembro','inscripcion'], true), 'Tipo de papelera inválido.');
+        Kernel::require(in_array($kind, ['miembro','inscripcion','iglesia'], true), 'Tipo de papelera inválido.');
         if ($this->k->one("SELECT id FROM papelera WHERE tipo=? AND objeto_id=? AND estado='pendiente'", [$kind,$id])) {
             return;
         }
@@ -25,6 +25,7 @@ final class TrashBin
             Kernel::require($row !== null && ($u['district'] === null || (int)$u['district'] === (int)$row['district']), 'Miembro fuera de alcance.', 403);
             return$row;
         }
+        if ($item['kind'] === 'iglesia') return (new PastoralDirectory($this->k))->church($u,(int)$item['objeto_id'],true);
         Auth::demand($u, 'registrations');
         return(new Registry($this->k))->accessible($u, (int)$item['objeto_id']);
     }
@@ -39,6 +40,9 @@ final class TrashBin
                 $m = $this->k->one('SELECT id,eliminado_definitivo_el FROM members WHERE id=? FOR UPDATE', [$item['objeto_id']]);
                 Kernel::require($m['eliminado_definitivo_el'] === null, 'El registro fue eliminado definitivamente.', 409);
                 $this->k->run('UPDATE members SET active=1 WHERE id=?', [$m['id']]);
+            } elseif ($item['kind'] === 'iglesia') {
+                $before = json_decode($item['payload'],true,flags:JSON_THROW_ON_ERROR);
+                $this->k->run('UPDATE iglesias SET activo=? WHERE id=? AND eliminado_definitivo_el IS NULL', [(int)$before['activo'],$item['objeto_id']]);
             } else {
                 $r = $this->k->one('SELECT * FROM registrations WHERE id=? FOR UPDATE', [$item['objeto_id']]);
                 Kernel::require($r['eliminado_definitivo_el'] === null, 'El registro fue eliminado definitivamente.', 409);
@@ -58,7 +62,7 @@ final class TrashBin
             if (!$item || $item['status'] !== 'pendiente' || $expired && strtotime($item['vence_el'].' UTC') > time()) {
                 return false;
             }
-            $table = $item['kind'] === 'miembro' ? 'members' : 'registrations';
+            $table = match ($item['kind']) { 'miembro'=>'members','iglesia'=>'iglesias',default=>'registrations' };
             $this->k->one('SELECT id FROM '.$table.' WHERE id=? FOR UPDATE', [$item['objeto_id']]);
             $this->k->run('UPDATE '.$table.' SET eliminado_definitivo_el=UTC_TIMESTAMP() WHERE id=?', [$item['objeto_id']]);
             $this->k->run("UPDATE papelera SET estado='definitivo',resuelto_el=UTC_TIMESTAMP(),resuelto_por=? WHERE id=?", [$actor,$id]);
@@ -92,12 +96,14 @@ final class TrashBin
             if ($u['district'] !== null) {
                 $params[] = $u['district'];
             }
+            $parts[] = "(t.tipo='iglesia'".($u['district'] !== null ? ' AND i.distrito=?' : '').')';
+            if ($u['district'] !== null) $params[] = $u['district'];
         }if (Auth::can($u, 'registrations')) {
             $parts[] = "(t.tipo='inscripcion'".($u['district'] !== null ? ' AND r.district=?' : '').')';
             if ($u['district'] !== null) {
                 $params[] = $u['district'];
             }
         }Kernel::require((bool)$parts, 'Sin acceso a la papelera.', 403);
-        return$this->k->all("SELECT t.*,COALESCE(m.com,rm.com,p.clave_personal) com,p.first_name,p.last_name,p.photo,e.title edition_title FROM papelera t LEFT JOIN members m ON t.tipo='miembro' AND m.id=t.objeto_id LEFT JOIN registrations r ON t.tipo='inscripcion' AND r.id=t.objeto_id LEFT JOIN members rm ON rm.person_id=r.person_id JOIN persons p ON p.id=COALESCE(m.person_id,r.person_id) LEFT JOIN editions e ON e.id=t.edicion_id WHERE t.estado='pendiente' AND (".implode(' OR ', $parts).') ORDER BY t.eliminado_el DESC', $params);
+        return$this->k->all("SELECT t.*,COALESCE(m.com,rm.com,p.clave_personal,i.numero_iglesia) com,COALESCE(p.first_name,i.nombre) first_name,p.last_name,p.photo,e.title edition_title FROM papelera t LEFT JOIN members m ON t.tipo='miembro' AND m.id=t.objeto_id LEFT JOIN registrations r ON t.tipo='inscripcion' AND r.id=t.objeto_id LEFT JOIN members rm ON rm.person_id=r.person_id LEFT JOIN persons p ON p.id=COALESCE(m.person_id,r.person_id) LEFT JOIN iglesias i ON t.tipo='iglesia' AND i.id=t.objeto_id LEFT JOIN editions e ON e.id=t.edicion_id WHERE t.estado='pendiente' AND (".implode(' OR ', $parts).') ORDER BY t.eliminado_el DESC', $params);
     }
 }

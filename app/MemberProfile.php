@@ -16,14 +16,14 @@ final class MemberProfile
         'fecha_diacono' => ['Fecha nombramiento diácono','date'],'oficiante_diacono' => ['Oficiante nombramiento diácono','text'],'certificado_diacono' => ['No. certificado diácono','text'],
         'fecha_ministro' => ['Fecha nombramiento ministro','date'],'oficiante_ministro' => ['Oficiante nombramiento ministro','text'],'certificado_ministro' => ['No. certificado ministro','text'],
         'fecha_misionero' => ['Fecha nombramiento misionero','date'],'oficiante_misionero' => ['Oficiante nombramiento misionero','text'],'certificado_misionero' => ['No. certificado misionero','text'],
-        'estatus' => ['Estatus',['Dedicado','Medio tiempo','Voluntario','Encargado','Activo NO pastor','Pensionado','Permiso','Receso','Suspendido','Destituido','Misionero','BAJA']],
+        'estatus' => ['Estatus','text'],
         'finado' => ['Finado','bool'],'fecha_fallecimiento' => ['Fecha de fallecimiento','date'],
         'numero_iglesia' => ['Número de iglesia que pastorea','text'],'nombre_iglesia' => ['Nombre de iglesia / templo','text'],'iglesia_asiste' => ['Iglesia a que asiste','text'],
         'grado_estudios' => ['Grado de estudios',['Sin especificar','Ninguna','Primaria','Secundaria','Bachillerato','Carrera Técnica','Licenciatura','Licenciatura (pasante)','Maestría','Doctorado']],
         'ocupacion' => ['Ocupación','text'],'profesion' => ['Profesión','text'],'discapacidad' => ['Discapacidad','bool'],'tipo_discapacidad' => ['Tipo de discapacidad','text'],'diezma' => ['Diezma','bool'],
         'frecuencia_diezmo' => ['Frecuencia de diezmo',['Siempre','Ocasional']],'observaciones' => ['Observaciones','textarea'],'numero_imss' => ['No. IMSS','text'],
     ];
-    public const REQUIRED = ['fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','estado','sector','estatus','grado_estudios'];
+    public const REQUIRED = ['fecha_nacimiento','estado_civil','direccion_actual','colonia','ciudad','estado','estatus','grado_estudios'];
 
     public static function displayDate(?string $value): ?string
     {

@@ -35,17 +35,23 @@ trait OctoberViews
         Auth::demand($this->u, 'registrations');
         $this->requireEvent();
         $this->start('Conciliares', 'Registro de participantes en esta edición del Concilio Ministerial.');
-        if (Auth::can($this->u, 'seats')) $this->link('seats', 'Administrar bloqueo de asientos', [], 'button secondary');
+        if (Auth::can($this->u, 'seats')) {
+            echo '<div class="section-action">';
+            $this->link('seats', 'Administrar bloqueo de asientos', [], 'button secondary');
+            echo '</div>';
+        }
+        $registrationNotice = Events::registrationNotice($this->event);
         echo '<section class="card"><div class="registration-toolbar"><form class="filter-line" method="get" data-registrations-filter><input type="hidden" name="page" value="registrations"><input type="hidden" name="edition" value="'.$this->edition.'">';
         $this->field('q', 'Nombre o COM', $_GET['q'] ?? '');
         $this->select('grade', 'Grado', ['' => 'Todos','invitado' => 'Invitado'] + self::$gradeNames, $_GET['grade'] ?? '');
         $this->select('district', 'Distrito', ['' => 'Todos'] + Districts::options(), $_GET['district'] ?? '');
         $this->select('participation_kind', 'Tipo', ['' => 'Todos','general' => 'General','courtesy' => 'Cortesía','guest' => 'Invitado'], $_GET['participation_kind'] ?? '');
-        echo '<button type="button" class="secondary" data-clear-registrations>Ver lista</button></form><button type="button" class="new-conciliar" data-open-dialog="enrollment-dialog">'.Icons::html('user-plus').' Nuevo conciliar</button></div>';
+        echo '<button type="button" class="secondary" data-clear-registrations>Ver lista</button></form><button type="button" class="new-conciliar" data-open-dialog="enrollment-dialog" '.($registrationNotice !== null ? 'disabled aria-describedby="registration-window"' : '').'>'.Icons::html('user-plus').' Nuevo conciliar</button></div>';
+        if ($registrationNotice !== null) echo '<p id="registration-window" class="notice">'.self::e($registrationNotice).'</p>';
         $data = $this->registrationResults();
         echo '<div class="list-summary"><strong data-registration-total>Total de registros: '.$data['total'].'</strong><label>Filas<select data-registration-size><option>25</option><option>50</option><option>100</option></select></label></div><div data-registration-results>'.$data['html'].'</div><nav class="pagination" data-registration-pages data-page="'.$data['page'].'" data-pages="'.$data['pages'].'"></nav><p data-registration-error role="alert" class="notice error" hidden></p></section>';
         echo '<dialog id="enrollment-dialog" class="wide-dialog"><header><h2>Nuevo conciliar</h2><button type="button" class="secondary" data-close-dialog aria-label="Cerrar">'.Icons::html('xmark').'</button></header>';
-        $this->enrollmentForm();
+        if ($registrationNotice === null) $this->enrollmentForm();
         echo '</dialog>';
         $this->seatDialog();
         $this->end();
@@ -143,14 +149,17 @@ trait OctoberViews
         echo '</section>';
         $this->documentsOctober($r);
         $this->reviewsOctober($r);
-        echo '<section class="card"><h2>Asistencia y comidas</h2>';
-        $rows = [];
-        foreach ($this->reads->all('registration_attendance', [$r['id']]) as $a) {
-            $rows[] = [self::e($a['attended_on']),'Asistencia',self::e(Refinements::local($a['created_at']))];
-        }foreach ($this->reads->all('registration_meals', [$r['id']]) as $a) {
-            $rows[] = [self::e(Refinements::local($a['created_at'], 'd/m/Y')),self::e($a['title']),self::e(Refinements::local($a['created_at']))];
-        }$this->table(['Día','Registro','Hora CDMX'], $rows);
-        echo '</section><div class="record-bottom-actions">';
+        if ($this->u['role'] !== 'user' || !empty($this->event['settings']['participant_attendance_meals'])) {
+            echo '<section class="card"><h2>Asistencia y comidas</h2>';
+            $rows = [];
+            foreach ($this->reads->all('registration_attendance', [$r['id']]) as $a) {
+                $rows[] = [self::e($a['attended_on']),'Asistencia',self::e(Refinements::local($a['created_at']))];
+            }foreach ($this->reads->all('registration_meals', [$r['id']]) as $a) {
+                $rows[] = [self::e(Refinements::local($a['created_at'], 'd/m/Y')),self::e($a['title']),self::e(Refinements::local($a['created_at']))];
+            }$this->table(['Día','Registro','Hora CDMX'], $rows);
+            echo '</section>';
+        }
+        echo '<div class="record-bottom-actions">';
         if ($this->u['role'] !== 'user' || !empty($this->event['settings']['participant_print_badge'])) {
             $this->link('badge', 'Imprimir acreditación', ['id' => $r['id']]);
         }

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Concilio\{Controller,Kernel,PastoralDirectory,Problem,View};
+use Concilio\{Controller,EventReaders,Kernel,PastoralDirectory,Problem,TrashBin,View};
 require dirname(__DIR__).'/vendor/autoload.php';
 $db = $argv[1] ?? '';
 if (!preg_match('/^concilioid7_test_[0-9]+$/D',$db)) throw new RuntimeException('Indica una base de ensayo con una importación aplicada.');
@@ -25,9 +25,14 @@ try {
     ensure(isset($service->grades()[$grade]),'Alta de un grado');
     $service->save($admin,'grade_toggle',['grade_key'=>$grade]);
     ensure(!isset($service->grades()[$grade]) && isset($service->grades(true)[$grade]),'Archivo de grado conserva referencias');
-    $church = $service->save($admin,'church_save',['numero_iglesia'=>$suffix,'nombre'=>'Templo de prueba','church_district'=>7,'latitud'=>'19.5','longitud'=>'-99.1']);
+    $number = $service->nextChurchNumber(7);
+    $church = $service->save($admin,'church_save',['nombre'=>'Templo de prueba','church_district'=>7,'church_sector'=>$suffix,'latitud'=>'19.5','longitud'=>'-99.1']);
+    ensure($service->church($admin,$church)['numero_iglesia']===$number,'Numeración por prefijo sin cambiar códigos existentes');
+    ensure($service->churchListing($admin,['q'=>$number,'district'=>7,'has_pastor'=>'no'])['total']===1,'Búsqueda de iglesia por número y filtros');
+    $regional = array_replace($admin,['role'=>'admin','district'=>6,'capabilities'=>'["members"]']);
+    ensure($service->churchListing($regional,['q'=>$number])['total']===0,'El buscador respeta el distrito del administrador');
     ensure((int)$service->church($admin,$church)['distrito']===7,'Alta de iglesia y distrito 7');
-    ensure($service->findChurches($admin,$suffix)[0]['nombre']==='Templo de prueba','Búsqueda de iglesia por número');
+    ensure($service->findChurches($admin,$number)[0]['nombre']==='Templo de prueba','Búsqueda de iglesia por número');
     try {
         $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0']);
         throw new RuntimeException('El archivo omitió su confirmación');
@@ -35,8 +40,27 @@ try {
         ensure((int)$service->church($admin,$church)['activo']===1,'El archivo exige confirmación');
     }
     $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0','confirmed'=>'1']);
-    ensure($service->findChurches($admin,$suffix)===[],'La iglesia archivada sale del buscador de asignaciones');
+    ensure($service->findChurches($admin,$number)===[],'La iglesia archivada sale del buscador de asignaciones');
     $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'1','confirmed'=>'1']);
+    $service->save($admin,'church_trash',['id'=>$church,'confirmed'=>'1']);
+    $trash = new TrashBin($k);
+    $item = array_values(array_filter($trash->listing($admin),static fn($entry)=>$entry['kind']==='iglesia' && (int)$entry['objeto_id']===$church))[0];
+    ensure($service->findChurches($admin,$number)===[],'Enviar iglesia a papelera la retira del directorio');
+    $trash->restore($admin,(int)$item['id']);
+    ensure((bool)$service->church($admin,$church)['activo'],'Restaurar iglesia repone su estado anterior');
+    $edition = $k->one('SELECT id FROM editions ORDER BY id DESC LIMIT 1');
+    $readerEvent = ['id'=>(int)$edition['id'],'settings'=>[]];
+    $breakfast = new DateTimeImmutable('2030-01-02 07:45:00');
+    $serviceId = EventReaders::resolve($k,$admin,$readerEvent,'staff',$breakfast);
+    ensure(EventReaders::resolve($k,$admin,$readerEvent,'staff',$breakfast)===$serviceId,'Reintento conserva el mismo desayuno del día');
+    ensure(EventReaders::resolve($k,$admin,$readerEvent,'staff',$breakfast->modify('+1 day'))!==$serviceId,'Dos fechas generan servicios distintos');
+    ensure(EventReaders::resolve($k,$admin,$readerEvent,'staff',$breakfast->setTime(14,0))!==$serviceId,'Desayuno y comida son servicios independientes');
+    try {
+        EventReaders::resolve($k,$admin,$readerEvent,'staff',$breakfast->setTime(10,0));
+        throw new RuntimeException('Se aceptó un desayuno fuera de horario');
+    } catch (Problem) {
+        ensure(true,'El lector restringe el horario local');
+    }
     ensure((int)$service->church($admin,$church)['activo']===1,'Reactivación de iglesia');
     $districtAdmin = array_replace($admin,['role'=>'admin','district'=>6,'capabilities'=>'["members"]']);
     try {
@@ -90,7 +114,7 @@ try {
         'grade'=>'ninguno','pastor'=>'1','active'=>'1','country'=>'MX','district'=>'7',
         'estado_civil'=>'Sin especificar','direccion_actual'=>'Domicilio de ensayo','colonia'=>'Colonia',
         'ciudad'=>'Localidad','estado'=>'Estado','sector'=>'1','estatus'=>'Encargado',
-        'grado_estudios'=>'Licenciatura (pasante)','numero_iglesia'=>$suffix,'nombre_iglesia'=>'Debe tomarse del catálogo',
+        'grado_estudios'=>'Licenciatura (pasante)','numero_iglesia'=>$number,'nombre_iglesia'=>'Debe tomarse del catálogo',
         'impresion_credencial'=>'10-11-2026','entrega_credencial'=>'12-11-2026',
     ]);
     $saved = $service->rows('SELECT m.grado,m.consecutivo,f.fecha_nacimiento,f.nombre_iglesia,d.impresion_credencial,d.entrega_credencial

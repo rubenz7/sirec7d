@@ -13,12 +13,6 @@ trait CatalogViews
         foreach ($data['rows'] as $r) {
             $id = (int)$r['id'];
             $name = $kind === 'areas' ? $r['nombre'] : $r['first_name'].' '.$r['last_name'];
-            if ($kind === 'guests' && !$id) {
-                $memberId = (int)($r['miembro_catalogo_id'] ?? 0);
-                $view = $memberId ? '<a class="button secondary action-button" href="'.self::e($this->url('member_view', ['id' => $memberId])).'">'.Icons::html('eye').' Ver historial</a>' : '';
-                $rows[] = [self::e($r['clave_personal'] ?? ''),self::e($name),self::e($r['country_name']),'Sin inscripción en esta edición',$view];
-                continue;
-            }
             $edit = '<a class="button secondary action-button" href="'.self::e($this->url($kind, ['edit' => $id])).'">'.Icons::html('pen-to-square').' Editar</a>';
             $remove = '<button type="button" class="secondary action-button" data-catalog-delete="'.$id.'" data-catalog-kind="'.$kind.'" data-record-name="'.self::e($name).'" data-restore="'.(!empty($_GET['archived']) ? '1' : '0').'">'.Icons::html('trash-can').' Eliminar</button>';
             if ($kind === 'areas') {
@@ -51,17 +45,18 @@ trait CatalogViews
         if ($this->u['role'] === 'superadmin') {
             $service->expire(1000);
         }$items = $service->listing($this->u);
-        $this->start('Papelera', 'Miembros e inscripciones · recuperación durante 30 días.');
+        $this->start('Papelera', 'Miembros, inscripciones e iglesias · recuperación durante 30 días.');
         echo '<section class="card"><p>Abre el historial para consultar el registro. Al restaurar una inscripción, el asiento liberado deberá asignarse otra vez. La eliminación definitiva impide recuperar el registro; se conservan pagos, votos y auditoría.</p>';
         $rows = [];
         foreach ($items as $item) {
             $expired = strtotime($item['vence_el'].' UTC') <= time();
             $view = $item['kind'] === 'miembro' ? 'member_view' : 'registration';
-            $actions = '<a class="button secondary action-button" href="'.self::e($this->url($view, ['id' => $item['objeto_id']])).'">'.Icons::html('eye').' Historial</a><button class="secondary action-button" type="button" data-trash-action="restore" data-trash-id="'.$item['id'].'" '.($expired ? 'disabled' : '').'>'.Icons::html('rotate-left').' Restaurar</button>';
+            $actions = $item['kind'] === 'iglesia' ? '' : '<a class="button secondary action-button" href="'.self::e($this->url($view, ['id' => $item['objeto_id']])).'">'.Icons::html('eye').' Historial</a>';
+            $actions .= '<button class="secondary action-button" type="button" data-trash-action="restore" data-trash-id="'.$item['id'].'" '.($expired ? 'disabled' : '').'>'.Icons::html('rotate-left').' Restaurar</button>';
             if ($this->u['role'] === 'superadmin') {
                 $actions .= '<button class="secondary action-button" type="button" data-trash-action="purge" data-trash-id="'.$item['id'].'">'.Icons::html('trash-can').' Eliminar definitivamente</button>';
             }
-            $rows[] = [self::e($item['kind'] === 'miembro' ? 'Miembro' : 'Inscripción'),self::e($item['com']),self::e($item['first_name'].' '.$item['last_name']),self::e($item['edition_title'] ?? 'Directorio'),self::e(Refinements::local($item['eliminado_el'])),self::e(Refinements::local($item['vence_el'])),'<div class="row-actions">'.$actions.'</div>'];
+            $rows[] = [self::e(match($item['kind']) { 'miembro'=>'Miembro','iglesia'=>'Iglesia',default=>'Inscripción' }),self::e($item['com']),self::e($item['first_name'].' '.$item['last_name']),self::e($item['edition_title'] ?? 'Directorio'),self::e(Refinements::local($item['eliminado_el'])),self::e(Refinements::local($item['vence_el'])),'<div class="row-actions">'.$actions.'</div>'];
         }
         $this->table(['Tipo','Clave','Nombre','Edición','Eliminado','Se elimina definitivamente','Acciones'], $rows);
         echo '</section>';

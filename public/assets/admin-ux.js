@@ -98,55 +98,86 @@ document.querySelectorAll("[data-old-seat-config]").forEach((node) =>
 );
 document.querySelectorAll(".auditorium-grid").forEach((grid) => {
   let moving;
-  grid.addEventListener("dragstart", (event) => {
-    const node = event.target.closest("[data-drag-table],[data-drag-seat]");
-    if (!node) return;
-    moving = { node, x: event.clientX, y: event.clientY };
-    event.dataTransfer.setData("text/plain", "sirec-seat-layout");
-    event.dataTransfer.effectAllowed = "move";
-  });
-  grid.addEventListener("dragover", (event) => {
-    if (moving) event.preventDefault();
-  });
-  grid.addEventListener("drop", async (event) => {
-    if (!moving) return;
-    event.preventDefault();
-    const current = moving;
-    moving = null;
-    const box = grid.getBoundingClientRect(),
-      dx = Math.round((event.clientX - current.x) / (box.width / 34)),
-      dy = Math.round((event.clientY - current.y) / (box.height / 55));
-    if (!dx && !dy) return;
-    const table = current.node.dataset.dragTable,
-      seat = current.node.dataset.dragSeat;
+  let busy = false;
+  const delta = (event, origin) => {
+    const box = grid.getBoundingClientRect();
+    return [
+      Math.round((event.clientX - origin.x) / (box.width / 34)),
+      Math.round((event.clientY - origin.y) / (box.height / 55)),
+    ];
+  };
+  const region = (node) => {
+    const style = getComputedStyle(node);
+    return [style.gridRowStart,style.gridColumnStart,style.gridRowEnd,style.gridColumnEnd].map(Number);
+  };
+  async function apply(origin, dx, dy) {
+    if (busy || (!dx && !dy)) return;
+    busy = true;
+    const { node, resize } = origin;
+    const table = node.dataset.dragTable;
     try {
-      await request("seat_move", {
-        action: "seat_move",
-        edition: current.node.dataset.edition,
-        table: table ?? "",
-        seat_id: seat ?? 0,
-        dx,
-        dy,
-      });
-      const nodes = table
-        ? [
-            current.node,
-            ...grid.querySelectorAll(".seat-table-" + Number(table)),
-          ]
-        : [current.node];
-      nodes.forEach((node) => {
-        const style = getComputedStyle(node),
-          row = Number(style.gridRowStart),
-          column = Number(style.gridColumnStart),
-          rowEnd = Number(style.gridRowEnd),
-          columnEnd = Number(style.gridColumnEnd);
-        node.style.gridArea = `${row + dy} / ${column + dx} / ${rowEnd + dy} / ${columnEnd + dx}`;
-      });
+      if (resize) {
+        const [row,column,rowEnd,columnEnd] = region(node);
+        const width = Math.max(1,columnEnd-column+dx);
+        const height = Math.max(1,rowEnd-row+dy);
+        await request('layout_change', {
+          action:'layout_change', edition:node.dataset.edition, operation:'resize_table', table, width, height,
+        });
+        node.style.gridArea = [row,column,row+height,column+width].join(' / ');
+      } else {
+        await request('seat_move', {
+          action:'seat_move', edition:node.dataset.edition, table:table ?? '', seat_id:node.dataset.dragSeat ?? 0, dx, dy,
+        });
+        const nodes = table ? [node,...grid.querySelectorAll('.seat-table-'+Number(table))] : [node];
+        nodes.forEach((item) => {
+          const [row,column,rowEnd,columnEnd] = region(item);
+          item.style.gridArea = [row+dy,column+dx,rowEnd+dy,columnEnd+dx].join(' / ');
+        });
+      }
     } catch (error) {
       window.alert(error.message);
+    } finally {
+      busy = false;
     }
+  }
+  grid.addEventListener('dragstart', (event) => {
+    const node = event.target.closest('[data-drag-table],[data-drag-seat]');
+    if (!node || moving?.pointer !== undefined) return event.preventDefault();
+    moving = {node,x:event.clientX,y:event.clientY};
+    event.dataTransfer.setData('text/plain','sirec-seat-layout');
+    event.dataTransfer.effectAllowed = 'move';
   });
-  grid.addEventListener("dragend", () => (moving = null));
+  grid.addEventListener('dragover', (event) => { if (moving) event.preventDefault(); });
+  grid.addEventListener('drop', (event) => {
+    if (!moving) return;
+    event.preventDefault();
+    const origin = moving;
+    moving = null;
+    apply(origin,...delta(event,origin));
+  });
+  grid.addEventListener('dragend', () => { if (moving?.pointer === undefined) moving = null; });
+  grid.addEventListener('pointerdown', (event) => {
+    const node = event.target.closest('[data-drag-table],[data-drag-seat]');
+    const resize = Boolean(event.target.closest('[data-table-resize]'));
+    if (!node || (!resize && event.pointerType === 'mouse') || event.button !== 0) return;
+    moving = {node,resize,x:event.clientX,y:event.clientY,pointer:event.pointerId};
+    grid.setPointerCapture(event.pointerId);
+  });
+  grid.addEventListener('pointerup', (event) => {
+    if (moving?.pointer !== event.pointerId) return;
+    const origin = moving;
+    moving = null;
+    const [dx,dy] = delta(event,origin);
+    if (dx || dy) apply(origin,dx,dy);
+  });
+  grid.addEventListener('pointercancel', () => { moving = null; });
+  grid.addEventListener('keydown', (event) => {
+    const handle = event.target.closest('[data-table-resize]');
+    const direction = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if (!handle || !direction) return;
+    event.preventDefault();
+    apply({node:handle.closest('[data-drag-table]'),resize:true},...direction);
+  });
 });
 document.querySelectorAll("[data-registration-edit]").forEach((button) =>
   button.addEventListener("click", async () => {
@@ -475,6 +506,7 @@ if (settingsForm) {
       "self_registration",
       "show_income",
       "participant_print_badge",
+      "participant_attendance_meals",
     ],
     "Recinto y asientos": [
       "background_image",
@@ -538,6 +570,15 @@ if (settingsForm) {
       if (label) panel.append(label);
     });
     if (name === 'Recinto y asientos') {
+      for (const grade of ['ministro','diacono','obrero']) {
+        const row = document.createElement('div');
+        row.className = 'full seat-range-row';
+        for (const part of ['from','to','color']) {
+          const label = panel.querySelector('[name="range_'+grade+'_'+part+'"]')?.closest('label');
+          if (label) row.append(label);
+        }
+        panel.append(row);
+      }
       const seatLink = settingsForm.querySelector('[data-settings-seat-link]');
       if (seatLink) panel.prepend(seatLink);
     }
