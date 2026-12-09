@@ -1080,13 +1080,13 @@ button:hover,
 .church-section legend, .reader-window legend { padding-inline: .45rem; font-weight: 650; }
 .grades-catalog > form { grid-template-columns: 2fr 1fr auto; align-items: end; margin-bottom: 1rem; }
 .grades-catalog td .form-grid, .row-actions > .form-grid { display: inline-flex; margin: 0; }
-.auditorium-grid [data-drag-table], .auditorium-grid [data-drag-seat] { touch-action: none; cursor: grab; }
-.auditorium-grid [data-drag-table] { position: relative; overflow: visible; }
-.auditorium-grid .table-resize {
-  position: absolute; z-index: 2; right: 0; bottom: 0; min-height: 0; padding: 0 .2rem;
-  border-radius: .18rem; line-height: 1.2; font-size: .72rem; cursor: nwse-resize; touch-action: none;
+.filter-action { align-self: end; }
+.church-documents form:has(input[name="document_file"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
 }
 @media (max-width: 520px) {
   .seat-range-row label { min-width: 0; }
   .grades-catalog > form { grid-template-columns: 1fr; }
+  .church-documents form:has(input[name="document_file"]) { grid-template-columns: 1fr; }
 }

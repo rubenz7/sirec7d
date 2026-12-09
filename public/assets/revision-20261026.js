@@ -754,6 +754,27 @@ document.querySelectorAll("[data-church-directory]").forEach((directory) => {
     debounce = setTimeout(refresh,240);
   });
   results.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-church-action]");
+    if (action && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      const dialog = directory.querySelector("[data-church-confirm]");
+      const form = dialog.querySelector("form");
+      const {churchAction,churchVerb,churchName,churchId,churchActive} = action.dataset;
+      const deleting = churchAction === "church_trash";
+      form.elements.namedItem("action").value = churchAction;
+      form.elements.namedItem("id").value = churchId;
+      form.elements.namedItem("church_active").value = churchActive;
+      dialog.querySelector("[data-church-confirm-title]").textContent = churchVerb + " iglesia";
+      dialog.querySelector("[data-church-confirm-message]").textContent = deleting
+        ? "¿Enviar «" + churchName + "» a la papelera? Puedes recuperarla durante 30 días."
+        : "¿" + churchVerb + " «" + churchName + "»?";
+      const confirm = dialog.querySelector("[data-church-confirm-submit]");
+      confirm.textContent = churchVerb + " iglesia";
+      confirm.classList.toggle("danger",deleting);
+      dialog.showModal();
+      dialog.querySelector("[data-close-dialog]").focus();
+      return;
+    }
     const link = event.target.closest(".pagination a");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -766,9 +787,11 @@ const churchNumber = document.querySelector("[data-church-number]");
 if (churchNumber) {
   const numbers = JSON.parse(churchNumber.dataset.churchNumbers || "{}");
   const district = churchNumber.form.elements.church_district;
-  if (Object.keys(numbers).length) district.addEventListener("change", () => {
-    churchNumber.value = numbers[district.value] || "Sin números disponibles";
-  });
+  if (Object.keys(numbers).length) {
+    const preview = () => { churchNumber.value = numbers[district.value] || "Sin números disponibles"; };
+    district.addEventListener("change",preview);
+    preview();
+  }
 }
 
 document.querySelectorAll("[data-confirm-grade]").forEach((button) =>

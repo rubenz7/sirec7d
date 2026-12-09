@@ -83,12 +83,6 @@ try {
     check(!(bool)$k->one('SELECT disabled FROM seats WHERE id=?', [$s1])['disabled'], 'Bloqueo rechazado no deja cambios parciales');
     Concilio\Layout::change($k, $u, $obsEd, ['operation' => 'add_table','table' => 98,'row' => 50,'column' => 25,'width' => 2,'shape' => 'cuadrada']);
     check((int)$k->one('SELECT alto FROM mesas_evento WHERE edicion_id=? AND mesa=?', [$obsEd,'98'])['alto'] === 2, 'Mesa cuadrada conserva alto y ancho en el plano');
-    Concilio\Layout::change($k,$u,$obsEd,['operation'=>'resize_table','table'=>98,'width'=>1,'height'=>2]);
-    check((int)$k->one('SELECT ancho FROM mesas_evento WHERE edicion_id=? AND mesa=?',[$obsEd,'98'])['ancho']===1,'El editor guarda el ancho de una mesa redimensionada');
-    Concilio\Layout::change($k,$u,$obsEd,['operation'=>'resize_table','table'=>98,'width'=>2,'height'=>2]);
-    Concilio\Layout::change($k,$u,$ed2,['operation'=>'add_table','table'=>99,'row'=>50,'column'=>20,'with_chairs'=>1]);
-    check((int)$k->one('SELECT COUNT(*) n FROM seats WHERE edition_id=? AND table_label=?',[$ed2,'99'])['n']===14,'Una mesa estándar se puede crear con sus 14 sillas');
-    rejects(fn()=>Concilio\Layout::change($k,$u,$ed2,['operation'=>'resize_table','table'=>99,'width'=>7,'height'=>1]),'Una mesa redimensionada no cubre una silla',409);
     $cover = $k->one('SELECT s.x,s.y FROM seats s WHERE s.edition_id=? AND s.visible=1 AND s.x<=33 AND s.y<=53 AND NOT EXISTS(SELECT 1 FROM mesas_evento t WHERE t.edicion_id=s.edition_id AND t.activo=1 AND t.columna<s.x+2 AND t.columna+t.ancho>s.x AND t.fila<s.y+2 AND t.fila+t.alto>s.y) LIMIT 1', [$obsEd]);
     check($cover !== null, 'Existe un área de prueba con silla fuera de la superficie de mesas');
     rejects(fn () => Concilio\SeatPlan::move($k, $u, $obsEd, ['table' => 98,'dx' => (int)$cover['x'] - 25,'dy' => (int)$cover['y'] - 50]), 'No mueve una mesa sobre sillas de otra mesa', 409);

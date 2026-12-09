@@ -84,6 +84,33 @@
     card.append(details);
     return card;
   }
+  function candidateCards(candidates, edition, token, single, style) {
+    const cards = node("section", null, "viewer-candidates");
+    if (single) cards.classList.add("single-candidate");
+    if (["1","2","3"].includes(String(style))) cards.classList.add((single ? "single-style-" : "all-style-") + style);
+    for (const candidate of candidates) cards.append(candidateCard(candidate, edition, token, single, single));
+    return cards;
+  }
+  const previews = document.querySelector("[data-election-previews]");
+  if (previews) {
+    const form = previews.closest("form");
+    const samples = ["A","B","C","D"].map((letter, index) => ({
+      first_name:"Candidatura", last_name:letter, grade:["ministro","diacono","obrero","misionero"][index],
+      bio:"Reseña de ejemplo. En este espacio se presenta la trayectoria de la persona candidata.",
+    }));
+    const process = form.elements.namedItem("election_process_name");
+    for (const [key,items] of [["all",samples],["single",samples.slice(0,1)]]) {
+      const field = form.elements.namedItem("presentation_"+key+"_style");
+      const target = previews.querySelector('[data-election-preview="'+key+'"]');
+      const update = () => target.replaceChildren(
+        title({title:process.value || "Elección de Administradores",position_title:"Cargo de ejemplo"}),
+        candidateCards(items, null, null, key === "single", field.value),
+      );
+      field.addEventListener("change",update);
+      process.addEventListener("input",update);
+      update();
+    }
+  }
   function results(data, edition, token) {
     const s = data.election,
       r = s.round.result,
@@ -269,21 +296,8 @@
       audience.append(results(data, edition, token));
       return;
     }
-    const cards = node("section", null, "viewer-candidates");
-    if (data.mode === "candidato") cards.classList.add("single-candidate");
-    const style = String(data.mode === "candidato" ? data.edition.single_style : data.edition.all_style);
-    if (["1", "2", "3"].includes(style)) cards.classList.add((data.mode === "candidato" ? "single-style-" : "all-style-") + style);
-    for (const c of s.round.candidates)
-      cards.append(
-        candidateCard(
-          c,
-          edition,
-          token,
-          data.mode === "candidato",
-          data.mode === "candidato",
-        ),
-      );
-    audience.append(cards);
+    const single = data.mode === "candidato";
+    audience.append(candidateCards(s.round.candidates, edition, token, single, single ? data.edition.single_style : data.edition.all_style));
     if (!s.round.candidates.length && s.process_type !== "general")
       audience.append(node("p", "Esperando candidaturas.", "viewer-empty"));
   }

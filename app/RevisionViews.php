@@ -265,10 +265,8 @@ trait RevisionViews
             $this->field('table', 'Número de mesa', $max + 1, 'number', true);
             $this->field('row', 'Fila del plano (1–54)', 45, 'number', true);
             $this->field('column', 'Columna (1–34)', 2, 'number', true);
-            $standard = SeatPlan::reference()['tables'][20];
-            $this->field('width', 'Ancho en casillas', $standard['column_end']-$standard['column'], 'number', true);
-            $this->field('height', 'Alto en casillas', $standard['row_end']-$standard['row'], 'number', true);
-            $this->check('with_chairs','Añadir sillas alrededor de la mesa',false);
+            $this->field('width', 'Ancho en casillas', 6, 'number', true);
+            $this->field('height', 'Alto en casillas', 1, 'number', true);
             $this->select('shape', 'Forma', ['rectangular' => 'Rectangular','cuadrada' => 'Cuadrada']);
             echo '<div class="full"><p>Dibuja arrastrando sobre la cuadrícula; la vista previa actualiza posición y tamaño antes de añadir la mesa.</p><svg class="table-drawing" data-table-draw viewBox="0 0 34 54" aria-label="Dibujar mesa sobre la cuadrícula"><defs><pattern id="table-grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M 1 0 L 0 0 0 1" fill="none" stroke="#c7d7e8" stroke-width=".05"/></pattern></defs><path d="M0 0H34V54H0Z" fill="url(#table-grid)"/><rect x="1" y="44" width="6" height="1" fill="#2b9aad" fill-opacity=".6" stroke="#10334d" stroke-width=".1"/></svg></div>';
             $this->submit('Añadir mesa');

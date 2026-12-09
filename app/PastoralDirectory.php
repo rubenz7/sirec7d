@@ -4,6 +4,7 @@ namespace Concilio;
 
 final class PastoralDirectory
 {
+    public const SYSTEM_GRADES = ['ministro','diacono','obrero','misionero','pendiente','ninguno'];
     public const LEGAL = [
         'Nacionalizacion'=>'Nacionalización','Prop_Asociacion_Religiosa'=>'Propiedad de la asociación religiosa',
         'Propiedad_Privada'=>'Propiedad privada','Otro'=>'Otro régimen','Especificar'=>'Especificación',
@@ -29,9 +30,14 @@ final class PastoralDirectory
     public function nextChurchNumber(int $district): ?string
     {
         $prefix = sprintf('%02d',$district);
-        $last = (int)$this->rows('SELECT MAX(CAST(RIGHT(numero_iglesia,3) AS UNSIGNED)) ultimo FROM iglesias WHERE numero_iglesia REGEXP ?',
-            ['^'.$prefix.'[0-9]{3}$'])[0]['ultimo'];
-        return $last < 999 ? $prefix.sprintf('%03d',$last+1) : null;
+        $last = (int)$this->rows("SELECT MAX(CAST(RIGHT(numero_iglesia,3) AS UNSIGNED)) ultimo
+            FROM iglesias WHERE distrito=? AND numero_iglesia REGEXP '^[0-9]{5}$'",[$district])[0]['ultimo'];
+        $assigned = array_fill_keys(array_column($this->rows('SELECT numero_iglesia FROM iglesias WHERE numero_iglesia LIKE ?',[$prefix.'%']),'numero_iglesia'),true);
+        for ($sequence=$last+1;$sequence<=999;$sequence++) {
+            $number = $prefix.sprintf('%03d',$sequence);
+            if (!isset($assigned[$number])) return $number;
+        }
+        return null;
     }
     private function sectorId(array $data, ?int $district, ?array $existing): ?int
     {
@@ -152,11 +158,11 @@ final class PastoralDirectory
                 if ($action === 'grade_save' && $key === '') $key = 'grado_'.bin2hex(random_bytes(8));
                 $old = $this->rows('SELECT * FROM grados_ministeriales WHERE clave=? FOR UPDATE',[$key])[0] ?? null;
                 if ($action === 'grade_delete') {
-                    Kernel::require(($d['confirmed']??'')==='1' && $old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente','ninguno'],true),'No se puede eliminar este grado.');
+                    Kernel::require(($d['confirmed']??'')==='1' && $old && !in_array($key,self::SYSTEM_GRADES,true),'No se puede eliminar este grado.');
                     Kernel::require(!$this->k->one('SELECT grado FROM miembros WHERE grado=? UNION ALL SELECT grado FROM inscripciones WHERE grado=? UNION ALL SELECT grado_permitido FROM asientos WHERE grado_permitido=? LIMIT 1', [$key,$key,$key]),'El grado está en uso. Archívalo para conservar sus referencias.',409);
                     $this->rows('DELETE FROM grados_ministeriales WHERE clave=?',[$key]);
                 } elseif ($action === 'grade_toggle') {
-                    Kernel::require($old && !in_array($key,['ministro','diacono','obrero','misionero','pendiente','ninguno'],true),'El grado forma parte de las reglas del sistema.');
+                    Kernel::require($old && !in_array($key,self::SYSTEM_GRADES,true),'El grado forma parte de las reglas del sistema.');
                     $this->rows('UPDATE grados_ministeriales SET activo=1-activo WHERE clave=?',[$key]);
                 } else {
                     Kernel::require((bool)preg_match('/^[a-z][a-z0-9_]{1,39}$/D',$key) && $key!=='pendiente','Clave de grado inválida.');
@@ -176,6 +182,11 @@ final class PastoralDirectory
             } elseif ($action === 'church_observations') {
                 Kernel::require($old !== null,'Iglesia inexistente.',404);
                 $this->rows('UPDATE iglesias SET observaciones=? WHERE id=?',[mb_substr(trim((string)($d['observaciones']??'')),0,10000),$id]);
+            } elseif ($action === 'church_legal') {
+                Kernel::require($old !== null,'Iglesia inexistente.',404);
+                $legal = json_decode($old['datos_juridicos']??'{}',true,flags:JSON_THROW_ON_ERROR) ?: [];
+                foreach (self::LEGAL as $field=>$label) $legal[$field] = mb_substr(trim((string)($d['legal_'.$field]??'')),0,2000);
+                $this->rows('UPDATE iglesias SET datos_juridicos=? WHERE id=?',[Kernel::json($legal),$id]);
             } elseif ($action === 'church_toggle') {
                 $target = (string)($d['church_active']??'');
                 Kernel::require($id>0 && in_array($target,['0','1'],true) && ($d['confirmed']??'')==='1','Confirma el cambio de estado de la iglesia.');
@@ -216,9 +227,6 @@ final class PastoralDirectory
                     $fields[$key] = mb_substr(trim((string)($d[$key]??'')),0,$max) ?: null;
                 }
                 if (!$id) $fields['observaciones'] = mb_substr(trim((string)($d['observaciones']??'')),0,10000) ?: null;
-                $legal = [];
-                foreach (self::LEGAL as $field=>$label) $legal[$field] = mb_substr(trim((string)($d['legal_'.$field]??'')),0,2000);
-                $fields['datos_juridicos'] = Kernel::json($legal);
                 $pairs = implode(',',array_map(static fn($key)=>"`$key`=?",array_keys($fields)));
                 if ($id) $this->rows("UPDATE iglesias SET $pairs WHERE id=?",[...array_values($fields),$id]);
                 else {

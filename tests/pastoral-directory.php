@@ -25,6 +25,8 @@ try {
     ensure(isset($service->grades()[$grade]),'Alta de un grado');
     $service->save($admin,'grade_toggle',['grade_key'=>$grade]);
     ensure(!isset($service->grades()[$grade]) && isset($service->grades(true)[$grade]),'Archivo de grado conserva referencias');
+    $k->run("INSERT INTO iglesias(numero_iglesia,nombre,distrito) VALUES('17970','Secuencia histórica de prueba',4),('04971','Número reservado por legado',3)");
+    ensure($service->nextChurchNumber(4)==='04972','Numeración usa distrito asignado y omite un código histórico ocupado');
     $number = $service->nextChurchNumber(7);
     $church = $service->save($admin,'church_save',['nombre'=>'Templo de prueba','church_district'=>7,'church_sector'=>$suffix,'latitud'=>'19.5','longitud'=>'-99.1']);
     ensure($service->church($admin,$church)['numero_iglesia']===$number,'Numeración por prefijo sin cambiar códigos existentes');
@@ -32,6 +34,11 @@ try {
     $regional = array_replace($admin,['role'=>'admin','district'=>6,'capabilities'=>'["members"]']);
     ensure($service->churchListing($regional,['q'=>$number])['total']===0,'El buscador respeta el distrito del administrador');
     ensure((int)$service->church($admin,$church)['distrito']===7,'Alta de iglesia y distrito 7');
+    $service->save($admin,'church_legal',['id'=>$church,'legal_Croquis'=>'Croquis de prueba']);
+    $service->save($admin,'church_save',['id'=>$church,'nombre'=>'Templo de prueba','church_district'=>7]);
+    ensure(json_decode($service->church($admin,$church)['datos_juridicos'],true)['Croquis']==='Croquis de prueba','Guardar el expediente conserva los datos jurídicos');
+    $service->save($admin,'grade_delete',['grade_key'=>$grade,'confirmed'=>'1']);
+    ensure(!isset($service->grades(true)[$grade]),'Un grado personalizado sin referencias se puede eliminar');
     ensure($service->findChurches($admin,$number)[0]['nombre']==='Templo de prueba','Búsqueda de iglesia por número');
     try {
         $service->save($admin,'church_toggle',['id'=>$church,'church_active'=>'0']);

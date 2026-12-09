@@ -79,7 +79,7 @@ final class Controller
         $ed = (int)($d['edition'] ?? 0);
         $id = (int)($d['id'] ?? 0);
         switch ($action) {
-            case 'grade_save': case 'grade_toggle': case 'grade_delete': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle': case 'church_trash': case 'church_observations':
+            case 'grade_save': case 'grade_toggle': case 'grade_delete': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle': case 'church_trash': case 'church_observations': case 'church_legal':
                 $saved = (new PastoralDirectory($this->k))->save($u,$action,$d);
                 $page = str_starts_with($action,'grade_') ? 'grades' : 'churches';
                 return ['page'=>$page,'edition'=>$ed,'id'=>in_array($action,['church_toggle','church_trash'],true) ? 0 : $saved,'message'=>'Cambios guardados.'];

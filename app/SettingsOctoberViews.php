@@ -22,6 +22,7 @@ trait SettingsOctoberViews
     }
     private function settingsOctoberBlocks(array $s, array $e): void
     {
+        echo '<section class="full settings-workshop" data-settings-target="Elecciones" data-election-previews><h3>Vista previa de la proyección</h3><p>Las dos vistas se actualizan al cambiar la opción. Se muestran candidaturas de ejemplo.</p><div class="election-preview"><h4>Todos los candidatos</h4><div data-election-preview="all"></div></div><div class="election-preview"><h4>Candidato individual</h4><div data-election-preview="single"></div></div></section>';
         echo '<section class="full settings-workshop" data-settings-target="Registro y pagos"><h3>Documentos solicitados</h3><p>Define cuántos documentos se solicitan y sus títulos. Los documentos anteriores permanecen en el historial.</p><input type="hidden" name="document_definitions" value="'.self::e(Kernel::json(DocumentRules::definitions($s))).'"><div data-document-editor></div><button type="button" class="secondary" data-add-document>'.Icons::html('plus').' Añadir documento</button></section>';
         $templates = MailEvents::templates($s);
         $examples = MailEvents::FIELDS;

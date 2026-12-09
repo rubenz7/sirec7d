@@ -441,3 +441,22 @@
 .viewer-candidates:not(.single-candidate){display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:calc(100vh - 190px)}
 .viewer-candidates:not(.single-candidate) .viewer-candidate{flex:0 1 calc((100% - 48px)/4);height:max(160px,calc((100vh - 210px)/2))}
 @media(max-width:700px){.viewer-candidates:not(.single-candidate) .viewer-candidate{flex-basis:calc((100% - 16px)/2);height:max(100px,calc((100vh - 190px)/4))}}
+
+.election-preview { margin-block: 1rem; }
+.election-preview h4 { margin-block: 0 .5rem; }
+.election-preview [data-election-preview] { border: 1px solid #dce5ef; border-radius: 14px; padding: clamp(10px, 2vw, 22px); background: #f2f5fa; }
+.election-preview .viewer-heading { text-align: center; margin: 0 0 12px; }
+.election-preview .viewer-heading h1 { font-size: clamp(16px, 2vw, 24px); }
+.election-preview .viewer-heading h2 { font-size: clamp(14px, 1.5vw, 20px); }
+.election-preview .viewer-candidates { min-height: 0; gap: 8px; }
+.election-preview .viewer-candidates:not(.single-candidate) .viewer-candidate { height: 124px; flex-basis: calc((100% - 24px) / 4); padding: 8px; }
+.election-preview .viewer-candidates:not(.single-candidate) h3, .election-preview .viewer-grade { font-size: clamp(11px, 1.2vw, 15px); }
+.election-preview .viewer-candidates.all-style-2 .viewer-candidate { gap: 5px; }
+.election-preview .viewer-candidates.all-style-3 .viewer-photo { max-width: 70px; }
+.election-preview .single-candidate .viewer-single { grid-template-columns: minmax(68px, 30%) minmax(0, 1fr); gap: 16px; padding: 12px; max-width: 500px; }
+.election-preview .single-candidate .viewer-photo { height: 100px; position: static; }
+.election-preview .single-candidate h3 { font-size: clamp(16px, 2vw, 23px); margin: 0 0 6px; }
+.election-preview .viewer-bio { font-size: 13px; }
+@media (max-width: 720px) {
+  .election-preview .viewer-candidates:not(.single-candidate) .viewer-candidate { flex-basis: calc((100% - 8px) / 2); }
+}
