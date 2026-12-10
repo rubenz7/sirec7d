@@ -55,6 +55,9 @@ function workers(array $jobs): array
     }return $out;
 }
 try {
+    check(Concilio\LegacyEncoding::repair("MARTÃ\u{008D}NEZ GARCÃ\u{008D}A")==='MARTÍNEZ GARCÍA','Repara vocales con codificación Latin-1 incorrecta');
+    check(Concilio\LegacyEncoding::repair('JOSÃ‰ NÃšÃ‘EZ')==='JOSÉ NÚÑEZ','Recupera acentos y eñes de Windows-1252');
+    check(Concilio\LegacyEncoding::repair('ÁNGEL JIMÃƒâ€°NEZ MUÑOZ')==='ÁNGEL JIMÉNEZ MUÑOZ','Corrige codificación repetida y conserva los caracteres correctos');
     $rulesNoVote = ['eligible_count'=>7,'denominator'=>'cast','threshold'=>'absolute','method'=>'majority','seats'=>1,'nonvoter_policy'=>'exclude'];
     $candidateNoVote = [['id'=>1],['id'=>2]];
     $ballotsNoVote = [['kind'=>'valid','selections'=>'[1]'],['kind'=>'valid','selections'=>'[1]'],['kind'=>'abstain','selections'=>'[]']];

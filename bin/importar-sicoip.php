@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Concilio\{AccessIdentity, Districts, Kernel, MemberCredential, Storage};
+use Concilio\{AccessIdentity, Districts, Kernel, LegacyEncoding, MemberCredential, Storage};
 
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -21,8 +21,13 @@ $rows = $k->db->query('SELECT * FROM sicoip.membresia ORDER BY idmb')->fetchAll(
 
 function sicoipText(mixed $value,int $length): ?string
 {
-    $value = mb_substr(trim((string)$value),0,$length);
+    $value = mb_substr(trim(LegacyEncoding::repair((string)$value)),0,$length);
     return $value === '' ? null : $value;
+}
+
+function sicoipIdentity(?string $first,?string $last): string
+{
+    return AccessIdentity::name(LegacyEncoding::repair((string)$first),LegacyEncoding::repair((string)$last));
 }
 
 function sicoipMedia(Kernel $k,string $directory,?string $reference,int $member,string $category,bool $apply,?string $sandbox): ?string
@@ -78,7 +83,7 @@ try {
         $members = $names = $sourceKeys = [];
         foreach ($k->db->query('SELECT m.*,p.nombres,p.apellidos,p.fotografia,p.distrito,p.tipo_persona FROM miembros m JOIN personas p ON p.id=m.persona_id') as $member) {
             $members[AccessIdentity::key($member['com'])] = $member;
-            $names[AccessIdentity::name($member['nombres'],$member['apellidos'])] = true;
+            $names[sicoipIdentity($member['nombres'],$member['apellidos'])] = true;
         }
         foreach ($rows as $row) {
             $com = AccessIdentity::key($row['keymb']);
@@ -98,7 +103,7 @@ try {
                 continue;
             }
             $com = AccessIdentity::key($row['keymb']);
-            $name = AccessIdentity::name($row['namemb'],$row['lastmb']);
+            $name = sicoipIdentity($row['namemb'],$row['lastmb']);
             $member = $members[$com]??null;
             $district = Districts::LEGACY_MAP[(int)$row['distrito']]??null;
             $grade = $grades[$row['rangomb']]??null;
@@ -106,7 +111,7 @@ try {
                 $com==='' => 'sicoip_sin_com',
                 $sourceKeys[$com]>1 => 'sicoip_com_duplicada',
                 $name==='' || !preg_match('/^[A-Z0-9-]{5,60}$/D',$com) => 'sicoip_identidad_incompleta',
-                $member && $name!==AccessIdentity::name($member['nombres'],$member['apellidos']) => 'sicoip_nombre_distinto',
+                $member && $name!==sicoipIdentity($member['nombres'],$member['apellidos']) => 'sicoip_nombre_distinto',
                 $member && ($member['eliminado_definitivo_el'] || !$member['activo'] || $member['tipo_persona']!=='miembro') => 'sicoip_miembro_inactivo',
                 !$member && isset($names[$name]) => 'sicoip_nombre_con_otra_com',
                 !$member && (!$district || !$grade || $grade==='ninguno') => 'sicoip_datos_por_confirmar',
@@ -118,7 +123,7 @@ try {
                 $report['motivos'][$issue] = ($report['motivos'][$issue]??0)+1;
                 if ($apply) {
                     $k->run('INSERT INTO conflictos_migracion_directorio(origen,clave_origen,tipo,detalle) VALUES(?,?,?,?)',
-                        ['SICOIP',(string)$sourceId,$issue,Kernel::json(['com'=>$com,'nombre'=>$row['namemb'],'apellidos'=>$row['lastmb'],'distrito_origen'=>$row['distrito']])]);
+                        ['SICOIP',(string)$sourceId,$issue,Kernel::json(['com'=>$com,'nombre'=>sicoipText($row['namemb'],100),'apellidos'=>sicoipText($row['lastmb'],140),'distrito_origen'=>$row['distrito']])]);
                 }
                 $state = 'revision';
                 $memberId = null;
@@ -135,8 +140,8 @@ try {
                     $person = $member['persona_id']??null;
                 }
                 $mediaKey = (int)($memberId??$sourceId);
-                $photo = sicoipMedia($k,$origin.'/fotos',sicoipText($row['fotomb'],255),$mediaKey,'fotografias',$apply,$sandbox);
-                $signature = sicoipMedia($k,$origin.'/fotos/firmas',sicoipText($row['firmamb'],255),$mediaKey,'firmas/miembros',$apply,$sandbox);
+                $photo = sicoipMedia($k,$origin.'/fotos',trim((string)$row['fotomb']),$mediaKey,'fotografias',$apply,$sandbox);
+                $signature = sicoipMedia($k,$origin.'/fotos/firmas',trim((string)$row['firmamb']),$mediaKey,'firmas/miembros',$apply,$sandbox);
                 $report['fotos'] += (int)($photo!==null);
                 $report['fotos_sustituidas'] += (int)($photo && !empty($member['fotografia']) && $member['fotografia']!==$photo);
                 $report['firmas'] += (int)($signature!==null);

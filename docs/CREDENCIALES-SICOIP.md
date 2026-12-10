@@ -11,4 +11,6 @@ En SIREC, abre **Miembros → Ver → Imprimir credencial PDF**. El PDF tiene fr
 
 La importación usa COM y coteja el nombre antes de vincular imágenes. Los casos dudosos aparecen en **Revisión de importación** con tipos que comienzan por `sicoip_`. Para los registros vinculados se completan campos vacíos y se da prioridad a la fotografía válida de SICOIP. La versión anterior de la foto sigue disponible en el almacenamiento privado si se restaura la base previa.
 
+Si una importación anterior dejó acentos o eñes dañados, ejecuta `php bin/reparar-codificacion-directorio.php --base=concilioid7` para ver cuántos registros se corregirían. Respalda la base antes de añadir `--aplicar`. El comando corrige el directorio y los nombres visibles en la revisión de SICOIP. Los datos originales de la importación sirven como respaldo para el cotejo.
+
 Las plantillas institucionales se instalan en `storage/credenciales/plantillas`, las fotos en `storage/uploads/fotografias` y las firmas en `storage/uploads/firmas/miembros`. Para mover la instalación, transfiere los recursos y la base por un canal privado y conserva la protección del directorio `storage`.
