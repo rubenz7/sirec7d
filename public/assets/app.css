@@ -1081,12 +1081,21 @@ button:hover,
 .grades-catalog > form { grid-template-columns: 2fr 1fr auto; align-items: end; margin-bottom: 1rem; }
 .grades-catalog td .form-grid, .row-actions > .form-grid { display: inline-flex; margin: 0; }
 .filter-action { align-self: end; }
-.church-documents form:has(input[name="document_file"]) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+.church-document-fields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
   align-items: end;
+  gap: 1rem;
+}
+.church-document-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .6rem; }
+.church-document-row label { flex-direction: row; align-items: center; }
+.pastor-picker p:empty { display: none; }
+.pastor-results { display: grid; justify-items: start; gap: .35rem; }
+[data-church-confirm] button.danger, [data-church-confirm] button.danger:hover {
+  background: #bf2b40; color: #fff; border-color: #bf2b40;
 }
 @media (max-width: 520px) {
   .seat-range-row label { min-width: 0; }
   .grades-catalog > form { grid-template-columns: 1fr; }
-  .church-documents form:has(input[name="document_file"]) { grid-template-columns: 1fr; }
+  .church-document-fields { grid-template-columns: 1fr; }
 }

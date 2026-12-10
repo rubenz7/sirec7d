@@ -20,7 +20,7 @@ trait PastoralViews
         $this->start('Revisión de importación');
         echo '<section class="card"><form method="get" class="form-grid"><input type="hidden" name="page" value="directory_review">';
         $this->select('tipo','Tipo de incidencia',[''=>'Todas']+$labels,$type);
-        echo '<div class="filter-action"><button class="secondary action-button">'.Icons::html('filter').' Filtrar</button></div></form>';
+        echo '<div class="filter-action"><button class="action-button new-conciliar">'.Icons::html('filter').' Filtrar</button></div></form>';
         $rows = [];
         foreach($service->rows('SELECT origen,clave_origen,tipo,detalle FROM conflictos_migracion_directorio'.$where.' ORDER BY id LIMIT 50 OFFSET '.(50*($page-1)),$params) as $r) {
             $rows[] = [self::e($r['origen']),self::e($r['clave_origen']),self::e($labels[$r['tipo']]??$r['tipo']),
@@ -119,12 +119,12 @@ trait PastoralViews
             $verb = $r['activo']?'Archivar':'Reactivar';
             echo '<section class="card"><h2>'.self::e($verb).' iglesia</h2><p>Confirma el cambio para '.self::e($r['nombre']).' ('.self::e($r['numero_iglesia']).').</p>';
             $this->form('church_toggle','churches',['id'=>$id,'church_active'=>$target,'confirmed'=>'1']);
-            echo '<div class="form-actions"><button>Confirmar '.self::e(mb_strtolower($verb)).'</button>';
+            echo '<div class="form-actions"><button'.($r['activo']?' class="danger"':'').'>Confirmar '.self::e(mb_strtolower($verb)).'</button>';
             $this->link('churches','Cancelar');
             echo '</div></form></section>';
         } elseif ($id || isset($_GET['add'])) {
-            echo '<section class="card"><h2>'.($id?'Expediente de iglesia':'Nueva iglesia').'</h2>';
             $this->form('church_save','churches',['id'=>$id]);
+            echo '<section class="card full form-grid"><h2 class="full">'.($id?'Expediente de iglesia':'Nueva iglesia').'</h2>';
             $districts = $this->churchDistrictOptions($service);
             $district = $r['distrito'] ?? $this->u['district'] ?? ($id ? '' : array_key_first($districts));
             $numbers = [];
@@ -134,37 +134,33 @@ trait PastoralViews
             echo '<label>Número de iglesia<input readonly data-church-number data-church-numbers="'.self::e(Kernel::json($numbers)).'" value="'.self::e($r['numero_iglesia']??$numbers[$district]??'').'"></label>';
             echo '<div class="church-name-line full">';
             $this->field('nombre','Nombre',$r['nombre']??'','text',true);
-            $this->check('es_mision','Es misión',!empty($r['es_mision']));
+            $isMission = isset($_SESSION['failed_values']) ? !empty($_SESSION['failed_values']['es_mision']) : !empty($r['es_mision']);
+            $this->check('es_mision','Es misión',$isMission);
             echo '</div>';
             foreach (['direccion'=>'Dirección','colonia'=>'Colonia','localidad'=>'Localidad','estado'=>'Estado','codigo_postal'=>'Código postal','telefono'=>'Teléfono','latitud'=>'Latitud GPS','longitud'=>'Longitud GPS'] as $key=>$label) {
                 $this->field($key,$label,$r[$key]??'');
             }
             $pastor = $service->rows("SELECT m.com, CONCAT_WS(' ',p.nombres,p.apellidos) pastor_nombre FROM miembros m JOIN personas p ON p.id=m.persona_id WHERE m.id=?",[$r['pastor_id']??0])[0]??[];
-            $this->field('pastor_com','COM del pastor asignado',$pastor['com']??'');
-            if ($pastor) echo '<p><strong>Pastor asignado</strong><br>'.self::e($pastor['pastor_nombre']).'</p>';
-            echo '<div class="form-actions"><button>Guardar iglesia</button>';
-            $this->link('churches','Volver al directorio');
-            echo '</div></form></section>';
-            if ($id) {
-                echo '<section class="card"><h2>Datos jurídicos del templo</h2>';
-                $this->form('church_legal','churches',['id'=>$id]);
-                $legal = json_decode($r['datos_juridicos']??'{}',true) ?: [];
-                foreach (PastoralDirectory::LEGAL as $key=>$label) $this->field('legal_'.$key,$label,$legal[$key]??'');
-                $this->submit('Guardar datos jurídicos');
-                echo '</section><section class="card church-documents"><h2>Documentos del templo</h2>';
-                foreach ($service->rows('SELECT * FROM documentos_iglesia WHERE iglesia_id=? AND activo=1 ORDER BY id',[$id]) as $doc) {
-                    $this->form('church_remove_document','churches',['id'=>$id,'document_id'=>$doc['id']]);
-                    echo '<a class="button secondary" href="?page=church_file&amp;id='.(int)$doc['id'].'">'.self::e($doc['nombre']).'</a><button class="danger">Retirar PDF</button></form>';
-                }
-                $this->form('church_document','churches',['id'=>$id]);
-                $this->field('document_name','Nombre del documento','','text',true);
-                echo '<label>Documento PDF<input type="file" name="document_file" accept="application/pdf" required></label><button>Subir documento</button></form></section>';
-                echo '<section class="card"><h2>Observaciones y comentarios</h2>';
-                $this->form('church_observations','churches',['id'=>$id]);
-                $this->field('observaciones','Observaciones y comentarios',$r['observaciones']??'','textarea');
-                $this->submit('Guardar observaciones');
-                echo '</section>';
+            echo '<div class="full pastor-picker" data-pastor-picker>';
+            $this->field('pastor_com','COM del pastor asignado',$pastor['com']??'','search');
+            $selected = !isset($_SESSION['failed_values']['pastor_com']) || $_SESSION['failed_values']['pastor_com']===($pastor['com']??'');
+            echo '<p data-pastor-selected role="status">'.self::e($selected ? ($pastor['pastor_nombre']??'') : '').'</p><div class="pastor-results" data-pastor-results aria-label="Pastores encontrados"></div><p data-pastor-status role="status"></p></div></section>';
+            echo '<section class="card full form-grid"><h2 class="full">Datos jurídicos del templo</h2>';
+            $legal = json_decode($r['datos_juridicos']??'{}',true) ?: [];
+            foreach (PastoralDirectory::LEGAL as $key=>$label) $this->field('legal_'.$key,$label,$legal[$key]??'');
+            echo '</section><section class="card full church-documents"><h2>Documentos del templo</h2>';
+            $removed = (array)($_SESSION['failed_values']['remove_documents']??[]);
+            foreach ($service->rows('SELECT * FROM documentos_iglesia WHERE iglesia_id=? AND activo=1 ORDER BY id',[$id]) as $doc) {
+                echo '<div class="church-document-row"><a class="button secondary" href="?page=church_file&amp;id='.(int)$doc['id'].'">'.self::e($doc['nombre']).'</a><label><input type="checkbox" name="remove_documents[]" value="'.(int)$doc['id'].'"'.(in_array((string)$doc['id'],$removed,true)?' checked':'').'> Retirar al guardar</label></div>';
             }
+            echo '<div class="church-document-fields">';
+            $this->field('document_name','Nombre del documento');
+            echo '<label>Documento PDF<input type="file" name="document_file" accept="application/pdf"></label></div></section>';
+            echo '<section class="card full form-grid"><h2 class="full">Observaciones y comentarios</h2>';
+            $this->field('observaciones','Observaciones y comentarios',$r['observaciones']??'','textarea');
+            echo '</section><div class="form-actions"><button>Guardar cambios</button>';
+            $this->link('churches','Volver al directorio');
+            echo '</div></form>';
         } else {
             $this->churchDirectory($service);
         }
@@ -245,24 +241,22 @@ trait PastoralViews
         Kernel::require($this->u && $this->u['role']==='superadmin','Sólo superadministración.',403);
         $service = new PastoralDirectory($this->k);
         $key = (string)($_GET['grade_key']??'');
-        $r = $service->rows('SELECT * FROM grados_ministeriales WHERE clave=? AND clave<>? ',[$key,'pendiente'])[0]??[];
+        $r = $service->rows('SELECT * FROM grados_ministeriales WHERE clave=? AND clave<>? AND eliminado_el IS NULL',[$key,'pendiente'])[0]??[];
         $this->start('Grados ministeriales');
         echo '<section class="card grades-catalog">';
         $this->form('grade_save','grades',$r ? ['grade_key'=>$r['clave']] : []);
         $this->field('nombre','Grado',$r['nombre']??'','text',true);
         $this->field('abreviatura','Abreviatura',$r['abreviatura']??'','text',true);
         echo '<button>Guardar grado</button></form><div class="table-wrap" data-no-pagination><table><thead><tr><th>Grado</th><th>Abreviatura</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>';
-        foreach($service->rows("SELECT * FROM grados_ministeriales WHERE clave<>'pendiente' ORDER BY nombre") as $grade) {
+        foreach($service->rows("SELECT * FROM grados_ministeriales WHERE clave<>'pendiente' AND eliminado_el IS NULL ORDER BY nombre") as $grade) {
             echo '<tr><td>'.self::e($grade['nombre']).'</td><td>'.self::e($grade['abreviatura']).'</td><td>'.($grade['activo']?'Activo':'Archivado').'</td><td>';
             echo '<div class="row-actions"><a class="button secondary action-button" href="'.self::e($this->url('grades',['grade_key'=>$grade['clave']])).'">'.Icons::html('pen-to-square').' Editar</a>';
             if (!in_array($grade['clave'],PastoralDirectory::SYSTEM_GRADES,true)) {
                 $this->form('grade_toggle','grades',['grade_key'=>$grade['clave']]);
                 echo '<button class="secondary action-button">'.($grade['activo']?'Archivar':'Reactivar').'</button></form>';
-                $this->form('grade_delete','grades',['grade_key'=>$grade['clave'],'confirmed'=>'1']);
-                echo '<button class="secondary action-button" data-confirm-grade><span class="red">'.Icons::html('trash-can').'</span> Eliminar</button></form>';
-            } else {
-                echo '<button class="secondary action-button" type="button" disabled title="Este grado forma parte de las reglas del sistema"><span class="red">'.Icons::html('trash-can').'</span> Eliminar</button>';
             }
+            $this->form('grade_delete','grades',['grade_key'=>$grade['clave'],'confirmed'=>'1']);
+            echo '<button class="secondary action-button" data-confirm-grade><span class="red">'.Icons::html('trash-can').'</span> Eliminar</button></form>';
             echo '</div></td></tr>';
         }
         echo '</tbody></table></div></section>';

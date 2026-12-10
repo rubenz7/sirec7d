@@ -275,8 +275,8 @@ final class Registry
                 $pid = $r['person_id'];
                 $this->k->run('UPDATE persons SET first_name=?,last_name=?,email=?,phone=? WHERE id=?', [Kernel::text($d, 'first_name', 100),Kernel::text($d, 'last_name', 140),trim((string)($d['email'] ?? '')),mb_substr((string)($d['phone'] ?? ''), 0, 40),$pid]);
                 if (!$staff) {
-                    $grade = $d['grade'] ?? 'ministro';
-                    Kernel::require(isset((new PastoralDirectory($this->k))->grades(true)[$grade]), 'Grado inválido.');
+                    $grade = $d['grade'] ?? $r['grade'];
+                    Kernel::require($grade === $r['grade'] || isset((new PastoralDirectory($this->k))->grades()[$grade]), 'Grado inválido.');
                     $country = strtoupper(Kernel::text($d, 'country', 2));
                     $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
                     Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country) && $countryName !== $country, 'País inválido.');
@@ -293,7 +293,7 @@ final class Registry
                 $pid = $this->accessible($u, $id)['person_id'];
             } else {
                 $grade = $d['grade'] ?? 'ministro';
-                Kernel::require(isset((new PastoralDirectory($this->k))->grades(true)[$grade]), 'Grado inválido.');
+                Kernel::require(isset((new PastoralDirectory($this->k))->grades()[$grade]), 'Grado inválido.');
                 $country = strtoupper(Kernel::text($d, 'country', 2));
                 $countryName = \Locale::getDisplayRegion('-'.$country, 'es');
                 Kernel::require((bool)preg_match('/^[A-Z]{2}$/', $country) && $countryName !== $country, 'País inválido.');

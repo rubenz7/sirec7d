@@ -770,7 +770,7 @@ document.querySelectorAll("[data-church-directory]").forEach((directory) => {
         : "¿" + churchVerb + " «" + churchName + "»?";
       const confirm = dialog.querySelector("[data-church-confirm-submit]");
       confirm.textContent = churchVerb + " iglesia";
-      confirm.classList.toggle("danger",deleting);
+      confirm.classList.toggle("danger",deleting || churchActive === "0");
       dialog.showModal();
       dialog.querySelector("[data-close-dialog]").focus();
       return;
@@ -796,6 +796,48 @@ if (churchNumber) {
 
 document.querySelectorAll("[data-confirm-grade]").forEach((button) =>
   button.addEventListener("click", (event) => {
-    if (!confirm("¿Eliminar este grado ministerial?")) event.preventDefault();
+    if (!confirm("¿Eliminar este grado del catálogo? Sus referencias se conservarán en el historial.")) event.preventDefault();
   }),
 );
+
+document.querySelectorAll("[data-pastor-picker]").forEach((picker) => {
+  const field = picker.querySelector("[name=pastor_com]");
+  const results = picker.querySelector("[data-pastor-results]");
+  const selected = picker.querySelector("[data-pastor-selected]");
+  const status = picker.querySelector("[data-pastor-status]");
+  let timer;
+  let revision = 0;
+  field.autocomplete = "off";
+  field.addEventListener("input", () => {
+    const query = field.value.trim();
+    const current = ++revision;
+    clearTimeout(timer);
+    results.replaceChildren();
+    selected.textContent = "";
+    status.textContent = "";
+    if (query.length < 2) return;
+    timer = setTimeout(async () => {
+      try {
+        const pastors = await request("pastor_search&q=" + encodeURIComponent(query));
+        if (current !== revision) return;
+        status.textContent = pastors.length ? "Selecciona un pastor de los resultados." : "No se encontraron pastores con esa clave COM.";
+        for (const pastor of pastors) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary action-button";
+          button.textContent = pastor.com + " · " + pastor.nombre + (pastor.district ? " · Distrito " + pastor.district : "");
+          button.addEventListener("click", () => {
+            field.value = pastor.com;
+            selected.textContent = pastor.nombre;
+            results.replaceChildren();
+            status.textContent = "";
+            field.focus();
+          });
+          results.append(button);
+        }
+      } catch (error) {
+        if (current === revision) status.textContent = error.message;
+      }
+    }, 200);
+  });
+});

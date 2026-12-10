@@ -21,7 +21,7 @@ final class PastoralDirectory
     }
     public function grades(bool $all = false): array
     {
-        return array_column($this->rows('SELECT clave,nombre FROM grados_ministeriales'.($all ? '' : ' WHERE activo=1').' ORDER BY nombre'),'nombre','clave');
+        return array_column($this->rows('SELECT clave,nombre FROM grados_ministeriales'.($all ? '' : ' WHERE activo=1 AND eliminado_el IS NULL').' ORDER BY nombre'),'nombre','clave');
     }
     public static function outsideTrash(): string
     {
@@ -77,10 +77,10 @@ final class PastoralDirectory
         $rows = $this->rows("SELECT i.*,CONCAT_WS(' ',p.nombres,p.apellidos) pastor_nombre".$base.' ORDER BY i.distrito,i.nombre,i.id LIMIT 25 OFFSET '.(25*($page-1)),$params);
         return compact('total','pages','page','rows');
     }
-    public function church(array $u,int $id,bool $inTrash = false): array
+    public function church(array $u,int $id,bool $inTrash = false,bool $lock = false): array
     {
         Auth::demand($u,'members');
-        $r = $this->rows("SELECT * FROM iglesias i WHERE id=? AND eliminado_definitivo_el IS NULL".($inTrash ? '' : self::outsideTrash()),[$id])[0] ?? null;
+        $r = $this->rows("SELECT * FROM iglesias i WHERE id=? AND eliminado_definitivo_el IS NULL".($inTrash ? '' : self::outsideTrash()).($lock ? ' FOR UPDATE' : ''),[$id])[0] ?? null;
         Kernel::require($r !== null, 'Iglesia inexistente.',404);
         Kernel::require($u['district'] === null || (int)$u['district'] === (int)$r['distrito'], 'Iglesia fuera de distrito.',403);
         return $r;
@@ -94,6 +94,18 @@ final class PastoralDirectory
         return $this->rows('SELECT i.numero_iglesia,i.nombre,i.distrito FROM iglesias i WHERE i.activo=1'.self::outsideTrash().Schema::sql($scope).
             ' AND (i.numero_iglesia LIKE ? OR i.nombre LIKE ?) ORDER BY (i.numero_iglesia=?) DESC,i.nombre LIMIT 12',
             [...$params,'%'.$q.'%','%'.$q.'%',$q]);
+    }
+    public function findPastors(array $u,string $query): array
+    {
+        Auth::demand($u,'members');
+        $query = trim($query);
+        if (mb_strlen($query)<2 || !preg_match('/^[a-z0-9-]{2,60}$/iD',$query)) return [];
+        [$scope,$params] = Auth::scope($u,'p');
+        return $this->k->all("SELECT m.com,CONCAT_WS(' ',p.first_name,p.last_name) AS nombre,p.district
+            FROM members m JOIN persons p ON p.id=m.person_id
+            WHERE m.active=1 AND m.eliminado_definitivo_el IS NULL AND p.tipo_persona='miembro'
+            AND m.com LIKE ?".$scope.' ORDER BY (m.com=?) DESC,m.pastor DESC,m.com LIMIT 12',
+            [$query.'%',...$params,$query]);
     }
     public function saveProfile(array $u,int $id,array $d): void
     {
@@ -157,10 +169,10 @@ final class PastoralDirectory
                 $key = (string)($d['grade_key'] ?? '');
                 if ($action === 'grade_save' && $key === '') $key = 'grado_'.bin2hex(random_bytes(8));
                 $old = $this->rows('SELECT * FROM grados_ministeriales WHERE clave=? FOR UPDATE',[$key])[0] ?? null;
+                Kernel::require(!$old || $old['eliminado_el'] === null,'Este grado fue eliminado del catálogo.',409);
                 if ($action === 'grade_delete') {
-                    Kernel::require(($d['confirmed']??'')==='1' && $old && !in_array($key,self::SYSTEM_GRADES,true),'No se puede eliminar este grado.');
-                    Kernel::require(!$this->k->one('SELECT grado FROM miembros WHERE grado=? UNION ALL SELECT grado FROM inscripciones WHERE grado=? UNION ALL SELECT grado_permitido FROM asientos WHERE grado_permitido=? LIMIT 1', [$key,$key,$key]),'El grado está en uso. Archívalo para conservar sus referencias.',409);
-                    $this->rows('DELETE FROM grados_ministeriales WHERE clave=?',[$key]);
+                    Kernel::require(($d['confirmed']??'')==='1' && $old && $key!=='pendiente','Confirma la eliminación del grado.');
+                    $this->rows('UPDATE grados_ministeriales SET activo=0,eliminado_el=UTC_TIMESTAMP() WHERE clave=?',[$key]);
                 } elseif ($action === 'grade_toggle') {
                     Kernel::require($old && !in_array($key,self::SYSTEM_GRADES,true),'El grado forma parte de las reglas del sistema.');
                     $this->rows('UPDATE grados_ministeriales SET activo=1-activo WHERE clave=?',[$key]);
@@ -173,10 +185,9 @@ final class PastoralDirectory
                 $this->k->audit((int)$u['id'],$action,'grade:'.$key);
                 return 0;
             }
-            $old = $id ? $this->church($u,$id) : null;
+            $old = $id ? $this->church($u,$id,false,true) : null;
             if ($action === 'church_trash') {
                 Kernel::require($old && ($d['confirmed']??'')==='1','Confirma el envío de la iglesia a la papelera.');
-                $old = $this->rows('SELECT * FROM iglesias WHERE id=? FOR UPDATE',[$id])[0];
                 (new TrashBin($this->k))->remember($u,'iglesia',$id,$old);
                 $this->rows('UPDATE iglesias SET activo=0 WHERE id=?',[$id]);
             } elseif ($action === 'church_observations') {
@@ -184,9 +195,7 @@ final class PastoralDirectory
                 $this->rows('UPDATE iglesias SET observaciones=? WHERE id=?',[mb_substr(trim((string)($d['observaciones']??'')),0,10000),$id]);
             } elseif ($action === 'church_legal') {
                 Kernel::require($old !== null,'Iglesia inexistente.',404);
-                $legal = json_decode($old['datos_juridicos']??'{}',true,flags:JSON_THROW_ON_ERROR) ?: [];
-                foreach (self::LEGAL as $field=>$label) $legal[$field] = mb_substr(trim((string)($d['legal_'.$field]??'')),0,2000);
-                $this->rows('UPDATE iglesias SET datos_juridicos=? WHERE id=?',[Kernel::json($legal),$id]);
+                $this->rows('UPDATE iglesias SET datos_juridicos=? WHERE id=?',[$this->legalFields($old,$d),$id]);
             } elseif ($action === 'church_toggle') {
                 $target = (string)($d['church_active']??'');
                 Kernel::require($id>0 && in_array($target,['0','1'],true) && ($d['confirmed']??'')==='1','Confirma el cambio de estado de la iglesia.');
@@ -194,12 +203,8 @@ final class PastoralDirectory
             } elseif ($action === 'church_remove_document') {
                 $this->rows('UPDATE documentos_iglesia SET activo=0 WHERE id=? AND iglesia_id=?',[(int)($d['document_id']??0),$id]);
             } elseif ($action === 'church_document') {
-                $label = Kernel::text($d,'document_name');
-                $file = $d['document_file'] ?? [];
-                Kernel::require(is_uploaded_file($file['tmp_name']??'') && (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])==='application/pdf','Selecciona un documento PDF.');
-                $path = Upload::store($file,false,'documentos/iglesias');
-                $this->k->onRollback(static fn() => unlink(Storage::path($path)));
-                $this->rows('INSERT INTO documentos_iglesia(iglesia_id,nombre,archivo) VALUES(?,?,?)',[$id,$label,$path]);
+                Kernel::require($old !== null,'Iglesia inexistente.',404);
+                $this->saveChurchDocument($id,$d);
             } else {
                 $district = (int)($d['church_district']??0) ?: null;
                 Kernel::require($district===null || $district>=1 && $district<= Districts::MAX,'Distrito inválido.');
@@ -215,9 +220,13 @@ final class PastoralDirectory
                 }
                 Kernel::require(($coords[0]===null)===($coords[1]===null),'Captura ambas coordenadas.');
                 $pastor = null;
-                if (trim((string)($d['pastor_com']??''))!=='') {
-                    $pastor = $this->k->one('SELECT m.id,p.district FROM members m JOIN persons p ON m.person_id=p.id WHERE m.com=? AND m.active=1',[$d['pastor_com']]);
-                    Kernel::require($pastor && ($u['district']===null || (int)$u['district']===(int)$pastor['district']),'COM inexistente o fuera de distrito.');
+                $com = trim((string)($d['pastor_com']??''));
+                if ($com!=='') {
+                    [$scope,$params] = Auth::scope($u,'p');
+                    $pastor = $this->k->one("SELECT m.id FROM members m JOIN persons p ON m.person_id=p.id WHERE m.com=?
+                        AND ((m.active=1 AND m.eliminado_definitivo_el IS NULL AND p.tipo_persona='miembro'".$scope.') OR m.id=?)',
+                        [$com,...$params,$old['pastor_id']??0]);
+                    Kernel::require($pastor !== null,'Selecciona un pastor activo de tu alcance o conserva el pastor asignado.');
                 }
                 $fields = ['numero_iglesia'=>$old['numero_iglesia'] ?? $this->nextChurchNumber($district),'nombre'=>Kernel::text($d,'nombre'),
                     'distrito'=>$district,'sector_id'=>$sector,'es_mision'=>(int)!empty($d['es_mision']),
@@ -226,16 +235,43 @@ final class PastoralDirectory
                 foreach (['direccion'=>400,'colonia'=>190,'localidad'=>190,'estado'=>120,'codigo_postal'=>20,'telefono'=>60] as $key=>$max) {
                     $fields[$key] = mb_substr(trim((string)($d[$key]??'')),0,$max) ?: null;
                 }
-                if (!$id) $fields['observaciones'] = mb_substr(trim((string)($d['observaciones']??'')),0,10000) ?: null;
+                if (array_key_exists('observaciones',$d)) $fields['observaciones'] = mb_substr(trim((string)$d['observaciones']),0,10000) ?: null;
+                $legal = $this->legalFields($old ?? [],$d);
+                if ($legal !== ($old['datos_juridicos']??null)) $fields['datos_juridicos'] = $legal;
                 $pairs = implode(',',array_map(static fn($key)=>"`$key`=?",array_keys($fields)));
                 if ($id) $this->rows("UPDATE iglesias SET $pairs WHERE id=?",[...array_values($fields),$id]);
                 else {
                     $this->rows("INSERT INTO iglesias SET $pairs",array_values($fields));
                     $id = $this->k->id();
                 }
+                if (isset($d['document_file']) || trim((string)($d['document_name']??''))!=='') {
+                    $this->saveChurchDocument($id,$d);
+                }
+                Kernel::require(is_array($d['remove_documents']??[]),'Selecciona documentos válidos.');
+                foreach ($d['remove_documents']??[] as $document) {
+                    $this->rows('UPDATE documentos_iglesia SET activo=0 WHERE id=? AND iglesia_id=?',[(int)$document,$id]);
+                }
             }
             $this->k->audit((int)$u['id'],$action,'church:'.$id);
             return $id;
         });
+    }
+    private function legalFields(array $church,array $data): ?string
+    {
+        $old = $church['datos_juridicos'] ?? null;
+        $legal = $old === null ? [] : json_decode($old,true,flags:JSON_THROW_ON_ERROR);
+        foreach (self::LEGAL as $field=>$_) {
+            if (array_key_exists('legal_'.$field,$data)) $legal[$field] = mb_substr(trim((string)$data['legal_'.$field]),0,2000);
+        }
+        return $legal ? Kernel::json($legal) : $old;
+    }
+    private function saveChurchDocument(int $id,array $data): void
+    {
+        $label = Kernel::text($data,'document_name');
+        $file = $data['document_file'] ?? [];
+        Kernel::require(is_uploaded_file($file['tmp_name']??'') && (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])==='application/pdf','Selecciona un documento PDF.');
+        $path = Upload::store($file,false,'documentos/iglesias');
+        $this->k->onRollback(static fn() => unlink(Storage::path($path)));
+        $this->rows('INSERT INTO documentos_iglesia(iglesia_id,nombre,archivo) VALUES(?,?,?)',[$id,$label,$path]);
     }
 }

@@ -67,6 +67,11 @@ try {
             echo Kernel::json((new Concilio\PastoralDirectory($k))->findChurches($user,(string)($_GET['q']??'')));
             exit;
         }
+        if ($api === 'pastor_search') {
+            Kernel::require(!$user['must_reset'],'Cambia tu contraseña antes de continuar.',403);
+            echo Kernel::json((new Concilio\PastoralDirectory($k))->findPastors($user,(string)($_GET['q']??'')));
+            exit;
+        }
         if ($api === 'member_card') {
             echo Kernel::json((new Concilio\Revisions($k))->memberCard($user, (int)($_GET['id'] ?? 0)));
             exit;
@@ -349,6 +354,7 @@ try {
             if (!empty($data['id'])) $_GET['edit'] = $data['id'];
             else $_GET['new'] = 1;
         }
+        if (($data['action']??'')==='church_save' && empty($data['id'])) $_GET['add'] = 1;
         try {
             (new View($controller, $user))->render((string)$data['return_page']);
         } catch (Throwable $secondary) {
