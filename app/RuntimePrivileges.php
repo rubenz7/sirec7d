@@ -37,6 +37,7 @@ final class RuntimePrivileges
                 'archive_approvals' => 'SELECT,INSERT,UPDATE(approved_by,approved_at)',
                 'schema_migrations' => 'SELECT',
                 'importaciones_directorio' => 'SELECT',
+                'migracion_sicoip' => 'SELECT',
                 'conflictos_migracion_directorio' => 'SELECT,UPDATE(resuelto_el)',
                 default => 'SELECT,INSERT,UPDATE,DELETE'
             };

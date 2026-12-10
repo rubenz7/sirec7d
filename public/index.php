@@ -174,6 +174,15 @@ try {
         echo $bytes;
         exit;
     }
+    if ($page === 'member_credential') {
+        Kernel::require($user !== null, 'Inicia sesión.',401);
+        $id = (int)($_GET['id']??0);
+        $bytes = Concilio\MemberCredential::issue($k,$user,$id);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="credencial-miembro-'.$id.'.pdf"');
+        echo $bytes;
+        exit;
+    }
     if (in_array($page, ['report_pdf','report_csv'], true)) {
         Kernel::require($user !== null, 'Inicia sesión.', 401);
         $report = (new Concilio\Reports($k))->data($user, (int)($_GET['edition'] ?? 0), $_GET);

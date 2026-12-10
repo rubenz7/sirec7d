@@ -18,6 +18,7 @@ trait ProfileViews
         if (!$profile) {
             echo '<p class="notice">Se muestran los datos básicos guardados. Este miembro aún no tiene ficha ampliada capturada.</p>';
         }
+        echo '<p class="row-actions"><a class="button secondary" target="_blank" rel="noopener" href="'.self::e($this->url('member_credential',['id'=>$id])).'">'.Icons::html('print').' Imprimir credencial PDF</a></p>';
         $this->memberFields($r,$profile,false);
         echo '<section class="card profile-section"><h2>'.Icons::html('folder-open').' Documentos</h2>';
         $documents = $this->k->all('SELECT * FROM documentos_miembro WHERE miembro_id=? AND fecha_eliminacion IS NULL ORDER BY id', [$id]);

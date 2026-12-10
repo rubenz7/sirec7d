@@ -9,7 +9,7 @@ final class Storage
     public const CATEGORIES = ['fotografias','documentos/solicitudes','documentos/recomendaciones','documentos/adicionales','documentos/miembros','documentos/minutas','documentos/iglesias','correos/adjuntos','comprobantes','identidad/logos','identidad/acreditaciones','fondos','otros','archivo','qr'];
     public static function directory(string $category = 'otros'): string
     {
-        Kernel::require(in_array($category, self::CATEGORIES, true), 'Categoría de archivo inválida.');
+        Kernel::require($category === 'firmas/miembros' || in_array($category, self::CATEGORIES, true), 'Categoría de archivo inválida.');
         $path = dirname(__DIR__).'/storage/uploads/'.$category;
         if (!is_dir($path)) {
             mkdir($path, 0700, true);
