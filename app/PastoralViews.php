@@ -8,12 +8,13 @@ trait PastoralViews
     {
         Kernel::require($this->u && $this->u['role']==='superadmin','Sólo superadministración.',403);
         $service = new PastoralDirectory($this->k);
-        $types = array_column($service->rows("SELECT DISTINCT tipo FROM conflictos_migracion_directorio WHERE tipo NOT IN ('valores_anteriores','ficha_anterior') ORDER BY tipo"),'tipo');
+        $pending = " WHERE resuelto_el IS NULL AND tipo NOT IN ('valores_anteriores','ficha_anterior')";
+        $types = array_column($service->rows('SELECT DISTINCT tipo FROM conflictos_migracion_directorio'.$pending.' ORDER BY tipo'),'tipo');
         $labels = [];
         foreach ($types as $type) $labels[$type] = ucfirst(str_replace('_',' ',$type));
         $type = (string)($_GET['tipo']??'');
         $params = $type==='' ? [] : [$type];
-        $where = " WHERE tipo NOT IN ('valores_anteriores','ficha_anterior')".($type===''?'':' AND tipo=?');
+        $where = $pending.($type===''?'':' AND tipo=?');
         $total = (int)$service->rows('SELECT COUNT(*) total FROM conflictos_migracion_directorio'.$where,$params)[0]['total'];
         $pages = max(1,(int)ceil($total/50));
         $page = min($pages,max(1,(int)($_GET['p']??1)));

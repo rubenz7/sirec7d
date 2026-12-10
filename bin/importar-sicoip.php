@@ -6,7 +6,7 @@ use Concilio\{AccessIdentity, Districts, Kernel, LegacyEncoding, MemberCredentia
 
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/vendor/autoload.php';
-$options = getopt('', ['base:', 'origen:', 'aplicar']);
+$options = getopt('', ['base:', 'origen:', 'aplicar', 'revisar-nombres']);
 $database = $options['base'] ?? '';
 $origin = realpath($options['origen'] ?? dirname(__DIR__,2).'/sicoip');
 if (!preg_match('/^concilioid7(?:_test_[0-9]+)?$/D',$database) || !$origin || !is_dir($origin.'/fotos')) {
@@ -55,11 +55,74 @@ function sicoipMedia(Kernel $k,string $directory,?string $reference,int $member,
     return $name;
 }
 
+function revisarNombresSicoip(Kernel $k,array $rows,string $origin,bool $apply,?string $sandbox): array
+{
+    $source = array_column($rows,null,'idmb');
+    $keys = array_count_values(array_filter(array_map(static fn($row)=>AccessIdentity::key($row['keymb']),$rows)));
+    $pending = $k->db->query("SELECT i.id_origen,i.huella_origen,c.id AS incidencia,c.tipo
+        FROM migracion_sicoip i JOIN conflictos_migracion_directorio c
+          ON CAST(c.clave_origen AS BINARY)=CAST(i.id_origen AS BINARY)
+        WHERE i.estado='revision' AND c.origen='SICOIP'
+          AND c.tipo IN ('sicoip_nombre_distinto','sicoip_archivos_no_disponibles') AND c.resuelto_el IS NULL
+        ORDER BY i.id_origen".($apply?' FOR UPDATE':''))->fetchAll();
+    $report = ['revisados'=>count($pending),'vinculados'=>0,'pendientes'=>0,'fotos'=>0,'firmas'=>0,'archivos_ausentes'=>0,'reclasificados'=>0,'motivos'=>[]];
+    foreach ($pending as $item) {
+        $row = $source[$item['id_origen']]??null;
+        $com = AccessIdentity::key($row['keymb']??null);
+        $name = sicoipIdentity($row['namemb']??null,null);
+        $surname = sicoipIdentity(null,$row['lastmb']??null);
+        $member = $com === '' ? null : $k->one("SELECT m.id,m.person_id,m.com,p.first_name,p.last_name
+            FROM members m JOIN persons p ON p.id=m.person_id WHERE m.com=? AND m.active=1
+              AND m.eliminado_definitivo_el IS NULL AND p.tipo_persona='miembro'
+              AND NOT EXISTS (SELECT 1 FROM migracion_sicoip i WHERE i.miembro_id=m.id)".($apply?' FOR UPDATE':''),[$com]);
+        $reason = match(true) {
+            !$row || !hash_equals($item['huella_origen'],hash('sha256',Kernel::json($row))) => 'origen_cambio',
+            ($keys[$com]??0)!==1 || !$member || AccessIdentity::key($member['com'])!==$com => 'identidad_no_univoca',
+            $name==='' || $surname==='' || $name!==sicoipIdentity($member['first_name'],null)
+                || $surname!==sicoipIdentity(null,$member['last_name']) => 'nombre_distinto',
+            default => null,
+        };
+        if (!$reason) {
+            $id = (int)$member['id'];
+            $photoRef = trim((string)$row['fotomb']);
+            $signatureRef = trim((string)$row['firmamb']);
+            $photo = sicoipMedia($k,$origin.'/fotos',$photoRef,$id,'fotografias',$apply,$sandbox);
+            $signature = sicoipMedia($k,$origin.'/fotos/firmas',$signatureRef,$id,'firmas/miembros',$apply,$sandbox);
+            $report['archivos_ausentes'] += (int)($photoRef!=='' && !$photo)+(int)($signatureRef!=='' && !$signature);
+            if (!$photo && !$signature) {
+                $reason = 'sin_archivos_validos';
+            } else {
+                $report['vinculados']++;
+                $report['fotos'] += (int)($photo!==null);
+                $report['firmas'] += (int)($signature!==null);
+                if ($apply) {
+                    if ($photo) $k->run('UPDATE persons SET photo=? WHERE id=?',[$photo,$member['person_id']]);
+                    if ($signature) $k->run('UPDATE members SET firma_credencial=? WHERE id=?',[$signature,$id]);
+                    $k->run("UPDATE migracion_sicoip SET estado='vinculado',miembro_id=? WHERE id_origen=?",[$id,$item['id_origen']]);
+                    $k->run('UPDATE conflictos_migracion_directorio SET resuelto_el=UTC_TIMESTAMP() WHERE id=?',[$item['incidencia']]);
+                }
+            }
+        }
+        if ($reason) {
+            $report['pendientes']++;
+            $report['motivos'][$reason] = ($report['motivos'][$reason]??0)+1;
+            $type = $reason==='sin_archivos_validos' ? 'sicoip_archivos_no_disponibles' : 'sicoip_nombre_distinto';
+            if ($type!==$item['tipo']) {
+                $report['reclasificados']++;
+                if ($apply) $k->run('UPDATE conflictos_migracion_directorio SET tipo=? WHERE id=?',[$type,$item['incidencia']]);
+            }
+        }
+    }
+    if ($apply && ($report['vinculados'] || $report['reclasificados'])) $k->audit(null,'directory.sicoip_relink','directory',$report);
+    return $report;
+}
+
 $apply = isset($options['aplicar']);
+$review = isset($options['revisar-nombres']);
 $sandbox = $database === 'concilioid7' ? null : dirname(__DIR__).'/storage/sicoip-tests/'.$database;
 $templateFolder = $sandbox ? $sandbox.'/plantillas' : MemberCredential::backgroundDirectory();
 $templates = [];
-foreach (MemberCredential::TEMPLATES as $design) {
+foreach ($review ? [] : MemberCredential::TEMPLATES as $design) {
     foreach (['Frente','Atras'] as $side) {
         $name = $side.'_'.$design.'.jpg';
         $path = $origin.'/admin/fpdf/images/'.$name;
@@ -69,7 +132,8 @@ foreach (MemberCredential::TEMPLATES as $design) {
 }
 Kernel::require((bool)$k->db->query("SELECT GET_LOCK('sirec_importar_sicoip',0)")->fetchColumn(),'Ya hay una importación de SICOIP en curso.');
 try {
-    $report = $k->tx(function () use ($k,$rows,$origin,$apply,$sandbox,$templates,$templateFolder) {
+    $report = $k->tx(function () use ($k,$rows,$origin,$apply,$sandbox,$templates,$templateFolder,$review) {
+        if ($review) return revisarNombresSicoip($k,$rows,$origin,$apply,$sandbox);
         if ($apply && !is_dir($templateFolder)) mkdir($templateFolder,0700,true);
         foreach ($apply ? $templates : [] as $name=>$source) {
             $target = $templateFolder.'/'.$name;

@@ -13,4 +13,6 @@ La importación usa COM y coteja el nombre antes de vincular imágenes. Los caso
 
 Si una importación anterior dejó acentos o eñes dañados, ejecuta `php bin/reparar-codificacion-directorio.php --base=concilioid7` para ver cuántos registros se corregirían. Respalda la base antes de añadir `--aplicar`. El comando corrige el directorio y los nombres visibles en la revisión de SICOIP. Los datos originales de la importación sirven como respaldo para el cotejo.
 
+Tras corregir los caracteres, ejecuta `php bin/importar-sicoip.php --base=concilioid7 --revisar-nombres` para reevaluar los casos pendientes por nombre. Con `--aplicar` se enlazan las fotos y firmas disponibles cuando la COM es única y coinciden nombres y apellidos. Los casos sin archivos válidos se muestran bajo `sicoip_archivos_no_disponibles`. Las discrepancias de identidad siguen pendientes y las incidencias resueltas quedan en el historial.
+
 Las plantillas institucionales se instalan en `storage/credenciales/plantillas`, las fotos en `storage/uploads/fotografias` y las firmas en `storage/uploads/firmas/miembros`. Para mover la instalación, transfiere los recursos y la base por un canal privado y conserva la protección del directorio `storage`.
