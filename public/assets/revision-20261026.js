@@ -794,11 +794,17 @@ if (churchNumber) {
   }
 }
 
-document.querySelectorAll("[data-confirm-grade]").forEach((button) =>
-  button.addEventListener("click", (event) => {
-    if (!confirm("¿Eliminar este grado del catálogo? Sus referencias se conservarán en el historial.")) event.preventDefault();
-  }),
-);
+const gradeDialog = document.querySelector("[data-grade-confirm]");
+if (gradeDialog) {
+  document.querySelectorAll("[data-confirm-grade]").forEach((button) =>
+    button.addEventListener("click", () => {
+      gradeDialog.querySelector("[name=grade_key]").value = button.dataset.confirmGrade;
+      gradeDialog.querySelector("[data-grade-confirm-message]").textContent =
+        "¿Eliminar «" + button.dataset.gradeName + "» del catálogo? Sus referencias se conservarán en el historial.";
+      gradeDialog.showModal();
+    }),
+  );
+}
 
 document.querySelectorAll("[data-pastor-picker]").forEach((picker) => {
   const field = picker.querySelector("[name=pastor_com]");

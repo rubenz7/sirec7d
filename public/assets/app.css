@@ -1091,7 +1091,8 @@ button:hover,
 .church-document-row label { flex-direction: row; align-items: center; }
 .pastor-picker p:empty { display: none; }
 .pastor-results { display: grid; justify-items: start; gap: .35rem; }
-[data-church-confirm] button.danger, [data-church-confirm] button.danger:hover {
+:is([data-church-confirm], [data-grade-confirm]) button.danger,
+:is([data-church-confirm], [data-grade-confirm]) button.danger:hover {
   background: #bf2b40; color: #fff; border-color: #bf2b40;
 }
 @media (max-width: 520px) {

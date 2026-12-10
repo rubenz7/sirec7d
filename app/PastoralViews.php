@@ -255,11 +255,13 @@ trait PastoralViews
                 $this->form('grade_toggle','grades',['grade_key'=>$grade['clave']]);
                 echo '<button class="secondary action-button">'.($grade['activo']?'Archivar':'Reactivar').'</button></form>';
             }
-            $this->form('grade_delete','grades',['grade_key'=>$grade['clave'],'confirmed'=>'1']);
-            echo '<button class="secondary action-button" data-confirm-grade><span class="red">'.Icons::html('trash-can').'</span> Eliminar</button></form>';
+            echo '<button type="button" class="secondary action-button" data-confirm-grade="'.self::e($grade['clave']).'" data-grade-name="'.self::e($grade['nombre']).'"><span class="red">'.Icons::html('trash-can').'</span> Eliminar</button>';
             echo '</div></td></tr>';
         }
-        echo '</tbody></table></div></section>';
+        echo '</tbody></table></div></section><dialog class="operation-dialog" data-grade-confirm aria-labelledby="grade-confirm-title">';
+        echo '<header><h2 id="grade-confirm-title">Eliminar grado ministerial</h2></header><p data-grade-confirm-message></p>';
+        $this->form('grade_delete','grades',['grade_key'=>'','confirmed'=>'1']);
+        echo '<div class="form-actions"><button type="button" class="secondary" data-close-dialog autofocus>Cancelar</button><button type="submit" class="danger">'.Icons::html('trash-can').' Eliminar grado</button></div></form></dialog>';
         $this->end();
     }
 }
