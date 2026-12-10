@@ -13,16 +13,23 @@ trait PastoralViews
         $filter = ' WHERE '.PastoralDirectory::IMPORT_ISSUES.($history ? ' AND resuelto_el IS NOT NULL' : ' AND resuelto_el IS NULL');
         $types = array_column($service->rows('SELECT DISTINCT tipo FROM conflictos_migracion_directorio'.$filter.' ORDER BY tipo'),'tipo');
         $labels = [];
-        foreach ($types as $type) $labels[$type] = ucfirst(str_replace('_',' ',$type));
+        $knownLabels = [
+            'sicoip_com_duplicada'=>'SICOIP · COM duplicada',
+            'sicoip_duplicado_descartado'=>'SICOIP · Duplicado descartado por idmb',
+        ];
+        foreach ($types as $type) $labels[$type] = $knownLabels[$type]??ucfirst(str_replace('_',' ',$type));
         $type = (string)($_GET['tipo']??'');
         $params = $type==='' ? [] : [$type];
         $where = $filter.($type===''?'':' AND tipo=?');
-        $total = (int)$service->rows('SELECT COUNT(*) total FROM conflictos_migracion_directorio'.$where,$params)[0]['total'];
+        $counts = $this->k->db->query('SELECT resuelto_el IS NOT NULL,COUNT(*) FROM conflictos_migracion_directorio WHERE '
+            .PastoralDirectory::IMPORT_ISSUES.' GROUP BY 1')->fetchAll(\PDO::FETCH_KEY_PAIR);
+        $total = $type==='' ? (int)($counts[(int)$history]??0)
+            : (int)$service->rows('SELECT COUNT(*) total FROM conflictos_migracion_directorio'.$where,$params)[0]['total'];
         $pages = max(1,(int)ceil($total/50));
         $page = min($pages,max(1,(int)($_GET['p']??1)));
         $this->start('Revisión de importación');
-        echo '<section class="card"><nav class="row-actions" aria-label="Estado de las incidencias">';
-        foreach (['pendientes'=>'Pendientes','resueltas'=>'Historial de resueltas'] as $view=>$label) {
+        echo '<section class="card"><h2>Incidencias ('.number_format(array_sum($counts),0,'.',',').')</h2><nav class="row-actions" aria-label="Estado de las incidencias">';
+        foreach (['pendientes'=>'Pendientes ('.(int)($counts[0]??0).')','resueltas'=>'Historial de resueltas ('.(int)($counts[1]??0).')'] as $view=>$label) {
             $active = $state === $view;
             echo '<a class="button action-button'.($active?'':' secondary').'"'.($active?' aria-current="page"':'')
                 .' href="'.self::e($this->url('directory_review',['estado'=>$view])).'">'.self::e($label).'</a>';
@@ -42,7 +49,7 @@ trait PastoralViews
                 '<details><summary>Ver datos de origen</summary><pre class="directory-source">'.self::e($r['detalle']).'</pre></details>',$lastCell];
         }
         $this->table(['Origen','Referencia','Incidencia','Datos',$history?'Fecha de resolución':'Acciones'],$rows,false);
-        echo '<p class="list-summary">Total de incidencias: '.$total.'</p>';
+        echo '<p class="list-summary">Incidencias de esta vista: '.$total.'</p>';
         $this->pastoralPages('directory_review',$page,$pages,['tipo'=>$type,'estado'=>$state]);
         echo '</section>';
         if (!$history) {

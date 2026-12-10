@@ -6,7 +6,7 @@ use Concilio\{AccessIdentity, Districts, Kernel, LegacyEncoding, MemberCredentia
 
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/vendor/autoload.php';
-$options = getopt('', ['base:', 'origen:', 'aplicar', 'revisar-nombres']);
+$options = getopt('', ['base:', 'origen:', 'aplicar', 'revisar-nombres', 'resolver-duplicados']);
 $database = $options['base'] ?? '';
 $origin = realpath($options['origen'] ?? dirname(__DIR__,2).'/sicoip');
 if (!preg_match('/^concilioid7(?:_test_[0-9]+)?$/D',$database) || !$origin || !is_dir($origin.'/fotos')) {
@@ -55,20 +55,41 @@ function sicoipMedia(Kernel $k,string $directory,?string $reference,int $member,
     return $name;
 }
 
-function revisarNombresSicoip(Kernel $k,array $rows,string $origin,bool $apply,?string $sandbox): array
+function sicoipPreferredIds(array $rows): array
+{
+    $preferred = [];
+    foreach ($rows as $row) {
+        $com = AccessIdentity::key($row['keymb']);
+        if ($com !== '') $preferred[$com] = max($preferred[$com]??0,(int)$row['idmb']);
+    }
+    return $preferred;
+}
+
+function revisarNombresSicoip(Kernel $k,array $rows,string $origin,bool $apply,?string $sandbox,bool $duplicates): array
 {
     $source = array_column($rows,null,'idmb');
-    $keys = array_count_values(array_filter(array_map(static fn($row)=>AccessIdentity::key($row['keymb']),$rows)));
+    $preferred = sicoipPreferredIds($rows);
+    $types = $duplicates ? "'sicoip_com_duplicada'" : "'sicoip_nombre_distinto','sicoip_archivos_no_disponibles'";
     $pending = $k->db->query("SELECT i.id_origen,i.huella_origen,c.id AS incidencia,c.tipo
         FROM migracion_sicoip i JOIN conflictos_migracion_directorio c
           ON CAST(c.clave_origen AS BINARY)=CAST(i.id_origen AS BINARY)
         WHERE i.estado='revision' AND c.origen='SICOIP'
-          AND c.tipo IN ('sicoip_nombre_distinto','sicoip_archivos_no_disponibles') AND c.resuelto_el IS NULL
+          AND c.tipo IN ($types) AND c.resuelto_el IS NULL
         ORDER BY i.id_origen".($apply?' FOR UPDATE':''))->fetchAll();
-    $report = ['revisados'=>count($pending),'vinculados'=>0,'pendientes'=>0,'fotos'=>0,'firmas'=>0,'archivos_ausentes'=>0,'reclasificados'=>0,'motivos'=>[]];
+    $report = ['revisados'=>count($pending),'vinculados'=>0,'duplicados_descartados'=>0,'pendientes'=>0,'fotos'=>0,'firmas'=>0,'archivos_ausentes'=>0,'reclasificados'=>0,'motivos'=>[]];
     foreach ($pending as $item) {
         $row = $source[$item['id_origen']]??null;
         $com = AccessIdentity::key($row['keymb']??null);
+        $unchanged = $row && hash_equals($item['huella_origen'],hash('sha256',Kernel::json($row)));
+        if ($duplicates && $unchanged && $com!=='' && $preferred[$com]>(int)$item['id_origen']) {
+            if ($apply) {
+                $k->run("UPDATE conflictos_migracion_directorio
+                    SET tipo='sicoip_duplicado_descartado',detalle=JSON_SET(detalle,'$.idmb_conservado',?),resuelto_el=UTC_TIMESTAMP()
+                    WHERE id=?",[$preferred[$com],$item['incidencia']]);
+            }
+            $report['duplicados_descartados']++;
+            continue;
+        }
         $name = sicoipIdentity($row['namemb']??null,null);
         $surname = sicoipIdentity(null,$row['lastmb']??null);
         $member = $com === '' ? null : $k->one("SELECT m.id,m.person_id,m.com,p.first_name,p.last_name
@@ -76,8 +97,8 @@ function revisarNombresSicoip(Kernel $k,array $rows,string $origin,bool $apply,?
               AND m.eliminado_definitivo_el IS NULL AND p.tipo_persona='miembro'
               AND NOT EXISTS (SELECT 1 FROM migracion_sicoip i WHERE i.miembro_id=m.id)".($apply?' FOR UPDATE':''),[$com]);
         $reason = match(true) {
-            !$row || !hash_equals($item['huella_origen'],hash('sha256',Kernel::json($row))) => 'origen_cambio',
-            ($keys[$com]??0)!==1 || !$member || AccessIdentity::key($member['com'])!==$com => 'identidad_no_univoca',
+            !$unchanged => 'origen_cambio',
+            ($preferred[$com]??0)!==(int)$item['id_origen'] || !$member || AccessIdentity::key($member['com'])!==$com => 'identidad_no_univoca',
             $name==='' || $surname==='' || $name!==sicoipIdentity($member['first_name'],null)
                 || $surname!==sicoipIdentity(null,$member['last_name']) => 'nombre_distinto',
             default => null,
@@ -106,19 +127,26 @@ function revisarNombresSicoip(Kernel $k,array $rows,string $origin,bool $apply,?
         if ($reason) {
             $report['pendientes']++;
             $report['motivos'][$reason] = ($report['motivos'][$reason]??0)+1;
-            $type = $reason==='sin_archivos_validos' ? 'sicoip_archivos_no_disponibles' : 'sicoip_nombre_distinto';
+            $type = match ($reason) {
+                'sin_archivos_validos' => 'sicoip_archivos_no_disponibles',
+                'nombre_distinto' => 'sicoip_nombre_distinto',
+                default => $item['tipo'],
+            };
             if ($type!==$item['tipo']) {
                 $report['reclasificados']++;
                 if ($apply) $k->run('UPDATE conflictos_migracion_directorio SET tipo=? WHERE id=?',[$type,$item['incidencia']]);
             }
         }
     }
-    if ($apply && ($report['vinculados'] || $report['reclasificados'])) $k->audit(null,'directory.sicoip_relink','directory',$report);
+    if ($apply && ($report['vinculados'] || $report['reclasificados'] || $report['duplicados_descartados'])) {
+        $k->audit(null,$duplicates?'directory.sicoip_deduplicate':'directory.sicoip_relink','directory',$report);
+    }
     return $report;
 }
 
 $apply = isset($options['aplicar']);
-$review = isset($options['revisar-nombres']);
+$duplicates = isset($options['resolver-duplicados']);
+$review = $duplicates || isset($options['revisar-nombres']);
 $sandbox = $database === 'concilioid7' ? null : dirname(__DIR__).'/storage/sicoip-tests/'.$database;
 $templateFolder = $sandbox ? $sandbox.'/plantillas' : MemberCredential::backgroundDirectory();
 $templates = [];
@@ -132,8 +160,8 @@ foreach ($review ? [] : MemberCredential::TEMPLATES as $design) {
 }
 Kernel::require((bool)$k->db->query("SELECT GET_LOCK('sirec_importar_sicoip',0)")->fetchColumn(),'Ya hay una importación de SICOIP en curso.');
 try {
-    $report = $k->tx(function () use ($k,$rows,$origin,$apply,$sandbox,$templates,$templateFolder,$review) {
-        if ($review) return revisarNombresSicoip($k,$rows,$origin,$apply,$sandbox);
+    $report = $k->tx(function () use ($k,$rows,$origin,$apply,$sandbox,$templates,$templateFolder,$review,$duplicates) {
+        if ($review) return revisarNombresSicoip($k,$rows,$origin,$apply,$sandbox,$duplicates);
         if ($apply && !is_dir($templateFolder)) mkdir($templateFolder,0700,true);
         foreach ($apply ? $templates : [] as $name=>$source) {
             $target = $templateFolder.'/'.$name;
@@ -144,18 +172,15 @@ try {
             $k->onRollback(static function () use ($target) { if (is_file($target)) unlink($target); });
             Kernel::require(copy($source,$target) && hash_file('sha256',$target)===hash_file('sha256',$source),'No se pudo verificar la plantilla '.$name.'.');
         }
-        $members = $names = $sourceKeys = [];
+        $members = $names = [];
         foreach ($k->db->query('SELECT m.*,p.nombres,p.apellidos,p.fotografia,p.distrito,p.tipo_persona FROM miembros m JOIN personas p ON p.id=m.persona_id') as $member) {
             $members[AccessIdentity::key($member['com'])] = $member;
             $names[sicoipIdentity($member['nombres'],$member['apellidos'])] = true;
         }
-        foreach ($rows as $row) {
-            $com = AccessIdentity::key($row['keymb']);
-            if ($com!=='') $sourceKeys[$com] = ($sourceKeys[$com]??0)+1;
-        }
+        $preferred = sicoipPreferredIds($rows);
         $seen = $k->db->query('SELECT id_origen,huella_origen FROM migracion_sicoip')->fetchAll(PDO::FETCH_KEY_PAIR);
         $report = ['origen'=>count($rows),'vinculados'=>0,'altas'=>0,'revision'=>0,'ya_procesados'=>0,'fotos'=>0,'fotos_sustituidas'=>0,'firmas'=>0,'archivos_ausentes'=>0,
-            'motivos'=>[]];
+            'duplicados_descartados'=>0,'motivos'=>[]];
         $grades = ['Ministro'=>'ministro','Diacono'=>'diacono','Obrero'=>'obrero','Ninguno'=>'ninguno'];
         foreach ($rows as $row) {
             $sourceId = (int)$row['idmb'];
@@ -167,13 +192,23 @@ try {
                 continue;
             }
             $com = AccessIdentity::key($row['keymb']);
+            if ($com!=='' && $preferred[$com]>$sourceId) {
+                $report['duplicados_descartados']++;
+                if ($apply) {
+                    $k->run("INSERT INTO conflictos_migracion_directorio(origen,clave_origen,tipo,detalle,resuelto_el)
+                        VALUES('SICOIP',?,'sicoip_duplicado_descartado',?,UTC_TIMESTAMP())",
+                        [(string)$sourceId,Kernel::json(['com'=>$com,'idmb_conservado'=>$preferred[$com]])]);
+                    $k->run("INSERT INTO migracion_sicoip(id_origen,estado,datos_origen,huella_origen) VALUES(?,'revision',?,?)",
+                        [$sourceId,$payload,$hash]);
+                }
+                continue;
+            }
             $name = sicoipIdentity($row['namemb'],$row['lastmb']);
             $member = $members[$com]??null;
             $district = Districts::LEGACY_MAP[(int)$row['distrito']]??null;
             $grade = $grades[$row['rangomb']]??null;
             $issue = match(true) {
                 $com==='' => 'sicoip_sin_com',
-                $sourceKeys[$com]>1 => 'sicoip_com_duplicada',
                 $name==='' || !preg_match('/^[A-Z0-9-]{5,60}$/D',$com) => 'sicoip_identidad_incompleta',
                 $member && $name!==sicoipIdentity($member['nombres'],$member['apellidos']) => 'sicoip_nombre_distinto',
                 $member && ($member['eliminado_definitivo_el'] || !$member['activo'] || $member['tipo_persona']!=='miembro') => 'sicoip_miembro_inactivo',
