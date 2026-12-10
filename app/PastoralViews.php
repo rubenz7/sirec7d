@@ -8,29 +8,53 @@ trait PastoralViews
     {
         Kernel::require($this->u && $this->u['role']==='superadmin','Sólo superadministración.',403);
         $service = new PastoralDirectory($this->k);
-        $pending = " WHERE resuelto_el IS NULL AND tipo NOT IN ('valores_anteriores','ficha_anterior')";
-        $types = array_column($service->rows('SELECT DISTINCT tipo FROM conflictos_migracion_directorio'.$pending.' ORDER BY tipo'),'tipo');
+        $history = ($_GET['estado']??'') === 'resueltas';
+        $state = $history ? 'resueltas' : 'pendientes';
+        $filter = ' WHERE '.PastoralDirectory::IMPORT_ISSUES.($history ? ' AND resuelto_el IS NOT NULL' : ' AND resuelto_el IS NULL');
+        $types = array_column($service->rows('SELECT DISTINCT tipo FROM conflictos_migracion_directorio'.$filter.' ORDER BY tipo'),'tipo');
         $labels = [];
         foreach ($types as $type) $labels[$type] = ucfirst(str_replace('_',' ',$type));
         $type = (string)($_GET['tipo']??'');
         $params = $type==='' ? [] : [$type];
-        $where = $pending.($type===''?'':' AND tipo=?');
+        $where = $filter.($type===''?'':' AND tipo=?');
         $total = (int)$service->rows('SELECT COUNT(*) total FROM conflictos_migracion_directorio'.$where,$params)[0]['total'];
         $pages = max(1,(int)ceil($total/50));
         $page = min($pages,max(1,(int)($_GET['p']??1)));
         $this->start('Revisión de importación');
-        echo '<section class="card"><form method="get" class="form-grid"><input type="hidden" name="page" value="directory_review">';
+        echo '<section class="card"><nav class="row-actions" aria-label="Estado de las incidencias">';
+        foreach (['pendientes'=>'Pendientes','resueltas'=>'Historial de resueltas'] as $view=>$label) {
+            $active = $state === $view;
+            echo '<a class="button action-button'.($active?'':' secondary').'"'.($active?' aria-current="page"':'')
+                .' href="'.self::e($this->url('directory_review',['estado'=>$view])).'">'.self::e($label).'</a>';
+        }
+        echo '</nav><form method="get" class="form-grid"><input type="hidden" name="page" value="directory_review"><input type="hidden" name="estado" value="'.$state.'">';
         $this->select('tipo','Tipo de incidencia',[''=>'Todas']+$labels,$type);
         echo '<div class="filter-action"><button class="action-button new-conciliar">'.Icons::html('filter').' Filtrar</button></div></form>';
         $rows = [];
-        foreach($service->rows('SELECT origen,clave_origen,tipo,detalle FROM conflictos_migracion_directorio'.$where.' ORDER BY id LIMIT 50 OFFSET '.(50*($page-1)),$params) as $r) {
+        $order = $history ? 'resuelto_el DESC,id DESC' : 'id';
+        $issues = $service->rows('SELECT id,origen,clave_origen,tipo,detalle,resuelto_el FROM conflictos_migracion_directorio'.$where.' ORDER BY '.$order.' LIMIT 50 OFFSET '.(50*($page-1)),$params);
+        foreach ($issues as $r) {
+            $dialogId = 'resolve-import-issue-'.(int)$r['id'];
+            $lastCell = $history
+                ? (new \DateTimeImmutable($r['resuelto_el'],new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('d-m-Y H:i')
+                : '<button type="button" class="secondary action-button" data-open-dialog="'.$dialogId.'">Marcar como resuelta</button>';
             $rows[] = [self::e($r['origen']),self::e($r['clave_origen']),self::e($labels[$r['tipo']]??$r['tipo']),
-                '<details><summary>Ver datos de origen</summary><pre class="directory-source">'.self::e($r['detalle']).'</pre></details>'];
+                '<details><summary>Ver datos de origen</summary><pre class="directory-source">'.self::e($r['detalle']).'</pre></details>',$lastCell];
         }
-        $this->table(['Origen','Referencia','Incidencia','Datos'],$rows,false);
+        $this->table(['Origen','Referencia','Incidencia','Datos',$history?'Fecha de resolución':'Acciones'],$rows,false);
         echo '<p class="list-summary">Total de incidencias: '.$total.'</p>';
-        $this->pastoralPages('directory_review',$page,$pages,['tipo'=>$type]);
+        $this->pastoralPages('directory_review',$page,$pages,['tipo'=>$type,'estado'=>$state]);
         echo '</section>';
+        if (!$history) {
+            foreach ($issues as $issue) {
+                $id = (int)$issue['id'];
+                $dialogId = 'resolve-import-issue-'.$id;
+                echo '<dialog id="'.$dialogId.'" class="operation-dialog" aria-labelledby="'.$dialogId.'-title"><header><h2 id="'.$dialogId.'-title">Marcar incidencia como resuelta</h2></header>';
+                echo '<p>Confirma que terminaste de revisar la incidencia de <strong>'.self::e($issue['origen'].' · '.$issue['clave_origen']).'</strong>. Pasará al historial con sus datos de origen.</p>';
+                $this->form('directory_review_resolve','directory_review',['id'=>$id,'tipo'=>$type,'p'=>$page]);
+                echo '<div class="form-actions"><button type="button" class="secondary" data-close-dialog autofocus>Cancelar</button><button type="submit">Confirmar resolución</button></div></form></dialog>';
+            }
+        }
         $this->end();
     }
     private function pastoralDateLabels(): array

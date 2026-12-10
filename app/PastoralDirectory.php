@@ -5,6 +5,7 @@ namespace Concilio;
 final class PastoralDirectory
 {
     public const SYSTEM_GRADES = ['ministro','diacono','obrero','misionero','pendiente','ninguno'];
+    public const IMPORT_ISSUES = "tipo NOT IN ('valores_anteriores','ficha_anterior')";
     public const LEGAL = [
         'Nacionalizacion'=>'Nacionalización','Prop_Asociacion_Religiosa'=>'Propiedad de la asociación religiosa',
         'Propiedad_Privada'=>'Propiedad privada','Otro'=>'Otro régimen','Especificar'=>'Especificación',
@@ -18,6 +19,18 @@ final class PastoralDirectory
         $s = $this->k->db->prepare($sql);
         $s->execute($params);
         return $s->fetchAll();
+    }
+    public function resolveImportIssue(array $u,int $id): bool
+    {
+        Kernel::require($u['role']==='superadmin','Sólo superadministración.',403);
+        return $this->k->tx(function () use ($u,$id): bool {
+            $issue = $this->k->one('SELECT resuelto_el FROM conflictos_migracion_directorio WHERE id=? AND '.self::IMPORT_ISSUES.' FOR UPDATE',[$id]);
+            Kernel::require($issue !== null,'La incidencia no existe.',404);
+            if ($issue['resuelto_el'] !== null) return false;
+            $this->k->run('UPDATE conflictos_migracion_directorio SET resuelto_el=UTC_TIMESTAMP() WHERE id=?',[$id]);
+            $this->k->audit((int)$u['id'],'directory.import_issue_resolve','import_issue:'.$id);
+            return true;
+        });
     }
     public function grades(bool $all = false): array
     {

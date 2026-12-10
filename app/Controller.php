@@ -79,6 +79,12 @@ final class Controller
         $ed = (int)($d['edition'] ?? 0);
         $id = (int)($d['id'] ?? 0);
         switch ($action) {
+            case 'directory_review_resolve':
+                $resolved = (new PastoralDirectory($this->k))->resolveImportIssue($u,$id);
+                $type = is_string($d['tipo']??null) ? mb_substr($d['tipo'],0,80) : '';
+                return ['page'=>'directory_review','edition'=>$ed,'tipo'=>$type,
+                    'p'=>max(1,(int)($d['p']??1)),
+                    'message'=>$resolved ? 'Incidencia marcada como resuelta. Puedes consultarla en Historial.' : 'La incidencia ya estaba resuelta.'];
             case 'grade_save': case 'grade_toggle': case 'grade_delete': case 'church_save': case 'church_document': case 'church_remove_document': case 'church_toggle': case 'church_trash': case 'church_observations': case 'church_legal':
                 $saved = (new PastoralDirectory($this->k))->save($u,$action,$d);
                 $page = str_starts_with($action,'grade_') ? 'grades' : 'churches';
