@@ -79,6 +79,11 @@ final class Controller
         $ed = (int)($d['edition'] ?? 0);
         $id = (int)($d['id'] ?? 0);
         switch ($action) {
+            case 'member_image_save':
+                $kind = (string)($d['image_kind']??'');
+                Kernel::require(in_array($kind,['photo','signature'],true),'Selecciona el tipo de imagen.');
+                (new MemberDocuments($this->k))->saveImage($u,$id,$kind,(array)($d['member_image']??[]));
+                return ['page'=>'member_view','edition'=>$ed,'id'=>$id,'message'=>$kind==='signature'?'Firma guardada.':'Fotografía guardada.'];
             case 'directory_review_resolve':
                 $resolved = (new PastoralDirectory($this->k))->resolveImportIssue($u,$id);
                 $type = is_string($d['tipo']??null) ? mb_substr($d['tipo'],0,80) : '';

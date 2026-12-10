@@ -16,6 +16,13 @@ final class MemberCredential
         return dirname(__DIR__).'/storage/credenciales/plantillas';
     }
 
+    public static function signaturePath(?string $name): ?string
+    {
+        if (!$name || !preg_match('/^[a-f0-9]{48}\.(jpg|png)$/D',$name)) return null;
+        $path = Storage::directory('firmas/miembros').'/'.$name;
+        return is_file($path) ? $path : null;
+    }
+
     public static function issue(Kernel $k,array $user,int $id): string
     {
         $member = (new MemberDocuments($k))->member($user,$id);
@@ -25,9 +32,7 @@ final class MemberCredential
         $expires = $now->modify('+2 years');
         if ($now->format('m-d')==='02-29') $expires = $expires->modify('-1 day');
         $photo = empty($member['photo']) ? null : Storage::path($member['photo']);
-        $signatureName = (string)($member['firma_credencial']??'');
-        $signature = preg_match('/^[a-f0-9]{48}\.(jpg|png)$/D',$signatureName)
-            ? Storage::directory('firmas/miembros').'/'.$signatureName : null;
+        $signature = self::signaturePath($member['firma_credencial']??null);
         $pdf = self::render($member,$grade,$expires,Badges::ensure($member['com']),$photo,$signature);
         $k->audit((int)$user['id'],'member.credential.issue','member:'.$id,['emision'=>$now->format('Y-m-d'),'vence'=>$expires->format('Y-m-d')]);
         return $pdf;

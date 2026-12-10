@@ -17,6 +17,25 @@ final class MemberDocuments
         Kernel::require($row !== null, 'Miembro fuera de alcance.', 403);
         return$row;
     }
+    public function saveImage(array $u,int $id,string $kind,array $file): void
+    {
+        Auth::demand($u,'members');
+        $this->k->tx(function () use ($u,$id,$kind,$file) {
+            $this->k->one('SELECT id FROM members WHERE id=? FOR UPDATE',[$id]);
+            $member = $this->member($u,$id);
+            Kernel::require(!$this->k->one("SELECT id FROM papelera WHERE tipo='miembro' AND objeto_id=? AND estado='pendiente'",[$id]),
+                'Restaura el miembro desde la papelera antes de editarlo.',409);
+            $category = $kind === 'signature' ? 'firmas/miembros' : 'fotografias';
+            $name = Upload::store($file,true,$category,4194304);
+            $this->k->onRollback(static fn () => unlink(Storage::directory($category).'/'.$name));
+            if ($kind === 'signature') {
+                $this->k->run('UPDATE members SET firma_credencial=? WHERE id=?',[$name,$id]);
+            } else {
+                $this->k->run('UPDATE persons SET photo=? WHERE id=?',[$name,$member['person_id']]);
+            }
+            $this->k->audit((int)$u['id'],'member.'.$kind.'.update','member:'.$id);
+        });
+    }
     public function batch(array $u, int $id, array $data): void
     {
         $this->member($u, $id);

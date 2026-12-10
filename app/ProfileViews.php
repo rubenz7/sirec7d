@@ -14,7 +14,9 @@ trait ProfileViews
         $s->execute([$id]);
         $profile = $s->fetch() ?: [];
         $this->start($r['first_name'].' '.$r['last_name'], 'Consulta de miembro · '.$r['com']);
-        echo '<section class="card member-readonly profile-hero"><div class="record-person"><img class="record-photo" src="'.self::e($r['photo'] ? '?page=file&name='.$r['photo'] : 'assets/images/design/user-placeholder.svg').'" alt="Fotografía del miembro" data-photo-view><div><span class="profile-caption">EXPEDIENTE DE MIEMBRO · CONSULTA</span><h2>'.self::e($r['com']).'</h2><p>'.self::status($r['grade']).' · Distrito '.self::e($r['district']).'</p><span class="profile-badge">'.($r['active'] ? 'Miembro activo' : 'Miembro inactivo').'</span></div></div></section><div class="profile-sections">';
+        echo '<section class="card member-readonly profile-hero"><span class="profile-caption">EXPEDIENTE DE MIEMBRO</span><h2>'.self::e($r['com']).'</h2><p>'.self::status($r['grade']).' · Distrito '.self::e($r['district']).'</p><span class="profile-badge">'.($r['active'] ? 'Miembro activo' : 'Miembro inactivo').'</span>';
+        $this->memberImages($r);
+        echo '</section><div class="profile-sections">';
         if (!$profile) {
             echo '<p class="notice">Se muestran los datos básicos guardados. Este miembro aún no tiene ficha ampliada capturada.</p>';
         }
@@ -31,6 +33,29 @@ trait ProfileViews
         echo '</div>';
         $this->link('members', 'Volver al directorio');
         $this->end();
+    }
+    private function memberImages(array $member): void
+    {
+        $id = (int)$member['id'];
+        $photoName = (string)($member['photo']??'');
+        $photo = preg_match('/^[a-f0-9]{48}\.(jpg|png|webp)$/D',$photoName) && is_file(Storage::path($photoName))
+            ? $this->url('file',['name'=>$photoName]) : null;
+        $signature = MemberCredential::signaturePath($member['firma_credencial']??null) ? $this->url('member_signature',['id'=>$id]) : null;
+        echo '<div class="row-actions member-credentials-media">';
+        foreach (['photo'=>['Foto',$photo,'image'],'signature'=>['Firma',$signature,'signature']] as $kind=>[$label,$src,$icon]) {
+            $dialog = 'member-upload-'.$kind;
+            echo '<div class="member-image-card"><strong>'.$label.'</strong>';
+            echo $src ? '<img class="member-image-preview '.$kind.'" src="'.self::e($src).'" alt="'.$label.' del miembro">'
+                : '<span class="member-image-preview '.$kind.'" aria-label="'.$label.' sin cargar">'.Icons::html($icon).'</span>';
+            echo '<button type="button" class="secondary action-button" data-open-dialog="'.$dialog.'" aria-label="'.($src?'Cambiar '.$label:'Cargar '.$label).'">'
+                .Icons::html($src?'pen-to-square':'upload').' '.($src?'Cambiar':$label).'</button></div>';
+            echo '<dialog id="'.$dialog.'" class="operation-dialog" aria-labelledby="'.$dialog.'-title"><header><h2 id="'.$dialog.'-title">'.($src?'Cambiar ':'Cargar ').mb_strtolower($label).'</h2></header>';
+            $this->form('member_image_save','member_view',['id'=>$id,'image_kind'=>$kind]);
+            $formats = $kind==='signature' ? 'image/jpeg,image/png' : 'image/jpeg,image/png,image/webp';
+            echo '<label class="full">Seleccionar imagen (menos de 4 MB)<input type="file" name="member_image" accept="'.$formats.'" required></label>';
+            echo '<div class="form-actions"><button type="button" class="secondary" data-close-dialog>Cancelar</button><button type="submit">Guardar '.mb_strtolower($label).'</button></div></form></dialog>';
+        }
+        echo '</div>';
     }
     private function profileField(string $label, mixed $value): string
     {

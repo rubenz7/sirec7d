@@ -12,13 +12,14 @@ final class Upload
         Kernel::require(is_uploaded_file($f['tmp_name']) && $f['size'] > 0 && $f['size'] < $limit, 'El archivo debe pesar menos de '.($limit / 1048576).' MB.');
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
         $types = ['image/jpeg' => 'jpg','image/png' => 'png','image/webp' => 'webp'];
-        if ($category === 'comprobantes') {
+        $jpegOrPng = in_array($category, ['comprobantes','firmas/miembros'], true);
+        if ($jpegOrPng) {
             unset($types['image/webp']);
         }
         if (!$image) {
             $types['application/pdf'] = 'pdf';
         }
-        Kernel::require(isset($types[$mime]), 'Formato permitido: JPG, PNG'.($category === 'comprobantes' ? '' : ', WebP').($image ? '' : ', PDF').'.');
+        Kernel::require(isset($types[$mime]), 'Formato permitido: JPG, PNG'.($jpegOrPng ? '' : ', WebP').($image ? '' : ', PDF').'.');
         if ($mime !== 'application/pdf') {
             $sz = getimagesize($f['tmp_name']);
             Kernel::require($sz !== false && $sz[0] * $sz[1] <= 24000000, 'Imagen inválida o demasiado grande.');
@@ -36,10 +37,12 @@ final class Upload
                 imagealphablending($img, false);
                 imagesavealpha($img, true);
             }
-            match($mime) {
+            $saved = match($mime) {
                 'image/jpeg' => imagejpeg($img, $to, 88),'image/png' => imagepng($img, $to),'image/webp' => imagewebp($img, $to, 88)
             };
             imagedestroy($img);
+            if (!$saved && is_file($to)) unlink($to);
+            Kernel::require($saved, 'No se pudo guardar la imagen.');
         }
         return $name;
     }

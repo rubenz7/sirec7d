@@ -150,3 +150,30 @@
 label:has(input[name="institution_logo"]) .settings-current-logo {
   filter: brightness(0) saturate(100%);
 }
+
+.member-credentials-media {
+  margin-top: 1rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.member-image-card {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  padding: .75rem;
+  border: 1px solid #d7e2ee;
+  border-radius: .65rem;
+  background: #f8fafd;
+}
+.member-image-preview {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5rem;
+  border-radius: .4rem;
+  object-fit: contain;
+  background: #fff;
+}
+.member-image-preview.signature {
+  width: 9rem;
+}

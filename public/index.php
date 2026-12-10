@@ -174,6 +174,18 @@ try {
         echo $bytes;
         exit;
     }
+    if ($page === 'member_signature') {
+        Kernel::require($user !== null,'Inicia sesión.',401);
+        Kernel::require(empty($user['must_reset']),'Cambia tu contraseña antes de continuar.',403);
+        $member = (new Concilio\MemberDocuments($k))->member($user,(int)($_GET['id']??0));
+        $path = Concilio\MemberCredential::signaturePath($member['firma_credencial']??null);
+        Kernel::require($path !== null,'Firma no encontrada.',404);
+        header('Content-Type: '.(new finfo(FILEINFO_MIME_TYPE))->file($path));
+        header('Cache-Control: private, no-store');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
+    }
     if ($page === 'member_credential') {
         Kernel::require($user !== null, 'Inicia sesión.',401);
         $id = (int)($_GET['id']??0);
